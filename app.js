@@ -286,7 +286,7 @@
   }
 
   function mixedContent() {
-    return location.protocol === 'https:' && masters.every((m) => m.startsWith('http:'));
+    return !snapshot && location.protocol === 'https:' && masters.every((m) => m.startsWith('http:'));
   }
 
   async function loadServers() {
@@ -310,7 +310,7 @@
       servers = [];
       $('server-table').hidden = true;
       if ($('server-summary')) $('server-summary').textContent = 'The server list is unavailable right now.';
-      notice("Can't reach the master server, so the list can't be shown.",
+      notice(snapshot ? "The server list isn't available right now." : "Can't reach the master server, so the list can't be shown.",
         mixedContent()
           ? 'This page is served over https and the master only answers over http, which browsers block. ' +
             'Servers are still there: join them in the game\'s browser, by address or from your Favourites.'
@@ -455,10 +455,13 @@
 
   // --- Start ---------------------------------------------------------------
 
+  // The Source Code tab (and footer link) only once the code is public: source in config.js.
   if (typeof settings.source === 'string' && /^https:\/\/[^\s]+$/.test(settings.source)) {
     const link = el('a', '', 'Source code');
     link.href = settings.source;
-    $('source-link').append(link);
+    if ($('source-link')) $('source-link').append(link);
+    $('source-tab').href = settings.source;
+    $('source-tab').hidden = false;
   }
   document.querySelectorAll('#server-table th[data-sort]').forEach((th) => {
     th.addEventListener('click', () => sortBy(th.dataset.sort));

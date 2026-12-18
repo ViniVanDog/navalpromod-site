@@ -15,7 +15,8 @@
 //   pointing anywhere else gets no download button.
 // refreshSeconds: how often the page reads the list again, in seconds
 //   (the master publishes every 120 s; GitHub caches up to 5 minutes).
-// source: a link to the source code, or '' for none.
+// source: a link to the source code, or '' for none (no Source Code tab):
+//   set it once the code repository is public.
 //
 // For a local preview, ?master=http://127.0.0.1:27950 in the address
 // overrides masters, and ?demo shows made-up servers, labelled as such.

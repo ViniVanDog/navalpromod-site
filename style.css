@@ -393,3 +393,5 @@ button, .button { font: inherit; font-size: 0.88rem; border-radius: 8px; cursor:
 @media (prefers-reduced-motion: reduce) { .try-now .live-dot, .try-now a.try-btn { animation: none; } }
 .pitch-cards .card-body > div.try-now p { margin: 0; }
 .pitch-cards .card-body > div.try-now p + p { margin-top: 0.45rem; }
+/* The Source Code tab shows only once config.js has a source link. */
+#source-tab[hidden] { display: none; }
