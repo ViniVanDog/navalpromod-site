@@ -1,0 +1,2101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="claude:search" content="Naval Promod website preview with sample server list and docs">
+<title>Naval Promod website preview</title>
+<meta name="description" content="Naval Action as a decentralised competitive game. Anyone can run a server; a master server only keeps the list of them.">
+<meta name="referrer" content="no-referrer">
+<!-- Link previews (Discord and the like). og:image and og:url need the site's full address. -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Naval Promod">
+<meta property="og:title" content="Naval Promod">
+<meta property="og:description" content="Naval Action as a decentralised competitive game. Anyone can run a server; a master server only keeps the list of them.">
+<meta property="og:url" content="https://navalpromod.org/">
+<meta property="og:image" content="https://navalpromod.org/images/promod-banner.png">
+<meta property="og:image:alt" content="Naval Promod">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#c9a45c">
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ctext x='16' y='25' font-size='26' text-anchor='middle' fill='%23c9a45c'%3E%E2%9A%93%3C/text%3E%3C/svg%3E">
+</head>
+<body>
+<!-- One screen: the page itself never scrolls. Each tab fits the space under
+     the bar; only the server list and the docs, which can run long, scroll
+     inside their panels. Without JavaScript every tab shows, one under the
+     other. -->
+<header class="bar">
+  <nav class="tabs" role="tablist" aria-label="Sections">
+    <a href="#overview" role="tab" id="tab-overview" aria-controls="overview">Overview</a>
+    <a href="#installing" role="tab" id="tab-installing" aria-controls="installing" class="tab-cta">How to Play</a>
+    <a href="#host" role="tab" id="tab-host" aria-controls="host" class="tab-cta-soft">How to Host</a>
+    <a href="#rules" role="tab" id="tab-rules" aria-controls="rules">Game Rules</a>
+    <a href="#servers" role="tab" id="tab-servers" aria-controls="servers">Server Browser</a>
+    <a href="https://github.com/ViniVanDog/navalpromod" class="tab-external" target="_blank" rel="noopener">Source Code</a>
+  </nav>
+  <div class="badges">
+    <span class="badge">AGPL-3.0</span>
+    <span class="badge">Windows · Linux</span>
+    <span class="badge badge-warn">In development</span>
+  </div>
+</header>
+
+<main class="tab-area">
+
+<!-- Overview: the landing tab -->
+<section id="overview" class="tab" role="tabpanel" aria-labelledby="tab-overview">
+  <!-- One panel: the pitch on top, four cards under it. -->
+  <div class="panel intro pitch overview-panel">
+    <div>
+      <h1 class="pitch-title">Naval Promod</h1>
+      <p class="tagline">Naval Action as a decentralised competitive game.</p>
+    </div>
+    <div class="pitch-cards">
+      <div class="card">
+        <div class="card-body">
+        <p class="card-lead">It works the way PC multiplayer was before accounts and launchers:
+          <strong>anyone can run a server</strong>. It's the model that kept old titles alive, because the community
+          never depended on one company's servers.</p>
+        <ul class="ticks">
+          <li><strong>Open source:</strong> the client and server code is public on
+            <a href="https://github.com/ViniVanDog/navalpromod" target="_blank" rel="noopener">GitHub</a>, so anyone can
+            check what runs on their PC and how the server decides every shot.</li>
+          <li><strong>Decentralised:</strong> each host runs and moderates their own server. If the
+            project's master server goes away, players still join by address and from their Favourites.</li>
+          <li><strong>No personal data:</strong> no account, no e-mail, no form to fill in. Pick a captain
+            name and a flag, and join.</li>
+        </ul>
+        <div class="try-now">
+          <p><span class="live-dot" aria-hidden="true"></span>You can try it right now: we run a master server, and servers in North America and
+            Europe waiting for captains. Every ship is sailed by a player: there are no bots. <a class="try-btn" href="#installing">Get the game ready</a></p>
+          <p>Every round is a new set, a new map and a fleet your team drafts on the spot:
+            <a href="#rules">read the complete ruleset</a>.</p>
+        </div>
+        <p class="ticks-lead gap">And if you're into it, hosting a server of your own is easy and cheap: one folder, one
+          program, and 1 vCPU with 1 GB of RAM, which fits Oracle Cloud's Always Free tier. <a href="#host">See How to Host</a>.</p>
+        <hr class="card-sep">
+        <p class="card-note">Independent community project, not affiliated with Game-Labs. You need your own copy of
+          Naval Action. <span class="muted"><a href="#docs/credits">Credits</a> · AGPL-3.0 <span id="source-link"></span></span></p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Servers: the one panel that scrolls, when the list is long -->
+<section id="servers" class="tab" role="tabpanel" aria-labelledby="tab-servers">
+  <div class="grid fill servers-grid">
+    <div class="panel list-panel">
+      <div class="server-tools">
+        <label class="filter">Map <select id="filter-map"><option value="">All</option></select></label>
+        <label class="filter">Set <select id="filter-set"><option value="">All</option></select></label>
+        <label class="toggle"><input type="checkbox" id="hide-empty"> Hide empty</label>
+        <button type="button" class="link-button" id="filter-clear" hidden>Remove filters</button>
+      </div>
+      <div class="scroll">
+        <table class="servers" id="server-table" hidden>
+          <thead>
+            <tr><th data-sort="country" tabindex="0" class="flag-col" title="Sort by country">Location</th><th data-sort="name" tabindex="0">Name</th><th data-sort="map" tabindex="0">Map and set</th><th data-sort="players" tabindex="0" aria-sort="descending">Captains</th><th data-sort="ruleset" tabindex="0">Ruleset</th><th data-sort="address" tabindex="0">Address</th></tr>
+          </thead>
+          <tbody id="server-rows"></tbody>
+        </table>
+        <div class="notice" id="server-notice" hidden></div>
+      </div>
+      <p class="attribution">Server flags: <a href="https://db-ip.com">IP Geolocation by DB-IP</a>, used under the
+        Creative Commons Attribution 4.0 licence.</p>
+    </div>
+  </div>
+</section>
+
+<!-- Installing -->
+<section id="installing" class="tab" role="tabpanel" aria-labelledby="tab-installing">
+  <!-- tabs.js moves the Docs install guide and game rules in here while this tab is open. -->
+  <nav class="doc-groups guide-modes" data-tab="installing" aria-label="How to Play guides">
+    <a href="#installing" data-mode="install">Plug &amp; Play</a><a href="#installing/advanced" data-mode="advanced">Advanced Install</a>
+  </nav>
+  <div class="grid fill play-grid">
+    <div class="panel scroll-panel doc-view" id="play-guide">
+      <div class="play-downloads" data-guide="installing:install">
+        <div id="release" class="release" hidden></div>
+        <p class="muted small" id="release-none">The latest release shows here once there is one.</p>
+      </div>
+      <article class="doc" id="play-quick" data-guide="installing:install">
+        <h2 id="pp-steps">Four steps</h2>
+        <p>You need Naval Action from Steam. Promod plays from its own copy and never changes your
+          Steam folder.</p>
+        <ol>
+          <li>Download the installer for your system from the list above.</li>
+          <li>Run it. It finds Naval Action in your Steam libraries by itself and asks one question:
+            whether Promod may update itself.</li>
+          <li>Start the game from the new <strong>Naval Action Promod</strong> shortcut on your desktop.
+            On Linux, see <a href="#installing/advanced">Advanced Install</a>.</li>
+          <li>Choose <strong>Promod</strong> in the main menu, set your name and flag under
+            <strong>Captain</strong>, then pick a server under <strong>Servers</strong> and press
+            <strong>Join</strong>.</li>
+        </ol>
+        <p>After Naval Action updates on Steam, run the installer again.</p>
+      </article>
+      <p class="guide-fallback"><a href="#docs/players/installing-the-client">Installing the client</a> is in Docs.</p>
+    </div>
+    <nav class="panel scroll-panel doc-toc tab-toc" id="play-toc" aria-label="On this page">
+    </nav>
+  </div>
+</section>
+
+<!-- Game Rules: tabs.js moves the Docs game rules in here while this tab is open. -->
+<section id="rules" class="tab" role="tabpanel" aria-labelledby="tab-rules">
+  <div class="grid fill play-grid">
+    <div class="panel scroll-panel doc-view" id="rules-guide">
+      <p class="guide-fallback"><a href="#docs/players/game-rules">Game rules</a> are in Docs.</p>
+    </div>
+    <nav class="panel scroll-panel doc-toc tab-toc" id="rules-toc" aria-label="On this page">
+    </nav>
+  </div>
+</section>
+
+<!-- How to Host -->
+<section id="host" class="tab" role="tabpanel" aria-labelledby="tab-host">
+  <!-- tabs.js moves the Docs hosting guide in here while this tab is open. -->
+  <nav class="doc-groups guide-modes" data-tab="host" aria-label="Hosting guides">
+    <a href="#host" data-mode="quick">Quick Start</a><a href="#host/advanced" data-mode="advanced">Advanced Guide</a>
+  </nav>
+  <div class="grid fill host-grid">
+    <div class="panel scroll-panel doc-view" id="host-guide">
+      <article class="doc" id="host-quick" data-guide="host:quick">
+        <h1>Quick Start</h1>
+        <p>The shortest way to a running public server: a Linux VPS and a few commands. It starts
+          with the machine and comes back by itself if it crashes. Everything stays at its default:
+          listed on the server list, no password, the public ruleset. The
+          <a href="#host/advanced">Advanced Guide</a> covers home hosting, rulesets, bans, updates
+          and the rest.</p>
+
+        <h2 id="hq-need">What you need</h2>
+        <ul>
+          <li>A Linux VPS with a public IPv4 address, 1 CPU and 1 GB of RAM. The commands below are for
+            Ubuntu or Debian. Oracle Cloud's Always Free machines are enough.</li>
+          <li>The server archive for it: <code>promod-server-&lt;version&gt;-linux-x64.tar.gz</code> on a
+            normal PC or most VPS, <code>promod-server-&lt;version&gt;-linux-arm64.tar.gz</code> on Arm
+            (Oracle Ampere). <code>uname -m</code> tells you which: <code>x86_64</code> or
+            <code>aarch64</code>.</li>
+        </ul>
+
+        <h2 id="hq-port">1. Open the port at your provider</h2>
+        <p>In your VPS provider's web console, add two inbound firewall rules from anywhere
+          (<code>0.0.0.0/0</code>): <strong>TCP 27960</strong> and <strong>UDP 27960</strong>. On Oracle
+          Cloud they go in the subnet's Security List.</p>
+
+        <h2 id="hq-install">2. Install and start</h2>
+        <p>Copy the archive to the VPS, then run this in the folder that holds it:</p>
+        <pre><code>sudo useradd --system --no-create-home --shell /usr/sbin/nologin promod
+sudo mkdir -p /opt/navalpromod
+sudo tar xzf promod-server-*-linux-*.tar.gz -C /opt/navalpromod --strip-components=1
+sudo chown -R promod:promod /opt/navalpromod
+
+sudo tee /etc/systemd/system/navalpromod.service &gt;/dev/null &lt;&lt;'END'
+[Unit]
+Description=Naval Action Promod
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=promod
+WorkingDirectory=/opt/navalpromod/server
+ExecStart=/opt/navalpromod/server/promod-server -c server.cfg
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target
+END
+
+sudo systemctl daemon-reload
+sudo systemctl enable --now navalpromod</code></pre>
+        <p>If the machine's own firewall is on, open the port there too. With ufw:</p>
+        <pre><code>sudo ufw allow 27960/tcp
+sudo ufw allow 27960/udp</code></pre>
+        <p>On Oracle's Ubuntu images, which block everything but SSH:</p>
+        <pre><code>sudo iptables -I INPUT -p tcp --dport 27960 -j ACCEPT
+sudo iptables -I INPUT -p udp --dport 27960 -j ACCEPT
+sudo netfilter-persistent save</code></pre>
+
+        <h2 id="hq-name">3. Name it</h2>
+        <p>The first start wrote your settings file. Set <code>name</code> and a <code>region</code> tag
+          (such as BR, EU or NA), save, and restart:</p>
+        <pre><code>sudo nano /opt/navalpromod/server/server.cfg
+sudo systemctl restart navalpromod</code></pre>
+
+        <h2 id="hq-check">4. Check it</h2>
+        <ul>
+          <li>From another network (a phone on mobile data), open
+            <code>http://&lt;your public IP&gt;:27960/promod/info</code>. A line starting with
+            <code>{"protocol"</code> means players can reach the lobby. <code>curl -4 ifconfig.me</code>
+            on the VPS shows your public IP.</li>
+          <li>Join with a friend on opposite teams. If the battle loads after the loadout, you're done.</li>
+          <li>The server's log, live: <code>journalctl -u navalpromod -f</code>.</li>
+        </ul>
+        <p>Stuck? The <a href="#host/advanced">Advanced Guide</a> has every step in detail, and a
+          troubleshooting section.</p>
+      </article>
+      <p class="guide-fallback"><a href="#docs/hosts/hosting-a-server">The hosting guide</a> is in Docs.</p>
+    </div>
+    <nav class="panel scroll-panel doc-toc tab-toc" id="host-toc" aria-label="On this page">
+      <div id="host-quick-toc" data-guide="host:quick">
+        <h2>On this page</h2>
+        <ul>
+          <li class="toc-2"><a href="#hq-need">What you need</a></li>
+          <li class="toc-2"><a href="#hq-port">1. Open the port at your provider</a></li>
+          <li class="toc-2"><a href="#hq-install">2. Install and start</a></li>
+          <li class="toc-2"><a href="#hq-name">3. Name it</a></li>
+          <li class="toc-2"><a href="#hq-check">4. Check it</a></li>
+        </ul>
+      </div>
+    </nav>
+  </div>
+</section>
+
+<!-- Docs: everything between the markers is made by src/tools/site_docs.py
+     from docs/. Edit the docs and run the script; don't edit it here. -->
+<section id="docs" class="tab" role="tabpanel" aria-labelledby="tab-docs">
+<nav class="doc-groups" aria-label="Docs sections"><a href="#docs/players" data-group="players">Players</a><a href="#docs/hosts" data-group="hosts">Hosts</a><a href="#docs/devs" data-group="devs">Devs</a></nav>
+<!-- docs:start -->
+<div class="grid docs-grid">
+<nav class="panel scroll-panel doc-nav" aria-label="Docs">
+<ul>
+<li><a href="#docs/index">All docs</a></li>
+</ul>
+<h2>Players</h2>
+<ul>
+<li><a href="#docs/players/installing-the-client">Installing the client</a></li>
+<li><a href="#docs/players/game-rules">Game rules</a></li>
+<li><a href="#docs/players/battle-coverage">Battle coverage</a></li>
+</ul>
+<h2>Hosts</h2>
+<ul>
+<li><a href="#docs/hosts/hosting-a-server">Hosting a server</a></li>
+</ul>
+<h2>Developers</h2>
+<ul>
+<li><a href="#docs/devs/architecture">Architecture</a></li>
+<li><a href="#docs/devs/http-protocol">HTTP protocol</a></li>
+<li><a href="#docs/devs/master-server-protocol">Master server protocol</a></li>
+<li><a href="#docs/devs/arena-packs">Arena packs</a></li>
+</ul>
+<h2>About</h2>
+<ul>
+<li><a href="#docs/credits">Credits and licence</a></li>
+</ul>
+</nav>
+<div class="panel scroll-panel doc-view" id="doc-view">
+<article class="doc" id="docs/index" data-doc="index">
+<h1>Docs</h1>
+<p>Everything about playing, hosting and building Promod.</p>
+<h2>Players</h2>
+<ul class="doc-index">
+<li><a href="#docs/players/installing-the-client">Installing the client</a><p>You need Naval Action from Steam. Promod never changes the Steam folder: it plays from its own copy.</p></li>
+<li><a href="#docs/players/game-rules">Game rules</a><p>Everything on this page can be tuned or changed, and new game modes can be made. The ship sets, BR limits, bans, loadout limits, the clock and the battle settings all live in the server&#x27;s files, not in the game, so a change doesn&#x27;t wait for a game update. The next version is built from what you report.</p></li>
+<li><a href="#docs/players/battle-coverage">Battle coverage</a><p>What Promod&#x27;s battle server reproduces of a Naval Action battle, and what it doesn&#x27;t. The game client only shows the battle: the server decides every shot, hit, leak and sinking. So a feature works only if the server has rebuilt it. Anything the server doesn&#x27;t handle does nothing in battle, even when the game shows its button.</p></li>
+</ul>
+<h2>Hosts</h2>
+<ul class="doc-index">
+<li><a href="#docs/hosts/hosting-a-server">Hosting a Promod server</a><p>This guide is for anyone who wants to run a Promod server for their friends, their community or the public server list. You don&#x27;t need to be a developer. If you can open a terminal, copy a command and edit a text file, you can host.</p></li>
+</ul>
+<h2>Developers</h2>
+<ul class="doc-index">
+<li><a href="#docs/devs/architecture">Architecture</a><p>A ruleset is everything that decides how Promod plays, picked with [server] ruleset (lobby/ruleset.cpp; promodserver/ruleset.py reads the same files for the tools). Each is a folder rulesets/&lt;id&gt;/ with a ruleset.json:</p></li>
+<li><a href="#docs/devs/http-protocol">HTTP protocol</a><p>The game server has one TCP listener: plain HTTP/1.1 with JSON bodies, on the server port (default 27960). The battle is RakNet over UDP on the same port number. Code: src/server/lobby/web.cpp, auth.cpp, service.cpp.</p></li>
+<li><a href="#docs/devs/master-server-protocol">Master server protocol</a><p>The in-game browser reads its server list from one or more master servers. The project&#x27;s master is http://master.navalpromod.org:27950. Its code is not part of this repository, but the protocol is short and open, so anyone can run a compatible master. A server with no [master] urls is simply unlisted: players join it by IP and password, and the client keeps it in Favourites and History.</p></li>
+<li><a href="#docs/devs/arena-packs">Arena packs</a><p>An arena pack is the land of every battle a server runs. The server grounds ships on it, and every client draws the same land, so a hull touches bottom where the player sees the coast.</p></li>
+</ul>
+</article>
+<article class="doc" id="docs/players/installing-the-client" data-doc="players/installing-the-client">
+<h1 id="docs/players/installing-the-client/installing-the-client">Advanced Install<a class="anchor" href="#docs/players/installing-the-client/installing-the-client" aria-label="Link to this section">#</a></h1>
+<p>You need Naval Action from Steam. Promod never changes the Steam folder: it
+plays from its own copy.</p>
+<ol>
+<li>Download the installer for your system from the project page:
+<code>promod-install-win-x64.exe</code> for Windows, or <code>promod-install-linux-x64</code> for
+Linux (you play through Proton).</li>
+<li>Run it. It finds Naval Action in your Steam libraries by itself.</li>
+<li>Answer its one question: whether Promod may update itself. You can change this
+later in the game (see <a href="#docs/players/installing-the-client/updates">Updates</a>).</li>
+<li>When it finishes, start the game from the new <strong>Naval Action Promod</strong> shortcut on
+your desktop (Windows), or as shown under <a href="#docs/players/installing-the-client/linux">Linux</a>.</li>
+</ol>
+<p>The installer makes a separate copy of the game in <code>Games\NavalPromod</code> on Windows or
+<code>~/Games/NavalPromod</code> on Linux. On the same disk the copy takes almost no extra
+space. Your Steam install is left as it is.</p>
+<p>After Naval Action updates on Steam, run the installer again. Running it again also
+repairs a broken install.</p>
+<p>How a round plays (draft, loadout, battle, careers) is in
+<a href="#docs/players/game-rules">Game rules</a>.</p>
+<h2 id="docs/players/installing-the-client/installer-options">Installer options<a class="anchor" href="#docs/players/installing-the-client/installer-options" aria-label="Link to this section">#</a></h2>
+<p>You don't need any of these for a normal install. Add them after the installer's name
+in a terminal:</p>
+<ul>
+<li><code>--game &lt;folder&gt;</code>: where Naval Action is, if the installer can't find it.</li>
+<li><code>--target &lt;folder&gt;</code>: where to put the Promod copy.</li>
+<li><code>--no-shortcut</code>: no desktop shortcut.</li>
+<li><code>--yes</code>: answer its questions without asking (automatic updates stay off).</li>
+<li><code>--workers N</code>: on Linux the installer limits the game's background workers to 4,
+which keeps the frame rate up under Proton. This sets another number.</li>
+<li><code>--no-engine-patch</code>: leaves out the installer's frame rate fixes for the game engine.</li>
+</ul>
+<p>What the installer does, step by step, is in
+<a href="#docs/devs/architecture/the-installer">Architecture</a>.</p>
+<h2 id="docs/players/installing-the-client/linux">Linux<a class="anchor" href="#docs/players/installing-the-client/linux" aria-label="Link to this section">#</a></h2>
+<p>Add <code>Client.exe</code> in the copy to Steam as a non-Steam game and run it with
+Proton (GE-Proton works); the installer prints the exact path. Keep Steam
+running for servers with Steam checks.</p>
+<h2 id="docs/players/installing-the-client/connecting-to-a-server">Connecting to a server<a class="anchor" href="#docs/players/installing-the-client/connecting-to-a-server" aria-label="Link to this section">#</a></h2>
+<ol>
+<li>Launch the prepared copy and choose <strong>Promod</strong> in the main menu. The
+same menu still launches the standard game.</li>
+<li>Under <strong>Captain</strong>, set your nickname and flag, and on the same tab your
+loadouts: officer perks and books for each battle set.</li>
+<li>Under <strong>Servers</strong>, pick a server from the list and press <strong>Join</strong>.
+<strong>Favourites only</strong> hides every server you haven't marked as a favourite
+(a ★ before its name); <strong>Refresh</strong> asks the masters again. To join by
+address, fill in <strong>Direct connect</strong> at the bottom with the address and
+password your host gave you.</li>
+</ol>
+<h2 id="docs/players/installing-the-client/updates">Updates<a class="anchor" href="#docs/players/installing-the-client/updates" aria-label="Link to this section">#</a></h2>
+<p>Promod releases are few and far between. When one is out, the server browser
+opens a window you have to answer: "Promod X is out", with the release
+notes, whatever you chose. Close it and the blinking "Promod X is out"
+button at the top of the browser opens it again. Servers that haven't
+updated yet show "outdated" in the list.</p>
+<p>With <strong>Automatic updates</strong> on (the installer asks once; the tick box at the
+top of the server browser changes it any time, and asks you to confirm
+before it turns on):</p>
+<ul>
+<li>the game downloads the new installer in the background and checks it
+against the release's list, which the Promod project signs: a download
+that doesn't match, or a release signed by anyone else, is thrown away;</li>
+<li>it then asks <strong>Install now</strong> or <strong>Later</strong>. Nothing is installed without
+that click, and never during a battle. Install now closes the game,
+patches your copy again in its own window (your profile, fittings and
+engine settings are kept) and starts the game again. What it did is in
+your copy's <code>NAPromod/update/install.log</code>. Later asks again at the next
+start;</li>
+<li>if Naval Action itself was updated, the new release needs a new copy of
+the game: the browser says so, and you run the new installer from its
+download as for a first install.</li>
+</ul>
+<p>With it off, update by downloading the new installer from the project page
+and running it: it patches your existing copy again.</p>
+<p>Promod is free software (AGPL 3.0) and comes with no warranty.</p>
+<h2 id="docs/players/installing-the-client/your-profile">Your profile<a class="anchor" href="#docs/players/installing-the-client/your-profile" aria-label="Link to this section">#</a></h2>
+<p>Your nickname, flag, favourites, fittings, and your officer perks and books
+for each battle set (Loadouts, in the browser's Captain tab) are saved in the copy's
+<code>NAPromod/profile.json</code>. Each server keeps its own careers and
+results.</p>
+<p>On servers without Steam verification you are known by your client key,
+a random key kept in <code>profile.json</code>. A key saved by an older client is
+replaced once by a random one and kept as <code>retiredKey</code>. Servers that
+check keys already see every player as new after this update, so this
+costs no career. The key itself never leaves your PC: each server gets its own
+key made from it and the server's address as you joined it, so no server
+can pass as you on another. Joining the same server by another name or
+address (its IP instead of its name) makes you a new player there. To keep
+your careers on a new PC or after deleting <code>profile.json</code>, copy the <code>key</code>
+line from the old <code>profile.json</code> into the new one. Treat that line like a
+password. <strong>New identity</strong> in the browser's Captain tab makes a new key:
+on servers without Steam verification your careers then start over.</p>
+<p>Your Steam ticket goes only to servers that say they verify Steam, and is
+cancelled a few seconds after the join.</p>
+<p>Servers can offer an encrypted (TLS) lobby port. The client switches to it
+by itself once it has worked, and from then on remembers the server's key
+(in <code>profile.json</code>, under <code>tls</code>). If that key ever changes, the client
+refuses the server and says so. If the
+server's host says they replaced the key, unfavourite the server once to
+forget the old one. The project's own master server and official servers
+get their keys from the signed update instead.</p>
+<p>On Windows the installer lets only your account, SYSTEM and the
+Administrators change a new copy's folder, so other accounts on the PC
+cannot change the game or a downloaded update.</p>
+<h2 id="docs/players/installing-the-client/uninstall">Uninstall<a class="anchor" href="#docs/players/installing-the-client/uninstall" aria-label="Link to this section">#</a></h2>
+<p>Delete the copy's folder and the shortcut. The Steam install is untouched.</p>
+</article>
+<article class="doc" id="docs/players/game-rules" data-doc="players/game-rules">
+<h1 id="docs/players/game-rules/game-rules">Game rules<a class="anchor" href="#docs/players/game-rules/game-rules" aria-label="Link to this section">#</a></h1>
+<p>Everything on this page can be tuned or changed, and new game modes can be made.
+The ship sets, BR limits, bans, loadout limits, the clock and the
+battle settings all live in the server's files, not in the game, so a change
+doesn't wait for a game update. The next version is built from what you
+report.</p>
+<ul>
+<li><strong>Tell us which values feel off:</strong> leaks too fast, fires too rare, a
+clock too short, a BR cap that makes a set dull.</li>
+<li><strong>Criticise the rules:</strong> bans, picks, the loadout cut, the engagement
+countdown, anything you would do differently.</li>
+</ul>
+<h2 id="docs/players/game-rules/teams">Teams<a class="anchor" href="#docs/players/game-rules/teams" aria-label="Link to this section">#</a></h2>
+<ul>
+<li><strong>Choosing a team.</strong> Pick a team in the lobby. A team holds at most 5
+players, and the two teams can't differ by more than one: a move that
+would make it 3 v 1 is refused.</li>
+<li><strong>Teams change between rounds.</strong> While a round loads or is fought, nobody
+can join or leave a team. If you arrive then, you wait for the next draft.</li>
+<li><strong>Only ships with a player sail.</strong> The draft always fills five ships per
+team, but a team with three players sails three of them: the ones its
+players picked. The others stay ashore, unless a player who joins during
+the loadout takes one.</li>
+</ul>
+<h2 id="docs/players/game-rules/battle-sets">Battle sets<a class="anchor" href="#docs/players/game-rules/battle-sets" aria-label="Link to this section">#</a></h2>
+<p>Rounds rotate through Line (up to 1,075 BR), Frigates (exactly 595 BR) and Coastal (up to 265 BR), each on its own map. Every team fields two ships of the set's largest rate, two of the middle one and one of the smallest.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Set</th><th>Ships per team</th><th>Team Battle Rating</th><th>Bans per team</th></tr></thead>
+<tbody>
+<tr><td>Line</td><td>2 × 1st, 2 × 2nd, 1 × 3rd rate</td><td>up to 1,075</td><td>2, on 1st and 2nd rates</td></tr>
+<tr><td>Frigates</td><td>2 × 3rd, 2 × 4th, 1 × 5th rate</td><td>exactly 595</td><td>2, among the 8 highest-BR 3rd and 4th rates</td></tr>
+<tr><td>Coastal</td><td>2 × 5th, 2 × 6th, 1 × 7th rate</td><td>up to 265</td><td>none</td></tr>
+</tbody></table></div>
+<p>Never offered in any draft: the Victory (the Victory 1765 is offered) and the Mortar Brig.</p>
+<h2 id="docs/players/game-rules/strat-time">Strat Time<a class="anchor" href="#docs/players/game-rules/strat-time" aria-label="Link to this section">#</a></h2>
+<p>Each round goes through bans, picks, loadout, battle and the scoreboard, then the next set and map.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Phase</th><th>Time</th></tr></thead>
+<tbody>
+<tr><td>Each ban round</td><td>30 s</td></tr>
+<tr><td>Each pick</td><td>20 s</td></tr>
+<tr><td>A late joiner's choice of a free ship</td><td>15 s</td></tr>
+<tr><td>Loadout</td><td>180 s, or less once everyone is ready</td></tr>
+<tr><td>Battle clock</td><td>15 min, plus extensions (below)</td></tr>
+<tr><td>Scoreboard before the next draft</td><td>12 s</td></tr>
+</tbody></table></div>
+<ol>
+<li><p><strong>Bans.</strong> In each ban round, one player of each team, drawn at random,
+bans a ship for the team. In Match 5v5, one drawn player, the team's
+captain, bans every round instead. If the player who bans leaves, the ban
+passes to the next teammate in the drawn order.
+A ban takes the ship off the board for both teams. Both teams ban at the
+same time, in one round per ban, and see each other's ban as soon as it is
+chosen. A server can hide bans until both teams have chosen; then a ship
+that both teams banned counts as one ban. A server can also put the second
+ban round between the picks: ban, two picks each, ban, the last three
+picks. A ship already picked can't be banned then.
+A ban that would leave a team no legal fleet, or that repeats an earlier
+ban, is refused. A player who doesn't ban in time gets a random ban made
+for the team, among the ships that can be banned. With hidden bans, if both
+bans work alone but not together, one of them is kept, drawn at random.
+Under "up to", unused Battle Rating is allowed; under "exactly", the
+five ships must add up to the cap. Both teams may field the same ship, but a
+team can't take the same ship twice.
+If one team has nobody left during the draft, the draft stops and the
+server waits for players again.</p></li>
+<li><p><strong>Picks.</strong></p>
+<p>Each player picks the ship they will sail, in an order drawn at random inside the team; both teams pick at the same time, 20 s per pick. A player who runs out of time gets the highest-BR ship that still fits, and so does a seat with no player.</p>
+<p>Every pick must still leave a legal fleet under the set's BR
+rule. Watch the team's BR as you pick: an expensive first pick limits
+what fits later. A player who joins during the loadout takes, in turn,
+one of the team's ships that nobody sails yet.</p></li>
+<li><p><strong>Loadout.</strong> Fit guns, upgrades, books and officer perks (below).
+Press <strong>Ready</strong> when you're done. Loadouts are saved on your game per
+ship and offered again on every server; the server checks them every
+time.</p></li>
+</ol>
+<h2 id="docs/players/game-rules/loadout">Loadout<a class="anchor" href="#docs/players/game-rules/loadout" aria-label="Link to this section">#</a></h2>
+<p>What each ship can fit depends on its class in the set:</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Class</th><th>Upgrades</th><th>Books</th><th>Officer perks</th><th>Blocked</th></tr></thead>
+<tbody>
+<tr><td>Largest (the two biggest ships)</td><td>3</td><td>5</td><td>5, every perk at level 4</td><td>–</td></tr>
+<tr><td>Middle (the next two)</td><td>3</td><td>5</td><td>5, every perk at level 4</td><td>–</td></tr>
+<tr><td>Smallest (the fifth ship)</td><td>3</td><td>5</td><td>5, every perk at level 4</td><td>range upgrades</td></tr>
+</tbody></table></div>
+<ul>
+<li>The default battery follows the ship's place in the set: Medium guns on the four largest ships and Long guns on the smallest. A deck the family cannot fit takes Medium guns.</li>
+<li>The gun switch offers the default battery, carronades on the upper deck, or carronades wherever one fits. Mortars keep their own gun.</li>
+<li>Only the <strong>Promod cut</strong> is offered: for each slot, the upgrades and books
+that are the best at least at one battle effect. Every size variant is
+offered to every hull, so the cut picks the best one.</li>
+<li>Officer perks are the ones with a battle effect, chosen in the officer
+panel below the ship.</li>
+<li><strong>Your officer perks and books are yours, not the ship's.</strong> You keep one
+loadout for each battle set (line, frigates, coastal) and it goes with you
+to every ship you sail in that set. Prepare them at leisure in the
+browser's <strong>Captain</strong> tab (Loadouts), before joining any server: it offers the
+Promod set, the same books and perks as the lobby, with the same number
+of slots. <strong>Show every game item</strong> lists the whole game, for servers with
+modified rules; an item outside the Promod set is marked "not Promod".
+Changes made in a lobby are kept too. A ship that can't take one (its class blocks it, it
+has fewer book slots, or the perks cost more points than its class gives)
+sails without it: the lobby says which and why, and you keep it for the
+next ship. On a server that fixes every perk at one level, a perk of any
+level counts as that level.</li>
+<li><strong>Every server has the same items.</strong> A server's ruleset can change how
+many upgrades, books and perks a ship takes, or how strong an item is,
+but never which items there are. The server list names every value a
+server changed, and while you play there your ship screens show its
+numbers. Guns and upgrades are still chosen for each
+ship.</li>
+</ul>
+<h2 id="docs/players/game-rules/battle">Battle<a class="anchor" href="#docs/players/game-rules/battle" aria-label="Link to this section">#</a></h2>
+<ul>
+<li><p><strong>The clock.</strong> Each ship sunk adds half the time since the previous sinking (the first one counts from the start); ships sunk together share one extension. Struck ships add nothing. For example, if the first ship sinks six minutes in, the clock gains three minutes.</p></li>
+<li><p><strong>Winning.</strong> Sinking every enemy ship wins at once. When the clock runs out, the team that lost fewer ships wins; with equal losses, the team that dealt more damage to enemy ships (hull, sails and masts; crew doesn't count), as the scoreboard shows it in whole points. A round with no ship lost, or with equal losses and equal damage on the scoreboard, is a draw.</p></li>
+<li><p><strong>No friendly fire.</strong> Your shots pass through allied ships without
+harming them, and allies who collide do each other no damage.</p></li>
+<li><p><strong>Giving up.</strong> A team concedes when every one of its captains still
+connected votes to, including those whose ship is lost.</p></li>
+<li><p><strong>Engagement countdown.</strong> Every ship must hit an enemy, or be hit by one, within 180 s. The first countdown lasts at least 300 s from the start, while the fleets close. Once it runs out the ship loses 2 % of its structure every 10 s until it engages again. Hits from allies don't count.</p></li>
+<li><p><strong>Mercy.</strong> A team with no captain left, down to its last ship against 3 or more enemies afloat, gives the round up at once.</p></li>
+<li><p><strong>Leaving and watching.</strong> You can't leave while your ship is fighting.
+Once it is lost you can watch a teammate finish the round; your next ship
+comes in the next draft. Players who aren't in the round can watch it
+only on servers that allow visitors (<code>visitors_watch</code>); a visitor sees
+every ship.</p></li>
+<li><p><strong>Losing your connection.</strong> Your ship stays in the battle, holding its
+last helm and sails, and only its crew fights back (fires, leaks, pumps).
+Your seat is kept for the whole round: join the server again to take
+your ship back.</p></li>
+<li><p><strong>A round that fails to start</strong> (the battle server stops, a map doesn't
+load) is sailed once more with the same draft. If it fails again, the
+server moves on to the next set.</p></li>
+</ul>
+<p>Battle settings, as shipped (a host can change them in their own ruleset, below):</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Setting</th><th>Default</th></tr></thead>
+<tbody>
+<tr><td>Sailing model</td><td>NOSTALGIA (the game's retired sailing values), heel ×0.5, sail handling ×1.25</td></tr>
+<tr><td>Repairs per kit (hull, sails, crew)</td><td>3</td></tr>
+<tr><td>Chance of fire</td><td>×0.25</td></tr>
+<tr><td>Leaks</td><td>×0.2</td></tr>
+<tr><td>Shell flight time</td><td>×1.5</td></tr>
+<tr><td>Gun dispersion</td><td>×0.8</td></tr>
+<tr><td>Captains per team to start a round</td><td>Match: 5, then everyone presses Ready (or 120 s after half are ready); Public: 1</td></tr>
+<tr><td>Players on the server</td><td>16</td></tr>
+</tbody></table></div>
+<h3 id="docs/players/game-rules/where-these-numbers-come-from">Where these numbers come from<a class="anchor" href="#docs/players/game-rules/where-these-numbers-come-from" aria-label="Link to this section">#</a></h3>
+<p>The game client carries only part of the battle rules, so some of these
+settings scale the game's own values and others scale values we had to
+choose ourselves. Those are rough values, set by play, and the first to be
+tuned:</p>
+<ul>
+<li><strong>Sailing:</strong> the NOSTALGIA values are the game's own, from its retired
+sailing model. The heel and sail-handling factors on top are ours.</li>
+<li><strong>Leaks:</strong> the client has no flooding rules at all, only a stub. How fast
+water comes in, and the factor in the table, are ours.</li>
+<li><strong>Chance of fire:</strong> whether a shot starts a fire uses each gun's own
+value from the game, times our factor in the table. How a fire spreads to
+other ships and how far a magazine blast reaches are ours.</li>
+<li><strong>Repairs per kit:</strong> the game's kits hold almost nothing in this mode; the
+full repairs in each kit are ours.</li>
+<li><strong>Shell flight time</strong> and <strong>gun dispersion:</strong> the game's own values,
+scaled by our factors.</li>
+<li><strong>Engagement countdown, mercy and the clock</strong> (above) are Promod rules,
+not the game's; their numbers are ours.</li>
+</ul>
+<p>What the battle server rebuilds of the game, and what it doesn't, is in
+<a href="#docs/players/battle-coverage">Battle coverage</a>.</p>
+<h2 id="docs/players/game-rules/arenas">Arenas<a class="anchor" href="#docs/players/game-rules/arenas" aria-label="Link to this section">#</a></h2>
+<p>Which maps a server rotates through is the host's choice (<code>maps</code> in
+<code>server.cfg</code>). The map catalogue includes Santa Catarina, Santos, Guanabara
+Bay, Baía de Todos os Santos, Recife and São Luís.
+Teams don't sail for a nation, whatever the map's history: both fly the
+neutral flag, and each captain flies the flag picked under <strong>Captain</strong> in
+the server browser: every flag of the game on one page, sorted by name.</p>
+<h2 id="docs/players/game-rules/pub-pug-and-war">PUB, PUG and WAR<a class="anchor" href="#docs/players/game-rules/pub-pug-and-war" aria-label="Link to this section">#</a></h2>
+<p>Players call the three kinds of game by these names. The rules of a round are the same in all of
+them; what changes is who plays and when a round starts.</p>
+<ul>
+<li><strong>PUB</strong> (public server): anyone joins, and a round starts as soon as each team has
+one captain, so 1 v 1, 2 v 3 and 5 v 5 all play. These servers run the <code>public</code> ruleset.</li>
+<li><strong>PUG</strong> (pick-up game): the players on the server make two full teams of 5, and
+mix the teams up again every round, or whenever they like. The round waits for both teams to be full
+and for the captains to press Ready (see <a href="#docs/players/game-rules/rulesets">Rulesets</a>). These servers run the <code>match</code> ruleset.</li>
+<li><strong>WAR</strong>: a set game between two organised teams or clans, usually arranged ahead and
+played on a private server with a password, on the <code>match</code> ruleset.</li>
+</ul>
+<h2 id="docs/players/game-rules/rulesets">Rulesets<a class="anchor" href="#docs/players/game-rules/rulesets" aria-label="Link to this section">#</a></h2>
+<p>Each server runs a <strong>ruleset</strong>, shown in the server list. Two come with
+Promod, and they play the same rules this page describes. They differ only
+in how a round starts:</p>
+<ul>
+<li><p><strong>Public:</strong> a round starts as soon as each team has one captain, so
+anything from 1 v 1 to 5 v 5 plays. Nobody has to press anything before
+the draft.</p></li>
+<li><p><strong>Match:</strong> a formal 5 v 5. The round waits until both teams have 5
+captains, then until every captain presses <strong>Ready</strong>. If anyone joins,
+leaves or changes team, they ready again; the others stay ready.</p>
+<p>One captain can't hold the round up: once both teams are full and at least half the captains are ready, the draft starts 120 s later even if some never press Ready (the host can change this, or set it to wait for everyone).</p></li>
+</ul>
+<p>A host can also run a ruleset of their own: different values, a longer
+clock, other ship sets. The server list then shows it as <strong>modified</strong>, and
+selecting the server lists what changed. A ✓ next to the ruleset means the
+master server checked it is a shipped ruleset, unchanged.</p>
+<p>The server list also greys out servers you can't join: ones on another
+Promod version, and ones whose game data comes from another Naval Action
+build than your copy.</p>
+<h2 id="docs/players/game-rules/careers">Careers<a class="anchor" href="#docs/players/game-rules/careers" aria-label="Link to this section">#</a></h2>
+<p>Each server keeps a career per captain: XP from the game's own combat XP
+rules, the game's twelve-rank ladder, and rounds, wins, losses, draws, kills,
+assists and hull damage. Careers are cosmetic: a rank unlocks nothing, and every captain
+drafts from the same ships and upgrades. A career belongs to that server;
+your loadouts travel with you.</p>
+<h2 id="docs/players/game-rules/disclaimer">Disclaimer<a class="anchor" href="#docs/players/game-rules/disclaimer" aria-label="Link to this section">#</a></h2>
+<p>Every number on
+this page comes from the server's own files (<code>src/server/data/</code>,
+<code>src/server/rulesets/</code> and <code>server.cfg.example</code>); <code>src/server/tools/rules_doc.py</code> writes it here, and the test
+suite fails if they disagree.</p>
+</article>
+<article class="doc" id="docs/players/battle-coverage" data-doc="players/battle-coverage">
+<h1 id="docs/players/battle-coverage/battle-coverage">Battle coverage<a class="anchor" href="#docs/players/battle-coverage/battle-coverage" aria-label="Link to this section">#</a></h1>
+<p>What Promod's battle server reproduces of a Naval Action battle, and what it
+doesn't. The game client only shows the battle: the server decides every
+shot, hit, leak and sinking. So a feature works only if the server has
+rebuilt it. Anything the server doesn't handle does nothing in battle, even
+when the game shows its button.</p>
+<p>The Promod rules (clock, engagement countdown, no friendly fire, winning)
+and the numbers a host can change are in <a href="#docs/players/game-rules">Game rules</a>.</p>
+<h2 id="docs/players/battle-coverage/covered">Covered<a class="anchor" href="#docs/players/battle-coverage/covered" aria-label="Link to this section">#</a></h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Area</th><th>What works</th></tr></thead>
+<tbody>
+<tr><td>Sailing</td><td>The game's retired NOSTALGIA sailing values, per hull. Wind with the game's own shifts, sail handling, manual yards, autoskipper, depowered sails, heel. The game's own ocean waves. Ships ground where the arena's coast is drawn.</td></tr>
+<tr><td>Guns</td><td>Broadsides, chasers, carronades and mortars. Ball, chain, grape, double shot and double charge. Reload per deck, standing a deck down (F5), shell flight and dispersion.</td></tr>
+<tr><td>Damage</td><td>Penetration against each side's armour, structure, crew, sails (holes) and masts (they fall). Guns lost as a side is beaten down. Crew and reload shock.</td></tr>
+<tr><td>Leaks and sinking</td><td>Shot holes and leaks below the waterline, leaks when a holed side heels under, flooded gun decks, pumps, sinking.</td></tr>
+<tr><td>Fire</td><td>Fires from gunfire, fought by the crew, burning masts and sails, spreading to nearby hulls, magazine explosions that hit every ship nearby.</td></tr>
+<tr><td>Crew</td><td>Sailing, Gunnery and Survival focus (keys 6–8), crew losses.</td></tr>
+<tr><td>Repairs</td><td>Hull, sails and crew repairs with their timers and cooldowns.</td></tr>
+<tr><td>Collisions</td><td>Ships collide. A hard bow-on ram breaks the struck ship's bowsprit; nothing else is damaged. Allies collide without damage.</td></tr>
+<tr><td>Fittings</td><td>Guns, upgrades, books and officer perks chosen in the loadout act in battle.</td></tr>
+<tr><td>End of battle</td><td>Striking the colours, sinking, the round's result, the scoreboard, kills, assists and XP.</td></tr>
+<tr><td>Players</td><td>All and team chat, reconnecting to your ship, watching after your ship is lost.</td></tr>
+</tbody></table></div>
+<h2 id="docs/players/battle-coverage/not-built-yet">Not built yet<a class="anchor" href="#docs/players/battle-coverage/not-built-yet" aria-label="Link to this section">#</a></h2>
+<p><strong>Boarding.</strong> Ships can't board or be boarded, and no ship is captured: a
+ship is lost by sinking or by striking its colours. The Boarding focus key
+(9) does nothing useful. Upgrades, books and perks whose only effect is on
+boarding (marines, muskets, grenades, boarding preparation and the like) are
+left out of the loadout for that reason.</p>
+<h2 id="docs/players/battle-coverage/left-out-on-purpose">Left out on purpose<a class="anchor" href="#docs/players/battle-coverage/left-out-on-purpose" aria-label="Link to this section">#</a></h2>
+<ul>
+<li><strong>No ship AI.</strong> Every ship is a player's, by design: a ship whose captain
+disconnects keeps its last helm and sails until the captain comes back.</li>
+<li><strong>Rams don't hole.</strong> Only the bowsprit breaks; the game's ram holes and
+ram damage are not used.</li>
+<li><strong>No port battles.</strong> The arenas have no forts, towers or capture zones.</li>
+</ul>
+<h2 id="docs/players/battle-coverage/close-to-the-game-not-identical">Close to the game, not identical<a class="anchor" href="#docs/players/battle-coverage/close-to-the-game-not-identical" aria-label="Link to this section">#</a></h2>
+<p>The game client ships only part of the battle rules. Where it leaves a gap,
+the server fills it with a reconstruction, tuned by play rather than read
+from the original server:</p>
+<ul>
+<li><strong>Leaks and flooding:</strong> the client ships only a stub. How fast water comes
+in, and when a holed side leaks as it heels, are our numbers.</li>
+<li><strong>Fire:</strong> ignition, growth and firefighting follow the game's own values;
+spreading to other ships and how far a magazine blast reaches are ours.</li>
+<li><strong>Reload shock:</strong> our own trigger and length.</li>
+<li><strong>Rams:</strong> only the bowsprit breaks (above).</li>
+</ul>
+</article>
+<article class="doc" id="docs/hosts/hosting-a-server" data-doc="hosts/hosting-a-server">
+<h1 id="docs/hosts/hosting-a-server/hosting-a-promod-server">Advanced Guide<a class="anchor" href="#docs/hosts/hosting-a-server/hosting-a-promod-server" aria-label="Link to this section">#</a></h1>
+<p>This guide is for anyone who wants to run a Promod server for their friends,
+their community or the public server list. You don't need to be a developer.
+If you can open a terminal, copy a command and edit a text file, you can host.</p>
+<p>A server is one folder with one program. It runs the lobby (draft, loadout,
+careers, bans) and starts the battle server itself. You don't need the game,
+a compiler or Python on the server.</p>
+<h2 id="docs/hosts/hosting-a-server/before-you-start">Before you start<a class="anchor" href="#docs/hosts/hosting-a-server/before-you-start" aria-label="Link to this section">#</a></h2>
+<p>You need:</p>
+<ul>
+<li><strong>A Linux machine that stays on while people play.</strong> A small VPS (a rented
+server in a data centre) is the easiest. A home PC, mini PC or old laptop
+running Linux works too. Any 64-bit Linux from the last few years will do
+(glibc 2.31 or newer: Debian 11, Ubuntu 20.04, RHEL 9 and later), on a
+normal PC processor (x86-64) or on Arm (Oracle's Ampere machines, a
+Raspberry Pi 4 or 5 with a 64-bit OS).</li>
+<li><strong>1 CPU core and 1 GB of RAM.</strong> That runs one server with room to spare
+(measurements at the end of this page). Disk: under 100 MB.</li>
+<li><strong>A public IPv4 address.</strong> The game's battle connection only accepts
+IPv4, so players must be able to reach your machine on an IPv4 address.
+A VPS always has one. At home, your router has one unless your internet
+provider shares one address between many customers (CGNAT; common on
+mobile and some fibre plans). Behind CGNAT you can't host from home: use
+a VPS.</li>
+<li><strong>One port, open for both TCP and UDP.</strong> The default is <strong>27960</strong>. TCP
+carries the lobby, UDP carries the battle. If either is blocked, players
+either can't see the lobby or get stuck loading the battle.</li>
+</ul>
+<p>A Windows build exists (<code>promod-server-&lt;version&gt;-win-x64.zip</code>, run
+<code>promod-server.exe</code> in its <code>server</code> folder, nothing to install), but it has
+not yet been tried on a real Windows host. This guide covers Linux.</p>
+<h2 id="docs/hosts/hosting-a-server/1-download-the-server">1. Download the server<a class="anchor" href="#docs/hosts/hosting-a-server/1-download-the-server" aria-label="Link to this section">#</a></h2>
+<p>Get the archive for your machine from the project's Releases page:</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Your machine</th><th>Archive</th></tr></thead>
+<tbody>
+<tr><td>Normal PC or most VPS (x86-64)</td><td><code>promod-server-&lt;version&gt;-linux-x64.tar.gz</code></td></tr>
+<tr><td>Arm (Oracle Ampere, Raspberry Pi 4/5)</td><td><code>promod-server-&lt;version&gt;-linux-arm64.tar.gz</code></td></tr>
+<tr><td>Windows (untested)</td><td><code>promod-server-&lt;version&gt;-win-x64.zip</code></td></tr>
+</tbody></table></div>
+<p>Not sure which you have? Run <code>uname -m</code>: <code>x86_64</code> means x64, <code>aarch64</code>
+means Arm.</p>
+<p>No public release is out yet. Until then, ask the project maintainer for an
+archive.</p>
+<p>Releases come with a <code>SHA256SUMS</code> file. To check your download wasn't
+damaged, put both in the same folder and run:</p>
+<pre><code class="language-sh">sha256sum -c SHA256SUMS --ignore-missing</code></pre>
+<p>It should print your archive's name followed by <code>OK</code>.</p>
+<h2 id="docs/hosts/hosting-a-server/2-first-start">2. First start<a class="anchor" href="#docs/hosts/hosting-a-server/2-first-start" aria-label="Link to this section">#</a></h2>
+<p>Unpack the archive and start the server:</p>
+<pre><code class="language-sh">tar xzf promod-server-&lt;version&gt;-linux-x64.tar.gz
+cd promod-server-&lt;version&gt;-linux-x64/server
+./promod-server</code></pre>
+<p>On the first start the server:</p>
+<ul>
+<li>writes <code>server.cfg</code>, your settings file, from <code>server.cfg.example</code>;</li>
+<li>unpacks the game data it needs from <code>gamedata.pak</code> into
+<code>state/gamedata/</code> (about 50 MB, a second or two; done again only when a
+new release brings new data).</li>
+</ul>
+<p>When it's ready it prints a line like this (after the date and time):</p>
+<pre><code>My Promod server: HTTP TCP 0.0.0.0:27960, battle UDP 27960, admin 127.0.0.1:27969, ruleset public, nostalgia sailing</code></pre>
+<p>The server is now running with the default settings: no password, listed on
+the project's master server, port 27960, and the <strong>public</strong> ruleset, so a
+round starts as soon as each team has one captain. Stop it with <strong>Ctrl+C</strong>,
+then set it up as you like (step 4).</p>
+<h2 id="docs/hosts/hosting-a-server/3-open-the-port">3. Open the port<a class="anchor" href="#docs/hosts/hosting-a-server/3-open-the-port" aria-label="Link to this section">#</a></h2>
+<p>Players must reach port 27960 over <strong>both TCP and UDP</strong>. Depending on where
+the server runs, up to three things stand in the way.</p>
+<p><strong>The machine's own firewall.</strong> On Ubuntu and Debian with <code>ufw</code>:</p>
+<pre><code class="language-sh">sudo ufw allow 27960/tcp
+sudo ufw allow 27960/udp</code></pre>
+<p>On Fedora, RHEL and others with <code>firewalld</code>:</p>
+<pre><code class="language-sh">sudo firewall-cmd --permanent --add-port=27960/tcp --add-port=27960/udp
+sudo firewall-cmd --reload</code></pre>
+<p><strong>The cloud provider's firewall</strong> (VPS only). Most providers have a
+firewall in their web console, separate from the machine's own. Add two
+inbound rules: TCP port 27960 and UDP port 27960, from anywhere
+(<code>0.0.0.0/0</code>).</p>
+<ul>
+<li><p><strong>Oracle Cloud:</strong> add both rules to the subnet's <em>Security List</em> (or the
+instance's <em>Network Security Group</em>). Oracle's Ubuntu images also ship
+with their own <code>iptables</code> rules that reject everything except SSH, even
+after the console rules are added. Open the port there too, and save so
+it survives a reboot:</p>
+<pre><code class="language-sh">sudo iptables -I INPUT -p tcp --dport 27960 -j ACCEPT
+sudo iptables -I INPUT -p udp --dport 27960 -j ACCEPT
+sudo netfilter-persistent save</code></pre></li>
+</ul>
+<p><strong>Your router</strong> (home hosting only). In the router's settings, forward
+port 27960 <strong>TCP and UDP</strong> to the server machine's local address (for
+example <code>192.168.1.50</code>). Give that machine a fixed local address in the
+router too, or the forward breaks when the address changes.</p>
+<p><strong>Check it.</strong> From a computer on a <em>different</em> network (a phone on mobile
+data works), open <code>http://&lt;your public IP&gt;:27960/promod/info</code> in a browser.
+You should see a short line of text starting with <code>{&quot;protocol&quot;</code>. That proves
+TCP is open. UDP can't be tested this way: the first battle tests it (step 5).</p>
+<p>To find your public IP, run <code>curl -4 ifconfig.me</code> on the server.</p>
+<h2 id="docs/hosts/hosting-a-server/4-set-it-up-servercfg">4. Set it up (<code>server.cfg</code>)<a class="anchor" href="#docs/hosts/hosting-a-server/4-set-it-up-servercfg" aria-label="Link to this section">#</a></h2>
+<p>Open <code>server.cfg</code> in a text editor (<code>nano server.cfg</code>), change what you
+want, save, and restart the server. Lines starting with <code>;</code> are comments.
+<code>server.cfg.example</code> explains every setting too; this is the same list with
+advice.</p>
+<h3 id="docs/hosts/hosting-a-server/what-players-see">What players see<a class="anchor" href="#docs/hosts/hosting-a-server/what-players-see" aria-label="Link to this section">#</a></h3>
+<div class="table-wrap"><table>
+<thead><tr><th>Setting</th><th>Default</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>name</code></td><td><code>My Promod server</code></td><td>The name in the server list.</td></tr>
+<tr><td><code>motd</code></td><td>empty</td><td>A message of the day shown with the server.</td></tr>
+<tr><td><code>region</code></td><td>empty</td><td>A short tag in the list, such as <code>BR</code>, <code>EU</code> or <code>NA</code>, so players can pick a nearby server.</td></tr>
+<tr><td><code>max_players</code></td><td>16</td><td>Players on the server at once: two teams of 5 plus spectators.</td></tr>
+</tbody></table></div>
+<h3 id="docs/hosts/hosting-a-server/who-can-join">Who can join<a class="anchor" href="#docs/hosts/hosting-a-server/who-can-join" aria-label="Link to this section">#</a></h3>
+<div class="table-wrap"><table>
+<thead><tr><th>Setting</th><th>Default</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>password</code></td><td>empty</td><td>Empty: anyone can join. Set one for a private match and send it to your players. It travels unencrypted, as in Quake or CoD4, so don't reuse a password you care about.</td></tr>
+<tr><td><code>verify_steam</code></td><td><code>off</code></td><td><code>on</code>: every player must run Steam and own the game, and bans by Steam ID can't be dodged. Needs extra setup (below).</td></tr>
+<tr><td><code>players_per_ip</code></td><td>1</td><td>How many players one internet address may bring (0 = no limit). Stops one machine from filling the server with made-up players. Raise it for friends who share a connection (a family, a LAN house). With <code>verify_steam = on</code>, more players than this may share an address as long as each has their own Steam account. Players connecting from the server machine itself (127.0.0.1) are not limited, so see "Behind a tunnel or proxy" below.</td></tr>
+<tr><td><code>connections_per_ip</code></td><td>16</td><td>Open connections one address may hold. A player's game uses only a few; raise it only if many players share one address.</td></tr>
+</tbody></table></div>
+<h3 id="docs/hosts/hosting-a-server/rounds">Rounds<a class="anchor" href="#docs/hosts/hosting-a-server/rounds" aria-label="Link to this section">#</a></h3>
+<div class="table-wrap"><table>
+<thead><tr><th>Setting</th><th>Default</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>ruleset</code></td><td><code>public</code></td><td>How Promod plays on your server: <code>public</code> or <code>match</code>, or one of your own. See <a href="#docs/hosts/hosting-a-server/rulesets">Rulesets</a> below.</td></tr>
+<tr><td><code>maps</code></td><td>empty</td><td>Only these arenas, separated by commas. Empty: all of them.</td></tr>
+<tr><td><code>allow_preview</code></td><td><code>on</code></td><td>Offer arenas still marked as preview. Every arena in the current pack is, so leave it on.</td></tr>
+<tr><td><code>visitors_watch</code></td><td><code>off</code></td><td>Whether players who aren't sailing in the round may watch it live. Off: only captains whose ship sank, and only their own team. A visitor sees every ship and could tell a team where its enemies are, so turn it on only for casters or friendly servers.</td></tr>
+<tr><td><code>ready_up_timeout</code></td><td><code>120</code></td><td>Under a ready-up ruleset: once both teams are full and at least half the captains are ready, the draft starts after this many seconds even if some never click Ready (0 = wait for everyone; at most 3600).</td></tr>
+</tbody></table></div>
+<p>Arena names are <code>&lt;map&gt;@&lt;set&gt;</code>, for example <code>santos@coastal</code>. The current
+arenas are:</p>
+<ul>
+<li>Line and Frigates: <code>santa-catarina</code>, <code>santos</code>, <code>guanabara</code>,
+<code>todos-os-santos</code>, <code>recife</code> (<code>@line</code>, <code>@frigates</code>)</li>
+<li>Coastal: <code>santa-catarina</code>, <code>santos</code>, <code>guanabara</code>, <code>todos-os-santos</code>,
+<code>sao-luis</code> (<code>@coastal</code>)</li>
+</ul>
+<p>The full list is in <code>arenas/maps.json</code>. Rounds only rotate through the
+battle sets your arenas have: <code>maps = santos@coastal,sao-luis@coastal</code>
+makes a Coastal-only server. A name that isn't in the pack stops the server
+at start with an error naming it.</p>
+<h3 id="docs/hosts/hosting-a-server/network">Network<a class="anchor" href="#docs/hosts/hosting-a-server/network" aria-label="Link to this section">#</a></h3>
+<div class="table-wrap"><table>
+<thead><tr><th>Setting</th><th>Default</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>port</code></td><td>27960</td><td>The port for both TCP and UDP. Change it only if it's taken, and open the new one (step 3).</td></tr>
+<tr><td><code>bind</code></td><td><code>0.0.0.0</code></td><td>The address to listen on. Leave it.</td></tr>
+<tr><td><code>public_ip</code></td><td>empty</td><td>The IPv4 players' battles connect to. Leave it empty unless players join by a domain name, or the server's own address differs from the public one (home hosting behind a router). Then set your public IPv4.</td></tr>
+<tr><td><code>admin_port</code></td><td>port + 9</td><td>Where host commands listen, on the machine itself only.</td></tr>
+<tr><td><code>tls_port</code></td><td>0 (off)</td><td>The same lobby over TLS on this TCP port, so players' joins, keys and chat are encrypted. See <a href="#docs/hosts/hosting-a-server/encryption-optional">Encryption</a>.</td></tr>
+<tr><td><code>steam_game_port</code></td><td>port + 100</td><td>Ports used by Steam verification (this one and the next).</td></tr>
+</tbody></table></div>
+<h4 id="docs/hosts/hosting-a-server/behind-a-tunnel-or-proxy">Behind a tunnel or proxy<a class="anchor" href="#docs/hosts/hosting-a-server/behind-a-tunnel-or-proxy" aria-label="Link to this section">#</a></h4>
+<p>The server takes each player's address from the connection itself. It does
+not read <code>X-Forwarded-For</code> or similar headers, because anyone can write
+them. If you put the HTTP port behind a tunnel or reverse proxy on the same
+machine (ngrok, cloudflared, an SSH tunnel, nginx), every player seems to
+come from 127.0.0.1. Then <code>players_per_ip</code> (which never limits 127.0.0.1),
+<code>connections_per_ip</code>, the join rate limits and the lockout after failed
+passwords see one address for everyone: one player can fill the server, and
+one player's failed passwords lock everyone out. The server logs a warning
+when most players come from 127.0.0.1. Forward the port directly instead
+(step 3); if you must use a tunnel, turn on <code>verify_steam</code> and set a
+<code>password</code>.</p>
+<h3 id="docs/hosts/hosting-a-server/rulesets">Rulesets<a class="anchor" href="#docs/hosts/hosting-a-server/rulesets" aria-label="Link to this section">#</a></h3>
+<p>How Promod plays isn't in <code>server.cfg</code>: it's in a <strong>ruleset</strong>, a folder
+under <code>rulesets/</code> named after it. You pick one with <code>ruleset</code>. The release
+comes with two:</p>
+<ul>
+<li><strong><code>public</code></strong>: for public servers. A round starts as soon as each team has
+one captain, so 1 v 1, 2 v 3 and 5 v 5 all play. Nobody has to press
+anything before the draft.</li>
+<li><strong><code>match</code></strong>: for formal 5 v 5 games, scrims and tournaments. A round waits
+until both teams have 5 captains, and then until <strong>every</strong> captain has
+pressed <strong>Ready</strong>. If someone joins, leaves or changes team, everyone
+readies again. One drawn player of each team, the captain, makes every
+ban (<code>format.banner = captain</code>).</li>
+</ul>
+<p>Apart from that, both use the same values: the ones the
+<a href="#docs/players/game-rules">Game rules</a> describe.</p>
+<p>A ruleset holds:</p>
+<ul>
+<li><strong>the format:</strong> captains per team to start a round, whether everyone must
+press Ready, the battle clock, and the seconds of scoreboard between
+rounds;</li>
+<li><strong>the sailing and battle values:</strong> the sailing model, heel, sail
+handling, leaks, shell flight time, gun spread, the chance of fire and the
+repairs per kit;</li>
+<li><strong>values for each battle set</strong>, if you want them: the BR limit, bans,
+and how many upgrades, books and officer perks a ship takes;</li>
+<li><strong>item values</strong>, if you want them: how strong a book, upgrade or officer
+perk is, for every set or for one.</li>
+</ul>
+<p>A ruleset changes <strong>values, never items.</strong> Every Promod server offers the
+same books, upgrades, officer perks, guns, ships and draft order, from the
+rule files in <code>data/</code>; a ruleset cannot add or remove any of them. So a
+player's loadout works on every server, and the client's Loadouts (Captain tab) is
+always right.</p>
+<p>The server list shows which ruleset a server runs. A server running a
+shipped ruleset unchanged is marked as official (✓). Change a single value
+and it shows as <strong>modified</strong>, with the changes listed, so players know what
+to expect before they join.</p>
+<h4 id="docs/hosts/hosting-a-server/making-your-own-ruleset">Making your own ruleset<a class="anchor" href="#docs/hosts/hosting-a-server/making-your-own-ruleset" aria-label="Link to this section">#</a></h4>
+<ol>
+<li><p>Make a folder for your rulesets outside the server folder, so an update
+doesn't touch it, and name it in <code>server.cfg</code>:</p>
+<pre><code class="language-ini">[paths]
+rulesets = /opt/navalpromod/my-rulesets</code></pre></li>
+<li><p>Copy a shipped ruleset into it under a new name: lower-case letters,
+digits, <code>-</code> and <code>_</code>, up to 32 characters.</p>
+<pre><code class="language-sh">cp -r /opt/navalpromod/server/rulesets/match /opt/navalpromod/my-rulesets/mycup</code></pre></li>
+<li><p>Edit <code>mycup/ruleset.json</code>: give it a new <code>label</code> (what the server list
+shows) and change the values you want. Every value of the first table
+must stay; the others are optional. The server refuses to start on a
+missing one, an unknown one or one out of range, and names it.</p></li>
+<li><p>Set <code>ruleset = mycup</code> and restart.</p></li>
+</ol>
+<p>The server also refuses to start if the ruleset's folder holds a rule file
+(<code>class_rules.json</code>, <code>draft_rules.json</code>, <code>gun_families.json</code>,
+<code>nostalgia_sailing.tsv</code>): those can't be replaced any more. Put the values
+you changed in them into <code>ruleset.json</code> instead.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Value in <code>ruleset.json</code></th><th>Allowed</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>format.minPerTeam</code></td><td>1–5</td><td>Captains each team needs before a round starts.</td></tr>
+<tr><td><code>format.readyUp</code></td><td><code>true</code>, <code>false</code></td><td><code>true</code>: once both teams are full, the draft waits until every captain presses Ready, or, once at least half have, for <code>[server] ready_up_timeout</code> seconds.</td></tr>
+<tr><td><code>format.roundMinutes</code></td><td>1–60</td><td>The battle clock at the start of a round, before extensions.</td></tr>
+<tr><td><code>format.intermission</code></td><td>3–300</td><td>Seconds of scoreboard between rounds.</td></tr>
+<tr><td><code>sailing.model</code></td><td><code>nostalgia</code>, <code>legacy</code></td><td><code>nostalgia</code>: the game's retired sailing values. <code>legacy</code>: today's client values.</td></tr>
+<tr><td><code>sailing.heelScale</code></td><td>above 0, up to 10</td><td>How far ships heel.</td></tr>
+<tr><td><code>sailing.sailRateScale</code></td><td>above 0, up to 10</td><td>How fast sails are set and taken in.</td></tr>
+<tr><td><code>battle.floodingScale</code></td><td>above 0, up to 10</td><td>How fast leaks take in water.</td></tr>
+<tr><td><code>battle.cannonFlightScale</code></td><td>above 0, up to 5</td><td>Shell flight time.</td></tr>
+<tr><td><code>battle.cannonDispersionScale</code></td><td>above 0, up to 2</td><td>Gun spread.</td></tr>
+<tr><td><code>battle.fireChanceScale</code></td><td>0–10</td><td>Chance a hit starts a fire (0 = no fires).</td></tr>
+<tr><td><code>battle.repairUses</code></td><td>0–100</td><td>Full repairs in each hull, sail and crew kit.</td></tr>
+</tbody></table></div>
+<p>A factor of 1 means the battle server's own value.</p>
+<p>Optional values; left out, the Promod rules' own value
+(<a href="#docs/players/game-rules">Game rules</a>) applies:</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Value in <code>ruleset.json</code></th><th>Allowed</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>format.banSeconds</code>, <code>format.pickSeconds</code>, <code>format.claimSeconds</code></td><td>5–300</td><td>Seconds for each ban, each pick, and each captain to take their ship.</td></tr>
+<tr><td><code>format.loadoutSeconds</code></td><td>30–900</td><td>Seconds to fit ships before the battle.</td></tr>
+<tr><td><code>format.hiddenBans</code></td><td><code>true</code>, <code>false</code></td><td><code>true</code>: each team's ban stays hidden until both teams have chosen; a ship both teams banned counts once. Left out: bans are shown as soon as they are chosen.</td></tr>
+<tr><td><code>format.banner</code></td><td><code>captain</code>, <code>rotating</code></td><td><code>captain</code>: one player drawn per team bans in every ban round. <code>rotating</code>: a new player is drawn each round. Left out: <code>rotating</code>. Either way, if that player leaves, the ban passes to the next teammate.</td></tr>
+<tr><td><code>format.banOrder</code></td><td><code>first</code>, <code>interleaved</code></td><td><code>first</code>: every ban round before the picks. <code>interleaved</code>: the ban rounds are spread between the picks; with two rounds, ban, two picks each, ban, the last three picks. A ship already picked can't be banned. Left out: <code>first</code>.</td></tr>
+<tr><td><code>battle.engageSeconds</code></td><td>0–1800</td><td>The engagement countdown: a ship must hit or be hit within this many seconds (0 = off).</td></tr>
+<tr><td><code>battle.engageGrace</code></td><td>0–1800</td><td>Seconds from the start before the countdown runs.</td></tr>
+<tr><td><code>battle.engageDamage</code></td><td>0–20</td><td>Structure (%) a ship loses every 10 s once its countdown runs out.</td></tr>
+<tr><td><code>battle.mercy</code></td><td>0–5</td><td>A team with no captains left that is down to its last ship gives up when the other side has at least this many afloat (0 = never).</td></tr>
+</tbody></table></div>
+<p>Values for one battle set go under <code>sets</code>, by the set's id (<code>line</code>,
+<code>frigates</code>, <code>coastal</code>):</p>
+<pre><code class="language-json">&quot;sets&quot;: {
+  &quot;coastal&quot;: {&quot;teamCap&quot;: 250, &quot;bansPerTeam&quot;: 1, &quot;bookSlots&quot;: 4}
+}</code></pre>
+<div class="table-wrap"><table>
+<thead><tr><th>Value in <code>sets.&lt;set&gt;</code></th><th>Allowed</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>teamCap</code></td><td>1–10000</td><td>The team's BR limit (or exact BR, in a set that needs it exactly). The server refuses to start if no team can be drafted under it.</td></tr>
+<tr><td><code>bansPerTeam</code></td><td>0–6</td><td>Bans each team makes before the picks.</td></tr>
+<tr><td><code>upgradeSlots</code></td><td>0–3</td><td>Permanent upgrades each ship of the set takes.</td></tr>
+<tr><td><code>bookSlots</code></td><td>0–5</td><td>Books each ship takes (never more than the ship has).</td></tr>
+<tr><td><code>perkSlots</code></td><td>0–5</td><td>Officer perks each captain takes in the set.</td></tr>
+</tbody></table></div>
+<p>Item values change how strong a book, upgrade or officer perk is, never
+which ones there are. Name the item by its id and the effect by the game's
+name for it (<code>SHIP_MAX_SPEED</code>, <code>CANNON_RELOAD_TIME</code>, …; <code>extracted/items/modules.txt</code>
+in the game data lists every item's effects), or <code>*</code> for all of its
+effects. The factor, 0 to 3, multiplies that effect: 1.5 makes it half
+again as strong, 0 removes it. <code>items</code> applies to every set; a set's own
+<code>items</code> wins for that set:</p>
+<pre><code class="language-json">&quot;items&quot;: {&quot;1100&quot;: {&quot;SHIP_MAX_SPEED&quot;: 1.5}},
+&quot;sets&quot;: {&quot;line&quot;: {&quot;items&quot;: {&quot;1100&quot;: {&quot;*&quot;: 0.5}}}}</code></pre>
+<p>The server refuses to start if an item has no such effect. Your battle
+server applies the values to every ship; the players' clients show the same
+numbers in their ship screens while they are on your server. At most 200
+item values.</p>
+<p>Your ruleset always shows as modified, even if you changed nothing: only the
+shipped ones can be official. The server list names every value you changed.</p>
+<h3 id="docs/hosts/hosting-a-server/server-list">Server list<a class="anchor" href="#docs/hosts/hosting-a-server/server-list" aria-label="Link to this section">#</a></h3>
+<div class="table-wrap"><table>
+<thead><tr><th>Setting</th><th>Default</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>[master] urls</code></td><td>the project's master</td><td>The master servers to be listed on, separated by spaces. Empty: not listed; players join by address and keep you in their Favourites. Use <code>https://</code> where a master has it. The server checks an <code>https://</code> master's certificate and name: on Windows with the system's own HTTPS (the Windows certificate store), on Linux with OpenSSL and the system's certificate authorities (set <code>SSL_CERT_FILE</code> to use another bundle). Your own server needs no domain or certificate: players still join it over plain <code>http://</code>.</td></tr>
+</tbody></table></div>
+<h3 id="docs/hosts/hosting-a-server/updates">Updates<a class="anchor" href="#docs/hosts/hosting-a-server/updates" aria-label="Link to this section">#</a></h3>
+<div class="table-wrap"><table>
+<thead><tr><th>Setting</th><th>Default</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>[update] auto</code></td><td><code>notify</code></td><td><code>notify</code>: when the master announces a new Promod release, the server says so in its log, in <code>admin version</code>, in the server list and once in battle chat during every battle. <code>on</code>: it also updates itself (Linux only; see Updating). <code>off</code>: none of this.</td></tr>
+<tr><td><code>[update] delay_days</code></td><td><code>3</code></td><td>With <code>auto = on</code>, how many days after a release the server waits before updating, so players have time to update first.</td></tr>
+</tbody></table></div>
+<p>Leave the rest of <code>[paths]</code> as it is (apart from <code>rulesets</code>, above).</p>
+<h2 id="docs/hosts/hosting-a-server/5-test-with-a-friend">5. Test with a friend<a class="anchor" href="#docs/hosts/hosting-a-server/5-test-with-a-friend" aria-label="Link to this section">#</a></h2>
+<ol>
+<li>Keep the default <code>ruleset = public</code>: a round starts with one player per
+team.</li>
+<li>Give a friend your public IP and port, for example <code>203.0.113.5:27960</code>,
+and the password if you set one. (Players on your own network use the
+server's local address instead.)</li>
+<li>In the game they choose <strong>Promod</strong>, then <strong>Servers</strong>, then fill in <strong>Direct connect</strong> at the bottom.
+Join yourself too, and take opposite teams.</li>
+<li>If the lobby opens, TCP works. If the battle loads after the loadout,
+UDP works too.</li>
+</ol>
+<p>When it all works, keep <code>public</code> for an open server, or set
+<code>ruleset = match</code> for full 5 v 5 matches where everyone readies up.</p>
+<h2 id="docs/hosts/hosting-a-server/6-run-it-as-a-service">6. Run it as a service<a class="anchor" href="#docs/hosts/hosting-a-server/6-run-it-as-a-service" aria-label="Link to this section">#</a></h2>
+<p>Running the server in a terminal stops it when you log out. On a VPS, run it
+as a system service instead: it starts with the machine and comes back if it
+crashes.</p>
+<p>Make a user for it and put the server in <code>/opt/navalpromod</code>:</p>
+<pre><code class="language-sh">sudo useradd --system --no-create-home --shell /usr/sbin/nologin promod
+sudo mkdir -p /opt/navalpromod
+sudo tar xzf promod-server-&lt;version&gt;-linux-x64.tar.gz -C /opt/navalpromod --strip-components=1
+sudo chown -R promod:promod /opt/navalpromod</code></pre>
+<p>If you already set up <code>server.cfg</code> (and played some rounds) in another
+folder, copy it and the <code>state/</code> folder into <code>/opt/navalpromod/server/</code>
+before the <code>chown</code>.</p>
+<p>Create <code>/etc/systemd/system/navalpromod.service</code>
+(<code>sudo nano /etc/systemd/system/navalpromod.service</code>):</p>
+<pre><code class="language-ini">[Unit]
+Description=Naval Action Promod
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=promod
+WorkingDirectory=/opt/navalpromod/server
+ExecStart=/opt/navalpromod/server/promod-server -c server.cfg
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target</code></pre>
+<p>Start it, and have it start with the machine:</p>
+<pre><code class="language-sh">sudo systemctl daemon-reload
+sudo systemctl enable --now navalpromod</code></pre>
+<p>Everyday commands:</p>
+<pre><code class="language-sh">sudo systemctl status navalpromod      # is it running?
+sudo systemctl restart navalpromod     # after editing server.cfg
+sudo systemctl stop navalpromod
+journalctl -u navalpromod -f           # the server&#x27;s log, live (Ctrl+C to leave)</code></pre>
+<p>The server starts its battle server itself and stops it on exit. Players in
+a battle are dropped by a restart; careers are kept.</p>
+<h2 id="docs/hosts/hosting-a-server/running-your-server">Running your server<a class="anchor" href="#docs/hosts/hosting-a-server/running-your-server" aria-label="Link to this section">#</a></h2>
+<h3 id="docs/hosts/hosting-a-server/host-commands">Host commands<a class="anchor" href="#docs/hosts/hosting-a-server/host-commands" aria-label="Link to this section">#</a></h3>
+<p>Run these on the server machine, in the <code>server</code> folder (with the service
+setup above: <code>cd /opt/navalpromod/server</code> and put <code>sudo -u promod</code> in
+front):</p>
+<pre><code class="language-sh">./promod-server admin -c server.cfg players
+./promod-server admin -c server.cfg kick &lt;name, account or IP&gt;
+./promod-server admin -c server.cfg ban &lt;name, Steam ID or IP&gt; [reason] [--hours N]
+./promod-server admin -c server.cfg bans
+./promod-server admin -c server.cfg unban &lt;Steam ID, key or IP&gt;
+./promod-server admin -c server.cfg version</code></pre>
+<ul>
+<li><code>players</code> lists who is on: name, account, IP, flag, team and whether
+they are in the battle.</li>
+<li><code>kick</code> removes a player; they can join again.</li>
+<li><code>ban</code> on an online player bans both their account (Steam ID or client
+key) and their IP. Without <code>--hours</code> a ban is permanent. Bans are kept in
+<code>state/bans.json</code>.</li>
+<li><code>version</code> shows the version running, the newest release the master
+announced, and your <code>[update]</code> settings.</li>
+</ul>
+<p>Without <code>verify_steam</code>, a ban holds the player's client key and IP. The key
+is made from the player's PC, so reinstalling the client or deleting their
+profile doesn't get around it; changing the PC's machine ID or using
+another PC does. If you need bans nobody can dodge, turn on Steam
+verification.</p>
+<p>These commands only work on the machine itself: the admin port listens on
+127.0.0.1, never on the internet. Each command also needs the admin token:
+the server writes a random one to <code>state/admin.token</code> (readable by its own
+user only) at the first start, and <code>promod-server admin</code> reads it from
+there and sends it as the <code>X-Promod-Admin</code> header. So run the commands as
+the server's user (<code>sudo -u promod</code>), and keep the file private: anyone who
+can read it and reach 127.0.0.1 can kick and ban. Delete it and restart the
+server to make a new one. If you script the admin port yourself, send
+<code>Content-Type: application/json</code>, <code>Host: 127.0.0.1</code> (or <code>localhost</code>) and
+the header; other requests are refused (403, 415, 401).</p>
+<h3 id="docs/hosts/hosting-a-server/steam-verification-optional">Steam verification (optional)<a class="anchor" href="#docs/hosts/hosting-a-server/steam-verification-optional" aria-label="Link to this section">#</a></h3>
+<p>With <code>verify_steam = on</code>, every player must run Steam and own the game, and
+their Steam ID becomes their identity on your server. It needs a small
+helper, the Steam bridge, which you build once. The bridge needs Valve's
+<code>libsteam_api.so</code>, which the project may not ship: it comes with the
+Steamworks SDK (<code>redistributable_bin/linux64/</code>).</p>
+<pre><code class="language-sh">sudo apt install g++                      # Debian/Ubuntu; a C++ compiler
+cd /opt/navalpromod/server
+STEAM_API_DIR=/path/to/sdk/redistributable_bin/linux64 bash steam_bridge/build.sh
+cp /path/to/sdk/redistributable_bin/linux64/libsteam_api.so steam_bridge/</code></pre>
+<p>Then set <code>verify_steam = on</code> and restart. The start line then ends with
+<code>Steam verified</code>. If Valve doesn't answer a check, or the bridge crashes,
+that join is refused with "try again" and the bridge is started again; the
+player isn't counted as a failed join.</p>
+<p><code>steam_ticket_ip = on</code> (the default) also refuses a Steam ticket that was
+made on another internet connection than the join it came with. It
+can't tell when the join comes from 127.0.0.1 or a private address (a
+tunnel, or a player on your own network), and lets those through. Turn it
+off only if honest players are refused because their Steam and the game
+leave by different connections.</p>
+<h3 id="docs/hosts/hosting-a-server/encryption-optional">Encryption (optional)<a class="anchor" href="#docs/hosts/hosting-a-server/encryption-optional" aria-label="Link to this section">#</a></h3>
+<p>The lobby's HTTP port is plain. With
+<code>tls_port = 27961</code> (any free TCP port) the server also serves the lobby
+over TLS on that port. Open it in your firewall and router as you did for
+<code>port</code> (TCP only). Battles themselves (UDP) stay as the game sends them.</p>
+<p>On first start the server makes a self-signed certificate in its state
+folder (<code>tls.crt</code>, and <code>tls.key</code>, readable only by you) and logs its key pin:</p>
+<pre><code>HTTPS TCP 0.0.0.0:27961 (key pin sha256/…)</code></pre>
+<p>Clients learn the TLS port from the server's info and switch to it after
+their first request over it works. From then on they use only TLS there,
+and only with that key: keep <code>tls.key</code> (and back it up with the rest of the
+state folder). If you lose or replace it, every player who joined before
+is refused with a warning until they unfavourite your server once.</p>
+<p>The game's own TLS client speaks TLS 1.2 only (not 1.3), with AES-128
+cipher suites. The server's built-in TLS allows that. If you put the lobby
+behind your own reverse proxy instead, keep TLS 1.2 on with
+<code>ECDHE-ECDSA-AES128-GCM-SHA256</code> or <code>ECDHE-RSA-AES128-GCM-SHA256</code>
+(most default settings do), or clients stay on plain HTTP.</p>
+<p>You can use your own certificate instead (<code>tls_cert</code> and <code>tls_key</code> in
+<code>[paths]</code>, PEM). No certificate authority is needed, but if you use a
+Let's Encrypt certificate, renew it with the same key
+(<code>certbot renew --reuse-key</code>), for the reason above. To see a
+certificate's pin:</p>
+<pre><code class="language-sh">openssl x509 -in tls.crt -pubkey -noout | openssl pkey -pubin -outform der |
+  openssl dgst -sha256 -binary | base64</code></pre>
+<p>TLS needs a Linux server build (they include OpenSSL); the Windows build
+refuses <code>tls_port</code>. A reverse proxy in front of the plain port is no
+substitute: see <a href="#docs/hosts/hosting-a-server/behind-a-tunnel-or-proxy">Behind a tunnel or proxy</a>.</p>
+<h3 id="docs/hosts/hosting-a-server/several-servers-on-one-machine">Several servers on one machine<a class="anchor" href="#docs/hosts/hosting-a-server/several-servers-on-one-machine" aria-label="Link to this section">#</a></h3>
+<p>Give each server its own folder and its own <code>port</code>, at least 10 apart (for
+example 27960 and 27970). The admin and Steam ports follow the game port,
+so servers 10 apart never collide. Open each port (step 3), and make one
+service file per server.</p>
+<h2 id="docs/hosts/hosting-a-server/updating">Updating<a class="anchor" href="#docs/hosts/hosting-a-server/updating" aria-label="Link to this section">#</a></h2>
+<p>When a new release comes out:</p>
+<ol>
+<li><p>Stop the server: <code>sudo systemctl stop navalpromod</code>.</p></li>
+<li><p>Unpack the new archive over the old folder. Your <code>server.cfg</code> and
+<code>state/</code> are kept: the archive contains neither. Your own rulesets are
+kept too if they live outside the server folder (<code>[paths] rulesets</code>).
+Edits to the shipped <code>rulesets/</code> or <code>data/</code> are overwritten.</p>
+<pre><code class="language-sh">sudo tar xzf promod-server-&lt;new version&gt;-linux-x64.tar.gz -C /opt/navalpromod --strip-components=1
+sudo chown -R promod:promod /opt/navalpromod</code></pre></li>
+<li><p>Read the release notes for new settings: they appear in
+<code>server.cfg.example</code>, and copying one into your <code>server.cfg</code> is enough.</p></li>
+<li><p>Start it: <code>sudo systemctl start navalpromod</code>. New game data, if any, is
+unpacked at this start.</p></li>
+</ol>
+<p>Players need a client that speaks the same protocol as your server. The
+server browser greys out servers on another version, so update soon after a
+release.</p>
+<h3 id="docs/hosts/hosting-a-server/knowing-when-to-update">Knowing when to update<a class="anchor" href="#docs/hosts/hosting-a-server/knowing-when-to-update" aria-label="Link to this section">#</a></h3>
+<p>Releases are rare and announced on the project page. Your server also hears
+of them from the master (<code>[update] auto = notify</code>, the default): it logs
+"Promod X is out", <code>admin version</code> shows it, the server list marks your
+server "outdated", and during every battle the players read in chat "This
+server runs Promod Y; X is out. Host: please update."</p>
+<h3 id="docs/hosts/hosting-a-server/automatic-updates-optional-linux">Automatic updates (optional, Linux)<a class="anchor" href="#docs/hosts/hosting-a-server/automatic-updates-optional-linux" aria-label="Link to this section">#</a></h3>
+<p>With <code>[update] auto = on</code> the server updates itself, as the steps above do:</p>
+<ul>
+<li>it waits <code>delay_days</code> (3) after the release, and until nobody is seated;
+the release date and version it goes by are the ones the project signed,
+and it never installs a release that is not newer than the one running;</li>
+<li>it fetches the release from the master and checks that the project
+signed it (<code>release-key.pub.pem</code> in the server folder, with <code>openssl</code>),
+then downloads the server archive for your system and checks it against
+the signed list;</li>
+<li>it unpacks the archive into a temporary folder inside the server folder
+first, refusing archives that hold links or anything but plain files and
+folders, then moves the files into place: <code>server.cfg</code>, <code>state/</code> and
+rulesets outside the folder are kept, as in step 2;</li>
+<li>it stops with exit code 75. The service above (<code>Restart=on-failure</code>)
+starts it again on the new release. Run by hand, start it again yourself.</li>
+</ul>
+<p>It needs <code>curl</code>, <code>openssl</code> and <code>tar</code>, and the service user must own the
+server folder (the <code>chown</code> in step 6). A failed check or download changes
+nothing; the server logs it, keeps running, and tries again 6 hours later
+(<code>state/update.log</code> says why). The update runs in a process group of its
+own; if it takes longer than its time limit, the whole group (curl, tar,
+openssl) is stopped. A download from the master may be sent on once, to an <code>https://</code>
+address (a release host); the file is checked against the signed list all the same. Read the release notes all the same: a new
+setting or a changed default is yours to decide. Not on Windows: there,
+keep <code>notify</code> and update by hand.</p>
+<p><strong>From a release before rulesets:</strong> the server refuses to start on
+<code>min_per_team</code>, <code>round_minutes</code>, <code>intermission</code> and any <code>[sailing]</code> or
+<code>[battle]</code> setting, and says where each one moved. Delete them from
+<code>server.cfg</code> and set <code>ruleset</code> instead. If you had changed any of them, make
+your own ruleset with those values (above). A test setup with
+<code>min_per_team = 1</code> becomes <code>ruleset = public</code>.</p>
+<p><strong>From a release where rulesets held rule files:</strong> if your own ruleset's
+folder has a <code>class_rules.json</code>, <code>draft_rules.json</code>, <code>gun_families.json</code> or
+<code>nostalgia_sailing.tsv</code>, the server refuses to start and names it. Delete
+the file and put the values you had changed in <code>ruleset.json</code> (Rulesets,
+above). Which books, perks, upgrades and guns there are can't be changed
+any more; how strong they are can.</p>
+<p>If Game-Labs ever updates Naval Action, Promod needs a new release made from
+the new game build. Your server's game data comes from one build and every
+player's copy from another, so the two must match: the server list greys out
+a server on another build, and a join from another build is refused. Players'
+Promod copies keep the old build until they reinstall, and the client
+installer refuses game builds it doesn't know. Update when that release
+comes out.</p>
+<h2 id="docs/hosts/hosting-a-server/backups">Backups<a class="anchor" href="#docs/hosts/hosting-a-server/backups" aria-label="Link to this section">#</a></h2>
+<p>Everything your server remembers is in <code>state/</code>:</p>
+<ul>
+<li><code>promod.sqlite3</code>: careers, results and where the map rotation is;</li>
+<li><code>bans.json</code>: your bans;</li>
+<li><code>gamedata/</code>: unpacked game data (no need to back it up; the server
+unpacks it again).</li>
+</ul>
+<p>Players' fittings and officer perks are saved on their own PCs, not on your
+server.</p>
+<p>To back up, stop the server, copy <code>state/</code>, <code>server.cfg</code> and your own
+rulesets folder, if you have one, somewhere safe, and start it again:</p>
+<pre><code class="language-sh">sudo systemctl stop navalpromod
+sudo tar czf ~/promod-backup-$(date +%F).tar.gz -C /opt/navalpromod/server state server.cfg
+sudo systemctl start navalpromod</code></pre>
+<h2 id="docs/hosts/hosting-a-server/troubleshooting">Troubleshooting<a class="anchor" href="#docs/hosts/hosting-a-server/troubleshooting" aria-label="Link to this section">#</a></h2>
+<p>Look at the log first: <code>journalctl -u navalpromod -e</code> (or the terminal
+where the server runs). For more detail, start it with <code>-v</code>:
+<code>./promod-server -c server.cfg -v</code>. The battle server keeps its own log in
+<code>state/battle.log</code>.</p>
+<p><strong>Nobody can connect.</strong> Check step 3 with the browser test. Is the server
+running (<code>systemctl status navalpromod</code>)? If the test works from the server
+itself (<code>curl http://127.0.0.1:27960/promod/info</code>) but not from outside, a
+firewall, the cloud console or the router is blocking TCP.</p>
+<p><strong>Players reach the lobby but the battle never finishes loading.</strong> UDP is
+blocked: open UDP on the same port in all three places. Behind a router, or
+when players join with a domain name, set <code>public_ip</code> to your public IPv4.</p>
+<p><strong>My server isn't in the server list.</strong> The master lists a server only after
+it can reach it from the internet, so TCP must be open. An empty
+<code>[master] urls</code> means unlisted. The project's master isn't online yet; until
+it is, players join by address (Direct connect) and keep you in Favourites.</p>
+<p><strong>Two players from the same house can't both join.</strong> That's
+<code>players_per_ip</code>: raise it to the number of players sharing the connection.</p>
+<p><strong>The log says "most players connect from loopback".</strong> The server is behind
+a tunnel or proxy on the same machine; see "Behind a tunnel or proxy".</p>
+<p><strong><code>admin</code> says the token is missing or wrong.</strong> Run it as the server's user
+in the server folder, with the same <code>server.cfg</code>, after the server has
+started once (it writes <code>state/admin.token</code>).</p>
+<p><strong>The server stops at start with an error.</strong> The message names the cause.
+Common ones: the port is used by another program or a second server
+(change <code>port</code>); a name in <code>maps</code> isn't in the pack (check
+<code>arenas/maps.json</code>); a setting "moved to the ruleset" (see Updating);
+<code>ruleset</code> names no folder (the error lists the ones it found); a value in
+your <code>ruleset.json</code> is missing or out of range, or an item value names an
+effect the item doesn't have; a rule file in your ruleset's folder (see
+Updating); files from the archive are missing (unpack it again).</p>
+<p><strong>Players see "other game build".</strong> Your game data and their copy come from
+different Naval Action builds. One of you is on an older Promod release:
+update the server and ask them to update the client.</p>
+<p><strong>"Wrong password" or "banned".</strong> Check <code>password</code> in <code>server.cfg</code>, and
+<code>./promod-server admin -c server.cfg bans</code> for bans.</p>
+<h2 id="docs/hosts/hosting-a-server/what-it-needs">What it needs<a class="anchor" href="#docs/hosts/hosting-a-server/what-it-needs" aria-label="Link to this section">#</a></h2>
+<p>Measured on 2026-12-12 on a desktop PC, with the server side (lobby, battle
+server, master) pinned to <strong>one CPU core</strong> to stand in for a 1 vCPU VPS:</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Process</th><th>Memory</th><th>CPU, share of one core</th></tr></thead>
+<tbody>
+<tr><td>Lobby (<code>promod-server</code>)</td><td>133 MB</td><td>about 3 % while 10 clients poll it</td></tr>
+<tr><td>Battle server, 7 captains sailing and firing (410 hits in 4 min)</td><td>34 MB</td><td>5.8 % average, 7 % peak</td></tr>
+<tr><td>Master server (only if you run one)</td><td>26 MB</td><td>about 0</td></tr>
+</tbody></table></div>
+<ul>
+<li>Each battle client receives about <strong>55 kbit/s</strong>, so a full 5 v 5 sends
+about 0.6 Mbit/s; no client waited more than 133 ms for an update.</li>
+<li>Upper bound: the same battle code with nine AI bots and one probe fighting
+5 v 5 in 3rd rates and frigates used 19 % of the core (peak 22 %), 23 MB.
+The bots' AI is the extra cost; Promod has none.</li>
+<li>A VPS core can be 1.5-2x slower than a desktop's (not measured). Even so,
+<strong>1 vCPU and 1 GB of RAM</strong> run one game server with room to spare; 4 GB
+fits the master and a few game servers. Pick a "dedicated" or
+"CPU-optimised" plan if you can: a busy shared host shows up as lag in
+battle.</li>
+<li><strong>Free cloud tiers.</strong> Oracle Cloud's Always Free tier is enough, going by
+the numbers above (estimates; no battle has been timed on these machines):
+<ul>
+<li>Ampere A1 (Arm): the free allowance (about 2 cores and 12 GB; check
+your tenancy's limits) holds several servers. Use the <code>linux-arm64</code>
+archive.</li>
+<li>AMD micro VM (1 GB of RAM, 1/8 of a CPU core, 50 Mbit/s): memory and
+bandwidth fit a server several times over; the small CPU share should
+still carry one 5 v 5, with less headroom than the Arm machines.</li>
+</ul></li>
+<li>Disk: under 100 MB once unpacked and decoded (about 50 MB of it the
+decoded game data).</li>
+</ul>
+<h2 id="docs/hosts/hosting-a-server/licence">Licence<a class="anchor" href="#docs/hosts/hosting-a-server/licence" aria-label="Link to this section">#</a></h2>
+<p>The server's code is AGPL-3.0-or-later: if you change the code and run
+that server for others, you must publish your changes.</p>
+<p>Your configuration is not code. Editing <code>server.cfg</code>, or making your
+own rulesets in <code>rulesets/</code> (ship sets, BR limits, bans, maps), is how
+hosting is meant to work, and you don't have to publish any of it.</p>
+</article>
+<article class="doc" id="docs/devs/architecture" data-doc="devs/architecture">
+<h1 id="docs/devs/architecture/architecture">Architecture<a class="anchor" href="#docs/devs/architecture/architecture" aria-label="Link to this section">#</a></h1>
+<pre><code> player&#x27;s PC                                      host (Linux)
+ ┌──────────────────────────────┐                ┌───────────────────────────────┐
+ │ NavalPromod copy of the game │  HTTP (TCP)    │ promod-server (C++ lobby)     │
+ │  Assembly-CSharp (patched)   │ ─────────────► │  lobby, draft, loadout,       │
+ │  Promod.Client.dll (loader)  │  /promod/*     │  sessions, bans, careers      │
+ │   browser, Captain, panel    │                │  writes the round&#x27;s roster    │
+ │   arena terrain              │  RakNet (UDP)  │                               │
+ │  stock battle code           │ ─────────────► │ promod-battle (C++, RakNet)   │
+ └──────────────────────────────┘  same port     │  the whole battle, authority  │
+            │                                    └───────────────────────────────┘
+            │ GET /v1/servers                              │ register, heartbeat
+            ▼                                              ▼
+                   master server (master.navalpromod.org, private code)</code></pre>
+<h2 id="docs/devs/architecture/server-srcserver">Server (<code>src/server/</code>)<a class="anchor" href="#docs/devs/architecture/server-srcserver" aria-label="Link to this section">#</a></h2>
+<ul>
+<li><code>lobby/</code> (<code>promod-server</code>, C++17) is the only TCP listener
+(<a href="#docs/devs/http-protocol">HTTP protocol</a>) and the one releases ship. It runs
+the round: seats → bans → picks → loadout → battle → results, then the
+next battle set and map. How it plays comes from the host's
+<a href="#docs/devs/architecture/rulesets">ruleset</a>. Releases include an encoded data pack decoded at startup;
+developers can instead extract <code>gamedata/</code> with <code>tools/prepare.py</code>.</li>
+<li><code>promod_server/</code> holds the Python modules the tools use: game data
+readers (<code>game/</code>), the data pack, rulesets, the draft and class rules.
+The lobby itself is C++ only.</li>
+<li>For each round the lobby writes a <strong>roster</strong> (ships, captains, fittings, perks,
+teams, generation) and the battle listener <code>native/bin/promod-battle</code>
+plays it: sailing (NOSTALGIA table by default), gunnery, damage, leaks,
+fire, repairs, surrender, results. The listener writes a result file
+stamped with the round's generation; a stale result is ignored.</li>
+<li>The battle server rolls every shot's spread and flies every ball; a
+client only sends its aim. That aim is checked too (<code>enforce_aim</code>,
+<code>gun_max_elevation</code> in <code>local_battle.cpp</code>): per side the server keeps the
+angle and spread it last accepted, cuts a turn to what the traverse speed
+allows since then, raises a spread claimed below what an honest aim could
+have settled to (each aimed shot resets it to the maximum), and fires a
+range beyond the guns' top elevation, heel included, at that elevation,
+and snaps the gun focus to the aim distance, 100 m or 250 m. Honest
+shots pass unchanged; a modified client's are rewritten silently.</li>
+<li>Humans only. A hull no captain claims is left out; an uncontrolled ship
+keeps its helm. There is no ship AI in this repository.</li>
+<li>State in <code>state/</code>: careers, settled rounds and rotation (SQLite), plus
+<code>bans.json</code>. Saved fittings and each battle set's officer perks and
+books stay in the client's <code>NAPromod/profile.json</code>; the server validates
+them and holds them only for the session. The Loadouts (Captain tab) offers the
+official Promod set, <code>src/client/loader/official_loadouts.json</code>, embedded
+in the loader; the lobby's own rules code writes it (<code>promod-server
+loadout-pool --write</code>) and the <code>loadout-pool</code> test fails when it falls
+behind the rule files.</li>
+<li>Rulesets change values, never items: <code>ruleset.json</code> holds the format,
+sailing and battle values, optional timers and engagement numbers, values
+per battle set (BR limit, bans, upgrade/book/perk slots) and item values
+(a factor per item effect). The rule files in <code>data/</code> can't be replaced.
+Item values follow Quake's rule: the lobby writes them into the roster
+(<code>#item &lt;id&gt; &lt;EFFECT&gt; &lt;factor&gt;</code>), the battle server scales those effects
+on every ship, and the state's <code>itemScales</code> lets clients show the same
+numbers (<code>ItemScales.cs</code>); a client never decides them.</li>
+<li>Host commands on 127.0.0.1 (<code>promod-server admin …</code>).</li>
+<li>Optional <code>steam_bridge/</code> checks Steam tickets with Valve.</li>
+<li>The lobby registers with the masters in <code>[master] urls</code> and keeps the
+listing alive with heartbeats (<code>lobby/web.cpp</code>).</li>
+</ul>
+<h2 id="docs/devs/architecture/rulesets">Rulesets<a class="anchor" href="#docs/devs/architecture/rulesets" aria-label="Link to this section">#</a></h2>
+<p>A ruleset is everything that decides how Promod plays, picked with
+<code>[server] ruleset</code> (<code>lobby/ruleset.cpp</code>; <code>promod_server/ruleset.py</code> reads
+the same files for the tools). Each is a folder <code>rulesets/&lt;id&gt;/</code> with a <code>ruleset.json</code>:</p>
+<ul>
+<li><code>format</code>: <code>minPerTeam</code> (1–5), <code>readyUp</code> (the draft waits until every
+seated captain sends <code>ready</code>), <code>roundMinutes</code>, <code>intermission</code>;</li>
+<li><code>sailing</code>: <code>model</code>, <code>heelScale</code>, <code>sailRateScale</code>;</li>
+<li><code>battle</code>: <code>floodingScale</code>, <code>cannonFlightScale</code>, <code>cannonDispersionScale</code>,
+<code>fireChanceScale</code>, <code>repairUses</code> (passed to <code>promod-battle</code> as flags).</li>
+</ul>
+<p>Every key is required and range-checked (the listener's own limits); an
+unknown key is refused. The rule files (<code>draft_rules.json</code>,
+<code>class_rules.json</code>, <code>gun_families.json</code>, <code>nostalgia_sailing.tsv</code>) are read
+from the ruleset's folder when it has its own copy, else from <code>data/</code>
+(<code>rule_file()</code>). A host keeps their own rulesets in <code>[paths] rulesets</code>,
+searched before the shipped <code>rulesets/</code>. <code>server.cfg</code> keeps only how the
+server runs (name, ports, password, limits, maps); a server.cfg that still
+has a setting that moved is refused at start, naming its new place.</p>
+<p>Four keys of <code>draft_rules.json</code> don't change how a draft plays; the lobby
+checks them on load (<code>load_rules</code>, <code>lobby/draft.cpp</code>) and the rest is fixed
+in code:</p>
+<ul>
+<li><code>pickOrder</code>: must hold five picks per team, but is not used. Each team's
+players pick in an order drawn at random, and both teams pick at the
+same time (<code>RoundDraft::picking</code>, <code>tick</code>).</li>
+<li><code>distinctBans</code>: must be true. A ship can't be banned twice, nor the ship
+the other team has nominated in the same round (<code>ban_feasible</code>), whatever
+the value.</li>
+<li><code>sharedBansPerTeam</code>: must be 1. It is the ban count only for a set with
+no <code>bans</code> block of its own (with <code>banPool</code>); every shipped set has one.</li>
+<li><code>crossTeamMirrors</code>: not read. Both teams may always pick the same ship;
+a team can't take one ship twice.</li>
+</ul>
+<p>The frozen Python lobby (<code>promod_server/drafting.py</code>) still reads
+<code>pickOrder</code>, so the key stays until that lobby is removed.</p>
+<p>Shipped: <code>public</code> (1 per team, no ready-up) and <code>match</code> (5 per team,
+ready-up). Bots would be a ruleset of their own; this repository has no
+ship AI.</p>
+<p>The ruleset hash is SHA-256 over sorted lines <code>name\0sha256(file)\n</code> for
+<code>ruleset.json</code> and each rule file used, with CRLF read as LF. Raw bytes, so
+both lobbies compute the same hash without sharing a JSON writer.
+<code>rulesets/official.json</code> records each shipped ruleset's hash, values and
+file hashes; <code>python3 src/server/tools/ruleset.py --write</code> regenerates it
+and <code>--check</code> (in <code>test_all.sh</code>) fails when a ruleset or a rule file in
+<code>data/</code> changed without it. A server reports <code>ruleset {id, label, hash,
+modified, changed}</code> in <code>/promod/info</code>; the master compares the hash with its
+own copy of <code>official.json</code> and alone decides <code>official</code>.</p>
+<h2 id="docs/devs/architecture/versions">Versions<a class="anchor" href="#docs/devs/architecture/versions" aria-label="Link to this section">#</a></h2>
+<p>Four numbers, each checked where it matters:</p>
+<ul>
+<li><strong>Game build</strong>: SHA-256 of the pristine <code>Assembly-CSharp.dll</code>. The patcher
+and installer accept only the known one; <code>gamedata.pak</code> records the one it
+was made from; <code>/promod/info</code> and the join carry it, and a mismatch is
+refused (<code>code: build</code>).</li>
+<li><strong>Protocol</strong> (<code>kProtocol</code>, <code>Version.Protocol</code>): the HTTP join and lobby
+shape. Bumped when a client and server of different versions would
+misunderstand each other.</li>
+<li><strong>Release version</strong> (<code>0.1.0</code>, <code>/promod/info</code> <code>version</code>): what hosts and
+players download. Shown, not checked; updates (below) compare it.</li>
+<li><strong>Ruleset hash</strong>: which rules a server plays (above).</li>
+</ul>
+<p>The client also guards its copy: the installer records size and time of
+every file it hard-links from the Steam install (<code>NAPromod-copy.json</code>), and
+the loader warns when one changed (Steam rewrote it in place). A file Steam
+replaces leaves the copy's old one untouched.</p>
+<h2 id="docs/devs/architecture/releases-and-updates">Releases and updates<a class="anchor" href="#docs/devs/architecture/releases-and-updates" aria-label="Link to this section">#</a></h2>
+<p><code>src/tools/release.sh</code> builds the files, then <code>src/tools/sign_release.py</code>
+writes <code>release.json</code> (version, protocol, game build, date, notes, and every
+file's sha256 and size) and signs it with the project's release key (RSA
+3072, PKCS#1 v1.5 over SHA-256: the game's Mono has nothing newer). The
+private key stays on the maintainer's machine; the public half is
+<code>src/server/release-key.pub.pem</code> and <code>src/client/loader/ReleaseKey.cs</code>. A
+master given the folder serves it (<code>/v1/release</code>, <code>/v1/download/&lt;name&gt;</code>)
+and tells lobbies <code>latest</code> in its replies (<a href="#docs/devs/master-server-protocol/releases">Master server
+protocol</a>).</p>
+<ul>
+<li><strong>Client:</strong> <code>Updater</code> asks the masters at start and every 6 hours outside
+battle; <code>UpdateChecks</code> (no Unity, no crypto library: plain modular
+exponentiation, tested against .NET's RSA and openssl) verifies the
+signature and that the version is newer. Every player sees the notice;
+with automatic updates on (<code>NAPromod/update.json</code>, asked by the installer)
+the installer is downloaded, checked, and run with <code>--update</code> only when
+the player clicks Install now (started through the shell, in its own
+window: started as a plain child process under Proton it never updated
+the copy, and left no trace; it logs to <code>NAPromod/update/install.log</code>). A release from another game build is never
+installed this way.</li>
+<li><strong>Server:</strong> <code>lobby/update.cpp</code> reads <code>latest</code> from the master
+(<code>[update] auto</code>, default <code>notify</code>): a log line, <code>updateAvailable</code>, <code>admin
+version</code>, and a battle-chat line through the battle server's <code>say</code>
+command. With <code>on</code> (Linux), once the release is <code>delay_days</code> old and
+nobody is seated, <code>tools/update.sh</code> checks the signature with openssl,
+downloads and checks the archive, unpacks it over the install, and the
+lobby exits 75 for its service to restart it.</li>
+</ul>
+<p>Nothing is fetched from anywhere but the configured masters, and nothing
+runs that the project's key did not sign.</p>
+<h2 id="docs/devs/architecture/client-srcclient">Client (<code>src/client/</code>)<a class="anchor" href="#docs/devs/architecture/client-srcclient" aria-label="Link to this section">#</a></h2>
+<ul>
+<li><code>patcher/</code> (Mono.Cecil) changes a few stock methods of the copy's
+<code>Assembly-CSharp.dll</code>, each checked for its expected shape, and refuses
+an unknown build:
+<ul>
+<li><code>ClientApplicationStateManager.Start</code>: attach the loader;</li>
+<li><code>LoginUUI.Start</code>: opens the main menu (standard game or Promod); the
+rest of the stock <code>Start</code> (shard list, Steam login) moves unchanged into
+a new <code>LoginUUI.PromodStockLogin()</code>, which the menu calls for the
+standard game;</li>
+<li><code>BackendBattleAdapter.DoLeaveBattle</code>, <code>BackendMonitorAdapter.KickMe</code>:
+in Promod, back to the menu (no backend to tell); in the standard game,
+the stock body runs;</li>
+<li><code>FlagController.LoadDLCFlag</code>: any nation's flag (<code>Flags.cs</code>: 90000 +
+nation is its national flag, nation×1000 + id an alternate one);</li>
+<li>the two battle HUD <code>Update</code>s: the panel owns the mouse while open (F8; Esc once the captain's ship is out of the fight: <code>GameMenu</code> re-registers a GUIManager final escape handler every frame, since the game clears them at each scene change).</li>
+</ul></li>
+<li><code>loader/</code> (<code>Promod.Client.dll</code>, net35, uses the game's own BestHTTP,
+Newtonsoft, Ionic.Zip, Steamworks.NET) holds the menu:
+<ul>
+<li><code>Lang</code>: every Promod text follows the game's language (I2 code; any
+<code>pt</code> is Portuguese, the rest English): <code>Lang.T(english, portuguese)</code>
+at each text, <code>Lang.Slot</code> for the lobby's Portuguese slot labels;</li>
+<li><code>QuitWatchdog</code>: once the game quits, ends the process after 10 s if
+Unity's shutdown hangs (it held the launch terminal under Proton);</li>
+<li><code>Driver</code>: the session, polling, entering and leaving battles;</li>
+<li><code>DriverGui</code>: the full-screen browser: Servers (list, Favourites only, Refresh, Direct connect) and Captain (nickname, flag, and the loadouts: <code>DriverLoadouts</code> holds the data, <code>PromodLoadoutView</code> reuses the lobby's own ship screen in uGUI (the port fitting screen <code>PromodEquipmentView</code> with book slots only, <code>PromodPerksView</code> and the lobby's perk popup) on data built from the profile, through a hole the IMGUI tab leaves; <code>official_loadouts.json</code> names each set's hulls to draw);</li>
+<li><code>PromodPanel*</code>: the lobby built from the game's own port screens;</li>
+<li><code>Arenas</code>: downloads the arena pack and installs it as the battle terrain;</li>
+<li><code>Updater</code>, <code>UpdateChecks</code>: the release notice and the optional updater (above);</li>
+<li><code>SteamIdentity</code>: a Steam ticket for the join, when Steam runs.</li>
+</ul></li>
+<li><code>uiexport/</code> (AssetsTools.NET) exports the port fitting and officer-perk
+screens from the player's own game files into <code>NAPromod/ui/</code>. No game art
+is in the repository or a release.</li>
+<li><code>installer/</code> copies the Steam install, patches it, runs the exporter and
+makes a shortcut (<a href="#docs/players/installing-the-client">Installing the client</a>);
+<code>--update --target &lt;copy&gt;</code> patches an existing copy again for the updater.</li>
+</ul>
+<p>The stock battle code runs unchanged: it connects to our listener as it
+would to the official one, with <code>ForceSetState(Battle, …)</code> from the loader.
+Promod sessions need no stock login, AMQP or XMPP backend. The menu also
+offers the standard-game login path; stock background endpoint lookups are
+left intact.</p>
+<h2 id="docs/devs/architecture/the-installer">The installer<a class="anchor" href="#docs/devs/architecture/the-installer" aria-label="Link to this section">#</a></h2>
+<p>Run <code>promod-install-win-x64.exe</code> on Windows or <code>promod-install-linux-x64</code> on
+Linux (Proton). It:</p>
+<ol>
+<li>finds Naval Action in your Steam libraries (or <code>--game &lt;folder&gt;</code>);</li>
+<li>checks the game build is the one Promod knows;</li>
+<li>copies the game to <code>%USERPROFILE%\Games\NavalPromod</code> on Windows when
+your user folder is on the game's drive and its path has only plain
+(ASCII) letters, else to <code>&lt;game drive&gt;\Games\NavalPromod</code>, and to
+<code>~/Games/NavalPromod</code> on Linux (or <code>--target &lt;folder&gt;</code>). A complete copy
+already at <code>&lt;game drive&gt;\Games\NavalPromod</code> is kept there. Files are
+hard links where the disk allows, so the copy takes almost no space on
+the same disk; the game's code (every <code>.exe</code> and <code>.dll</code>, <code>Client_Data/Mono/</code>,
+<code>Client_Data/Plugins/</code>), <code>Client_Data/Managed/</code> and <code>Config/</code> are real
+copies. On Windows only you, SYSTEM and the Administrators may change the
+copy; the installer says so, and prints a <code>WARNING:</code> line when it could
+not limit that or when the folder above the copy lets other accounts add
+or remove folders (then, if others use the PC, reinstall with <code>--target</code>
+in a folder of your own). Running it again over a copy made by an older
+version turns that copy's linked code files into its own and limits it
+the same way;</li>
+<li>keeps the copy's original <code>Assembly-CSharp.dll</code> as
+<code>Assembly-CSharp.pristine.dll</code> and patches from it, so running the
+installer again repairs an install;</li>
+<li>patches the copy's <code>Client.exe</code> with the engine fixes (one
+<code>ReleaseSemaphore</code> per signal, no idle spin, batched particle jobs; the
+old Unity's job workers otherwise eat the frame rate, worst under
+Proton) and, on Linux, caps the job workers at 4. Every byte is checked
+against the known build; the stock exe stays as
+<code>Client.exe.before-engine-perf</code>. <code>--no-engine-patch</code> puts it back to
+stock, <code>--workers N</code> sets the cap (128 = the game's own count);</li>
+<li>writes <code>steam_appid.txt</code> (311310) so Steam knows the game;</li>
+<li>exports the game's port fitting and officer-perk screens into
+<code>NAPromod/ui/</code> (the lobby panel is built from them);</li>
+<li>puts a "Naval Action Promod" shortcut on the desktop (Windows;
+<code>--no-shortcut</code> skips it);</li>
+<li>on a first install, asks whether Promod may update itself (see <a href="#docs/players/installing-the-client/updates">Updates</a>).</li>
+</ol>
+<p>Run it again after a game update. <code>--yes</code> answers its questions (and says
+no to automatic updates).</p>
+<h2 id="docs/devs/architecture/master-masternavalpromodorg">Master (<code>master.navalpromod.org</code>)<a class="anchor" href="#docs/devs/architecture/master-masternavalpromodorg" aria-label="Link to this section">#</a></h2>
+<p>Lists servers and serves the signed release. Its code is private; the
+protocol is open: <a href="#docs/devs/master-server-protocol">Master server protocol</a>.
+A server with no master is joined by IP and hears of no release.</p>
+<h2 id="docs/devs/architecture/independence">Independence<a class="anchor" href="#docs/devs/architecture/independence" aria-label="Link to this section">#</a></h2>
+<p>The Promod backend is independent of the official game's backend and other
+projects' servers. Its outside services are configured masters and optional
+Valve verification. The client retains the standard-game path and stock
+background lookups described above.</p>
+<h2 id="docs/devs/architecture/building-from-source">Building from source<a class="anchor" href="#docs/devs/architecture/building-from-source" aria-label="Link to this section">#</a></h2>
+<p>The repository has no game data. Build the battle listener with
+<code>src/server/native/build.sh</code> (g++ with C++17; RakNet and zlib are in
+<code>src/server/third_party/</code>) and the lobby with <code>src/server/lobby/build.sh</code>.
+Make <code>gamedata/</code> from a Naval Action install with <code>tools/prepare.py</code>
+(Python venv with <code>tools/requirements-extract.txt</code>; see the top of
+<code>prepare.py</code>). A complete <code>gamedata/</code> folder is used instead of
+<code>gamedata.pak</code>; <code>python3 -m promod_server.datapack</code> packs it into
+<code>gamedata.pak</code>, and <code>src/tools/release.sh</code> does that for releases.</p>
+<p>If Game-Labs ever updates the game, <code>gamedata/</code> must be made again from the
+new build and a new release shipped: the pack records the game build it came
+from, the client patcher refuses other builds, and servers and clients on
+different builds don't join each other (<a href="#docs/devs/architecture/versions">Versions</a>).</p>
+</article>
+<article class="doc" id="docs/devs/http-protocol" data-doc="devs/http-protocol">
+<h1 id="docs/devs/http-protocol/http-protocol">HTTP protocol<a class="anchor" href="#docs/devs/http-protocol/http-protocol" aria-label="Link to this section">#</a></h1>
+<p>The game server has one TCP listener: plain HTTP/1.1 with JSON bodies, on the
+server port (default 27960). The battle is RakNet over UDP on the <strong>same port
+number</strong>. Code: <code>src/server/lobby/web.cpp</code>, <code>auth.cpp</code>, <code>service.cpp</code>.</p>
+<p>All bodies are UTF-8 JSON, at most 64 KiB, nested at most 32 arrays or
+objects deep (a deeper body is refused before it is parsed). Every JSON
+reply has <code>ok</code>. A
+refusal adds <code>error</code> (text for the player) and <code>code</code> (for the client):</p>
+<div class="table-wrap"><table>
+<thead><tr><th>HTTP</th><th><code>code</code></th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td>400</td><td><code>error</code></td><td>the request was understood but not allowed (wrong phase, bad hull, …)</td></tr>
+<tr><td>401</td><td><code>session</code></td><td>no session or an expired one: join again</td></tr>
+<tr><td>403</td><td><code>name</code>, <code>flag</code>, <code>request</code>, <code>protocol</code>, <code>build</code>, <code>password</code>, <code>banned</code>, <code>steam</code>, <code>full</code>, <code>address</code>, <code>slow</code></td><td>join refused (<code>address</code>: that IP already has <code>players_per_ip</code> players; more only with verified Steam accounts; <code>build</code>: the client's game build differs from the server's)</td></tr>
+<tr><td>429</td><td><code>slow</code></td><td>rate limit (per address, or per session for <code>equipment</code>, <code>fit</code>, <code>perks</code>, <code>watch</code>, <code>seat</code>, <code>unseat</code>)</td></tr>
+<tr><td>500</td><td><code>error</code></td><td>server bug (logged)</td></tr>
+</tbody></table></div>
+<p>The protocol number is <code>kProtocol = 3</code> (<code>lobby/auth.h</code>; 1 before rulesets
+and game-build checks, 2 before per-server keys, below). A client with another number is refused at join with
+<code>code: protocol</code>; the browser greys out servers whose <code>/promod/info</code> reports
+another number.</p>
+<p><strong>Game build.</strong> <code>gameBuild</code> is the SHA-256 of the pristine
+<code>Assembly-CSharp.dll</code> of the Naval Action build the data comes from: on the
+server, the one <code>gamedata.pak</code> (or <code>gamedata/BUILD</code>) was made from; in the
+client, the copy's <code>Assembly-CSharp.pristine.dll</code>. When both sides know
+theirs and they differ, the join is refused with <code>code: build</code> and the
+browser greys the server out. Either side unknown (<code>&quot;&quot;</code>): no check.</p>
+<h2 id="docs/devs/http-protocol/get-promodinfo"><code>GET /promod/info</code><a class="anchor" href="#docs/devs/http-protocol/get-promodinfo" aria-label="Link to this section">#</a></h2>
+<p>Public, no session. The browser's ping and the master's reachability check.</p>
+<pre><code class="language-json">{&quot;protocol&quot;: 3, &quot;version&quot;: &quot;0.1.0&quot;, &quot;name&quot;: &quot;My Promod server&quot;, &quot;motd&quot;: &quot;&quot;,
+ &quot;region&quot;: &quot;BR&quot;, &quot;port&quot;: 27960, &quot;players&quot;: 3, &quot;maxPlayers&quot;: 16, &quot;seated&quot;: [2, 1],
+ &quot;password&quot;: false, &quot;verifiedSteam&quot;: false, &quot;minPerTeam&quot;: 5,
+ &quot;roundMinutes&quot;: 15.0, &quot;readyUp&quot;: true,
+ &quot;ruleset&quot;: {&quot;id&quot;: &quot;match&quot;, &quot;label&quot;: &quot;Match 5v5&quot;, &quot;hash&quot;: &quot;&lt;sha256&gt;&quot;,
+             &quot;modified&quot;: false, &quot;changed&quot;: []},
+ &quot;gameBuild&quot;: &quot;&lt;sha256&gt;&quot;,
+ &quot;sailingModel&quot;: &quot;nostalgia&quot;, &quot;phase&quot;: &quot;draft&quot;, &quot;map&quot;: &quot;…&quot;, &quot;mapId&quot;: &quot;…&quot;,
+ &quot;mode&quot;: &quot;frigates&quot;, &quot;modeLabel&quot;: &quot;…&quot;,
+ &quot;arenaPack&quot;: &quot;&lt;sha256&gt;&quot;, &quot;arenaPackBytes&quot;: 28412}</code></pre>
+<ul>
+<li><code>ruleset</code>: the ruleset the server runs (<code>[server] ruleset</code>; see
+<a href="#docs/devs/architecture/rulesets">Architecture</a>). <code>hash</code> covers its
+<code>ruleset.json</code> and every rule file it uses. <code>modified</code> is false only when
+the hash is the one <code>rulesets/official.json</code> records for that id.
+<code>changed</code> lists what differs from that record, at most 16 entries, such
+as <code>battle.cannonFlightScale 1.5→1.0</code> or <code>file class_rules.json</code>; it is
+empty for a ruleset that isn't in the record (a host's own). The server's
+word is only a hint: the master decides <code>official</code> (see
+<a href="#docs/devs/master-server-protocol">Master server protocol</a>).</li>
+<li><code>minPerTeam</code>, <code>roundMinutes</code>, <code>readyUp</code>, <code>sailingModel</code>: the ruleset's
+format and sailing model, for the browser.</li>
+<li><code>tlsPort</code>: only when the host set <code>tls_port</code>: the same lobby over TLS on
+that TCP port. The client learns it from a plain answer, tries
+<code>https://host:tlsPort</code> for every later request (plain HTTP again only
+while it has never answered), and pins the certificate's
+SubjectPublicKeyInfo SHA-256 on first use (<code>src/client/loader/Tls.cs</code>;
+the signed release can give official servers' and the master's pins
+instead, see <code>src/tools/sign_release.py</code>). The per-server client key
+still comes from the plain address, so the switch keeps the player's
+identity.</li>
+<li><code>updateAvailable</code>: only when the server's master announced a newer Promod
+release than the server runs (and <code>[update] auto</code> is not <code>off</code>); the
+browser marks the server "outdated".</li>
+</ul>
+<h2 id="docs/devs/http-protocol/post-promodjoin"><code>POST /promod/join</code><a class="anchor" href="#docs/devs/http-protocol/post-promodjoin" aria-label="Link to this section">#</a></h2>
+<pre><code class="language-json">{&quot;protocol&quot;: 3, &quot;name&quot;: &quot;Nickname&quot;, &quot;flag&quot;: 0, &quot;key&quot;: &quot;&lt;16-64 chars [A-Za-z0-9_-]&gt;&quot;,
+ &quot;gameBuild&quot;: &quot;&lt;sha256&gt;&quot;, &quot;password&quot;: &quot;&quot;, &quot;steamId&quot;: &quot;7656…&quot;, &quot;steamTicket&quot;: &quot;&lt;hex&gt;&quot;,
+ &quot;profile&quot;: {&quot;fittings&quot;: {&quot;&lt;preset&gt;&quot;: {…}},
+             &quot;sets&quot;: {&quot;&lt;battle set&gt;&quot;: {&quot;perks&quot;: [&lt;perk id&gt;, …], &quot;books&quot;: [&lt;book id&gt;, …]}}}}</code></pre>
+<ul>
+<li><p><code>gameBuild</code>: optional; the client's game build (above).</p></li>
+<li><p><code>name</code>: 1–24 characters after cleaning; a name already on the server gets <code>#2</code>, <code>#3</code>, ….</p></li>
+<li><p><code>flag</code>: 0 is the team's flag; otherwise <code>nation*1000 + flagId</code>, at most 99 999
+(the game's own <code>FlagsData</code>).</p></li>
+<li><p><code>key</code>: from protocol 3, a key derived for this server, never the client's
+own key. The client keeps its raw key in <code>NAPromod/profile.json</code> (a new
+profile makes it from the PC, so deleting the profile gives the same key
+back; a key already saved is kept) and sends, for each server,</p>
+<pre><code>key = lowercase hex of HMAC-SHA256(key     = UTF-8 bytes of the raw key,
+                                   message = &quot;NAPromod server key 1\n&quot;
+                                             + lowercase(host as dialled)
+                                             + &quot;:&quot; + port)</code></pre>
+<p>(64 hex characters; <code>host</code> exactly as the player or the browser dialled
+it, lowercased, <code>port</code> in decimal). So a server sees only its own key and
+cannot use it elsewhere. Without Steam it is the identity:
+account <code>key:</code> + SHA-256 hex of the key sent. <strong>Careers recorded under a
+protocol 2 client's raw key do not carry over</strong>: the derived key is a new
+account on every server. A server reached under another name (an IP
+instead of a domain, a tunnel) is also another account.</p></li>
+<li><p><code>steamId</code>, <code>steamTicket</code>: optional. On a server with <code>verify_steam = on</code>
+both are required and checked with Valve (<code>steam_bridge/</code>); the account is
+then <code>steam:&lt;id&gt;</code>. The ticket must have the layout of
+<code>GetAuthSessionTicket</code> (its exact length) and carry <code>steamId</code> in it;
+other tickets are refused with <code>code: steam</code> before Valve is asked. A
+ticket is accepted once: the replay key is its GC token and SteamID (the
+hash of the whole ticket when it has no GC section), so changing its
+bytes does not make it new.</p></li>
+<li><p>The password travels in the clear, as in Quake/CoD4. Compared in constant
+time.</p></li>
+<li><p><code>profile</code>: optional. The player's saved loadouts, kept in the client's
+<code>NAPromod/profile.json</code> (not on servers): <code>fittings</code>, a fitting (guns and
+upgrades) per hull (at most 200); <code>sets</code>, per battle set (<code>line</code>,
+<code>frigates</code>, <code>coastal</code>; at most 16 sets) the player's officer perks (at
+most 32 ids) and books by book slot (at most 8 ids, 0 empty). The client
+edits them offline in the browser's Loadouts (Captain tab) and offers every book and
+perk of the game: the server decides. A set's perks and books go with the
+player to every hull of that set: on each, the server keeps the books its
+slots and rules take and the perks its class allows, dropping the last
+perks that don't fit the class's points or slots. Where the rules fix
+perks at one <code>level</code>, a perk of a levelled group counts as that level. The
+server holds them for the session only and checks each against its rules
+when it uses it; entries of the wrong shape are dropped, a fitting it
+cannot use sails with the default. Before 0.2 clients sent <code>perks</code> per
+ship class and books inside each fitting: the first perk list and the
+first fitting with books are taken, for every set.</p></li>
+<li><p>A second join of the same account replaces its older session. It does
+not count against <code>maxPlayers</code> or the per-address limit of its own
+session, from whatever address it comes; every other session counts.</p></li>
+</ul>
+<p>Reply:</p>
+<pre><code class="language-json">{&quot;ok&quot;: true, &quot;token&quot;: &quot;&lt;session&gt;&quot;, &quot;name&quot;: &quot;Nickname&quot;, &quot;flag&quot;: 0,
+ &quot;account&quot;: &quot;key:…&quot;, &quot;protocol&quot;: 3, &quot;arenaPack&quot;: &quot;&lt;sha256&gt;&quot;, &quot;info&quot;: { …/promod/info… }}</code></pre>
+<h2 id="docs/devs/http-protocol/post-promodcall"><code>POST /promod/call</code><a class="anchor" href="#docs/devs/http-protocol/post-promodcall" aria-label="Link to this section">#</a></h2>
+<p>Header <code>X-Promod-Session: &lt;token&gt;</code>. Body <code>{&quot;action&quot;: &quot;&lt;name&gt;&quot;, …}</code>; no action
+means <code>state</code>. The client polls <code>state</code> every 0.75–2 s; a session silent for
+60 s is dropped. Every reply except the equipment ones is the lobby state
+(below).</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Action</th><th>Fields</th><th>When</th></tr></thead>
+<tbody>
+<tr><td><code>state</code></td><td></td><td>any time</td></tr>
+<tr><td><code>seat</code></td><td><code>team</code> 0/1</td><td>join a team: at most 5, and never more than one ahead of the other; refused while a round loads or runs</td></tr>
+<tr><td><code>unseat</code></td><td></td><td>become a spectator; refused to this round's drafted captains while it loads or runs</td></tr>
+<tr><td><code>ban</code>, <code>pick</code>, <code>claim</code></td><td><code>hull</code> (preset)</td><td>draft, on your team's turn</td></tr>
+<tr><td><code>ready</code></td><td><code>ready</code> false to take it back (optional)</td><td>waiting, with a ready-up ruleset: ready for the draft. Loadout: done fitting; the loadout ends early when all are ready</td></tr>
+<tr><td><code>equipment</code></td><td><code>preset</code></td><td>fittings, cannon modes, perks for a hull</td></tr>
+<tr><td><code>fit</code></td><td><code>preset</code>, <code>values {modules, books}</code> and/or <code>cannonMode</code></td><td>before the battle; locked once you enter</td></tr>
+<tr><td><code>perks</code></td><td><code>preset</code>, <code>perks</code></td><td>officer perks for a hull</td></tr>
+<tr><td><code>resume</code></td><td></td><td>re-enter the running battle (your ship or spectating)</td></tr>
+<tr><td><code>watch</code></td><td><code>slot</code> (optional)</td><td>spectate the running battle; a drafted captain only their own team's ships</td></tr>
+<tr><td><code>left</code></td><td></td><td>the client left the battle scene</td></tr>
+<tr><td><code>concede</code></td><td><code>vote</code> true/false</td><td>your team's captains vote to strike</td></tr>
+</tbody></table></div>
+<p>The equipment replies (<code>equipment</code>, <code>fit</code>, <code>perks</code>) carry <code>equipment</code>,
+<code>equipmentPreset</code>, <code>equipmentLocked</code>, <code>perks</code> and <code>loadout: {set,
+setLabel, leftOff: [{kind, id, name, reason}]}</code>: what of the player's set
+loadout this hull leaves off, and why. After <code>fit</code> and <code>perks</code> they also
+carry <code>saved: {preset, fitting, shipClass, set, perks, books}</code>: the checked
+fitting of that hull and the player's whole perk and book lists for the
+round's set, which the client stores in its profile for the next join. A book slot the
+player leaves as shown keeps a book the hull's rules hide; a perk the class
+doesn't offer stays on the list for other ships.</p>
+<p>Lobby state, main fields:</p>
+<ul>
+<li><code>phase</code>: <code>waiting</code>, <code>draft-bans</code>, <code>draft-picks</code>, <code>loadout</code>, <code>loading</code>, <code>active</code>, <code>intermission</code>;
+<code>phaseSecondsLeft</code>.</li>
+<li><code>minPerTeam</code>, <code>readyUp</code>; <code>lobbyReady</code>: while <code>waiting</code> under a ready-up
+ruleset, <code>{ready, count, needed, teamsFull}</code> (this player ready, how many
+seated captains are, how many must be, and whether both teams have
+<code>minPerTeam</code>), plus <code>secondsLeft</code> once teams are full and at least half
+are ready (<code>null</code> otherwise); <code>null</code> outside. The draft starts once teams
+are full and <code>count == needed</code>, or when <code>secondsLeft</code> runs out
+(<code>[server] ready_up_timeout</code>, 120 s by default). A player's seat change
+clears their own ready only.</li>
+<li><code>map</code>, <code>mapId</code>, <code>mode</code>, <code>modeLabel</code>, <code>brRule</code>, <code>rates</code>, <code>teamNations</code>,
+<code>teams[{team, nation, br, aliveBR, maxBR, seated, humans, alive, canSeat}]</code>.
+Teams sail under no nation: <code>teamNations</code> is <code>[0, 0]</code> and each <code>nation</code>
+is 0 (the game's Neutral), whatever the map.</li>
+<li><code>seat</code>, <code>ownSlot</code>, <code>watching</code>, <code>inBattle</code>, <code>name</code>, <code>flag</code>, <code>xp</code>, <code>career</code>.</li>
+<li><code>draft</code>: the draft as this player may see it (<code>null</code> outside the draft).
+With hidden bans (<code>format.hiddenBans</code>), while they run, <code>teams[t].nomination</code> is shown to team
+<code>t</code> only (spectators see none); once both teams have nominated, to all.
+Two different nominations that together leave no legal draft keep one,
+drawn at random.</li>
+<li><code>slots</code>: the battle's rows (ship, captain, alive, damage) once it runs.</li>
+<li><code>secondsLeft</code>, <code>lastExtension</code>, <code>sinkCount</code>, <code>timerRule</code>, <code>engageLeft</code>.</li>
+<li><code>roundResult</code>: the last round's scoreboard during the intermission.</li>
+<li><code>battle</code>: present while this player should be in the battle (below).</li>
+<li><code>error</code>: a round that failed to start.</li>
+<li><code>itemScales</code>: only when the server's ruleset tunes items for this round's
+set: <code>{&quot;&lt;item id&gt;&quot;: {&quot;&lt;EFFECT&gt;&quot; or &quot;*&quot;: factor}}</code>. The battle server
+applies them (the roster's <code>#item</code> lines); the client puts them into the
+game's item templates so its ship screens show the same numbers, and puts
+the game's own back when the reply has none or it leaves.</li>
+</ul>
+<h3 id="docs/devs/http-protocol/entering-the-battle">Entering the battle<a class="anchor" href="#docs/devs/http-protocol/entering-the-battle" aria-label="Link to this section">#</a></h3>
+<p>When <code>battle</code> is present the client enters it:</p>
+<pre><code class="language-json">{&quot;host&quot;: &quot;203.0.113.5&quot;, &quot;port&quot;: 27960, &quot;instanceId&quot;: &quot;…&quot;, &quot;campaignId&quot;: &quot;&lt;round secret&gt;&quot;,
+ &quot;scene&quot;: &quot;level1SUN_OWI_Solo&quot;, &quot;name&quot;: &quot;Nickname&quot;, &quot;generation&quot;: &quot;&lt;round id&gt;&quot;,
+ &quot;terrainCentre&quot;: [x, z], &quot;seq&quot;: 3}</code></pre>
+<ul>
+<li><code>host</code> is a literal IPv4: the server's <code>public_ip</code>, else the address the
+client joined with when that was an IPv4, else the server's local address.</li>
+<li><code>campaignId</code> is a secret of the round that the battle server checks; a
+new round has a new one, so a client of an older round cannot connect.</li>
+<li><code>seq</code> grows at each hand-off. The client enters only a <code>seq</code> it has not
+entered, so a battle it left is not re-entered by the next poll.</li>
+<li>Before entering, the client makes sure it holds the arena pack <code>arenaPack</code>
+(below).</li>
+</ul>
+<h2 id="docs/devs/http-protocol/post-promodleave"><code>POST /promod/leave</code><a class="anchor" href="#docs/devs/http-protocol/post-promodleave" aria-label="Link to this section">#</a></h2>
+<p>Header <code>X-Promod-Session</code>. Ends the session. Always <code>{&quot;ok&quot;: true}</code>.</p>
+<h2 id="docs/devs/http-protocol/get-promodcontentsha256"><code>GET /promod/content/&lt;sha256&gt;</code><a class="anchor" href="#docs/devs/http-protocol/get-promodcontentsha256" aria-label="Link to this section">#</a></h2>
+<p>The arena pack zip, only under its own sha256 (from <code>info.arenaPack</code>); any
+other name is 404. <code>Cache-Control: immutable</code>. The client keeps it in
+<code>NAPromod/cache/&lt;sha256&gt;.zip</code> and checks the hash. Format: <a href="#docs/devs/arena-packs">Arena packs</a>.</p>
+<h2 id="docs/devs/http-protocol/limits">Limits<a class="anchor" href="#docs/devs/http-protocol/limits" aria-label="Link to this section">#</a></h2>
+<p>Each IP address (an IPv6 /64 counts as one address) has a request rate limit, a cap on requests in flight and a
+join rate limit; over them the server answers 429 <code>slow</code>. Repeated failed
+joins (password, ban, Steam) lock that address out of joins for a while.</p>
+<p>Each session also has its own pace: <code>equipment</code>, <code>fit</code> and <code>perks</code>
+together a burst of 10 then 2 a second; <code>watch</code> a burst of 3 then 1 a
+second; <code>seat</code> and <code>unseat</code> a burst of 3 then one every 5 s. Over it the
+server answers 429 <code>slow</code>.</p>
+<p>The server does not read <code>X-Forwarded-For</code>: behind a proxy or a tunnel every
+player has the proxy's address (see Hosting a server).</p>
+</article>
+<article class="doc" id="docs/devs/master-server-protocol" data-doc="devs/master-server-protocol">
+<h1 id="docs/devs/master-server-protocol/master-server-protocol">Master server protocol<a class="anchor" href="#docs/devs/master-server-protocol/master-server-protocol" aria-label="Link to this section">#</a></h1>
+<p>The in-game browser reads its server list from one or more <strong>master servers</strong>.
+The project's master is <code>http://master.navalpromod.org:27950</code>. Its code is not part of
+this repository, but the protocol is short and open, so anyone can run a
+compatible master. A server with no <code>[master] urls</code> is simply unlisted: players
+join it by IP and password, and the client keeps it in Favourites and History.</p>
+<p>All bodies are JSON (<code>Content-Type: application/json</code>), UTF-8, at most a few
+KiB. Every reply has <code>ok</code> (true/false); a refusal adds <code>error</code>.</p>
+<h2 id="docs/devs/master-server-protocol/game-server--master">Game server → master<a class="anchor" href="#docs/devs/master-server-protocol/game-server--master" aria-label="Link to this section">#</a></h2>
+<p><code>POST /v1/register</code></p>
+<pre><code class="language-json">{&quot;port&quot;: 27960, &quot;info&quot;: { …what GET /promod/info returns… }}</code></pre>
+<ul>
+<li>The master lists the server under the <strong>source address of this request</strong>
+(IPv4 only; the game client takes no other), never an address the server
+claims.</li>
+<li>Before listing, the master fetches <code>http://&lt;source&gt;:&lt;port&gt;/promod/info</code>
+itself and lists what that answers. A server players cannot reach is never
+listed; a name that differs from the claimed one is refused.</li>
+<li>Reply: <code>{&quot;ok&quot;: true, &quot;id&quot;: &quot;…&quot;, &quot;token&quot;: &quot;…&quot;, &quot;address&quot;: &quot;203.0.113.5&quot;, &quot;ttl&quot;: 90}</code>,
+plus <code>latest</code> when the master serves a release (below).</li>
+<li>A server registering again from the same address and port replaces its
+old listing. A master may cap listings per address (ours: 4).</li>
+</ul>
+<p><code>POST /v1/heartbeat</code> every 30 s</p>
+<pre><code class="language-json">{&quot;id&quot;: &quot;…&quot;, &quot;token&quot;: &quot;…&quot;, &quot;info&quot;: { …current /promod/info… }}</code></pre>
+<ul>
+<li>Keeps the listing for another <code>ttl</code> seconds and refreshes its info.</li>
+<li><code>{&quot;ok&quot;: false, &quot;error&quot;: &quot;unknown&quot;}</code> (HTTP 404): the master forgot the
+server (restart, missed heartbeats, new address); the server registers again.</li>
+<li>A master may fetch <code>/promod/info</code> again from time to time (ours: every 10 min).</li>
+<li>With a release, both replies carry
+<code>&quot;latest&quot;: {&quot;version&quot;: &quot;0.2.0&quot;, &quot;protocol&quot;: 3, &quot;published&quot;: &quot;2026-12-20T10:00:00Z&quot;}</code>,
+copied from the signed manifest. The server uses it only for its notice
+("X is out") and to decide whether to run its own updater, which checks the
+signature itself.</li>
+</ul>
+<p><code>POST /v1/unregister</code> on shutdown</p>
+<pre><code class="language-json">{&quot;id&quot;: &quot;…&quot;, &quot;token&quot;: &quot;…&quot;}</code></pre>
+<h2 id="docs/devs/master-server-protocol/client--master">Client → master<a class="anchor" href="#docs/devs/master-server-protocol/client--master" aria-label="Link to this section">#</a></h2>
+<p><code>GET /v1/servers</code></p>
+<pre><code class="language-json">{&quot;ok&quot;: true, &quot;servers&quot;: [
+  {&quot;id&quot;: &quot;…&quot;, &quot;address&quot;: &quot;203.0.113.5&quot;, &quot;port&quot;: 27960,
+   &quot;protocol&quot;: 3, &quot;name&quot;: &quot;…&quot;, &quot;players&quot;: 7, &quot;maxPlayers&quot;: 16, &quot;password&quot;: false,
+   &quot;ruleset&quot;: {&quot;id&quot;: &quot;match&quot;, &quot;label&quot;: &quot;Match 5v5&quot;, &quot;hash&quot;: &quot;…&quot;, &quot;modified&quot;: false, &quot;changed&quot;: []},
+   &quot;official&quot;: true, &quot;country&quot;: &quot;BR&quot;, …}
+]}</code></pre>
+<p><code>official</code> is the master's verdict, not the server's: true when the
+listing's <code>ruleset.hash</code> equals the hash the master's official list gives for
+that <code>ruleset.id</code>. The list is a release's <code>rulesets/official.json</code>, passed
+with <code>--official</code>; without it nothing is official. A server can't make
+itself official by what it reports, only by running a shipped ruleset
+unchanged. (A server that changes its code can still report the official
+hash: the mark is information for players, not anti-cheat.)</p>
+<p><code>official</code> takes the hashes of every list given: a master passes the
+current and the previous release's lists, so servers still on the previous
+release keep their mark while they update.</p>
+<p><code>country</code> is also the master's: the two-letter code (ISO 3166) of the
+listing's address, looked up in an offline IP-to-country table that the
+master keeps (<code>--countries</code>), so a list can show a flag. It is left out when
+the master has no table or the address has no country; a server can't set
+it. The game client doesn't use it.</p>
+<p><code>GET /v1/stats?days=7</code> (1 to 90 days, default 7): how many servers and
+players the master listed, sampled every 5 minutes, and the peak:</p>
+<pre><code class="language-json">{&quot;ok&quot;: true, &quot;interval&quot;: 300, &quot;days&quot;: 7, &quot;samples&quot;: [[1765000000, 3, 21], …],
+ &quot;peak&quot;: {&quot;servers&quot;: 4, &quot;players&quot;: 27}}</code></pre>
+<p>Each sample is <code>[unix time, servers, players]</code>.
+<code>GET /v1/health</code> answers <code>{&quot;ok&quot;: true, &quot;uptime&quot;: …, &quot;servers&quot;: …, &quot;players&quot;: …,
+&quot;release&quot;: &quot;0.2.0&quot;}</code> (<code>release</code> null without one), for uptime monitors.</p>
+<p>The client then asks each listed server's <code>/promod/info</code> directly; that request
+is also its ping. The master never relays game traffic and never sees
+passwords, players or Steam IDs.</p>
+<h2 id="docs/devs/master-server-protocol/releases">Releases<a class="anchor" href="#docs/devs/master-server-protocol/releases" aria-label="Link to this section">#</a></h2>
+<p>A master started with <code>--release &lt;folder&gt;</code> serves the project's latest
+release, as <code>src/tools/sign_release.py</code> signed it:</p>
+<p><code>GET /v1/release</code></p>
+<pre><code class="language-json">{&quot;ok&quot;: true, &quot;manifest&quot;: &quot;{\n \&quot;format\&quot;: 1,\n \&quot;version\&quot;: \&quot;0.2.0\&quot;, …}\n&quot;, &quot;signature&quot;: &quot;base64…&quot;}</code></pre>
+<p><code>manifest</code> is <code>release.json</code> as text, exactly the bytes that were signed:</p>
+<pre><code class="language-json">{&quot;format&quot;: 1, &quot;version&quot;: &quot;0.2.0&quot;, &quot;protocol&quot;: 3, &quot;gameBuild&quot;: &quot;&lt;sha256&gt;&quot;,
+ &quot;published&quot;: &quot;2026-12-20T10:00:00Z&quot;, &quot;notes&quot;: [&quot;…&quot;],
+ &quot;files&quot;: {&quot;promod-install-win-x64.exe&quot;: {&quot;sha256&quot;: &quot;…&quot;, &quot;size&quot;: 46000000}, …}}</code></pre>
+<p><code>signature</code> is RSA PKCS#1 v1.5 over SHA-256 of those bytes, with the
+project's release key (3072 bits; the public half is
+<code>src/server/release-key.pub.pem</code>, and <code>ReleaseKey.cs</code> in the loader). No
+release yet: HTTP 404.</p>
+<p><code>GET /v1/download/&lt;name&gt;</code> serves a file the manifest lists, or
+<code>release.json</code> / <code>release.json.sig</code> themselves; any other name is 404.
+A master started with <code>--files-url &lt;https address&gt;</code> (the files live
+elsewhere, such as a GitHub release) answers 302 to that address plus the
+name instead, and needs only <code>release.json</code> and its <code>.sig</code> in its folder. A
+master caps downloads at once (ours: 32; 503 above it).</p>
+<p>These are plain http: the bytes are trusted for their signature, not for the
+connection. Clients and servers accept a manifest only if the signature
+matches their built-in key and its version is newer than their own, so an
+old release replayed is ignored. A master with <code>--release-key</code> also checks
+the signature when it loads the folder; it reads the folder again when
+<code>release.json</code> changes.</p>
+<h2 id="docs/devs/master-server-protocol/the-info-fields-a-master-keeps">The <code>info</code> fields a master keeps<a class="anchor" href="#docs/devs/master-server-protocol/the-info-fields-a-master-keeps" aria-label="Link to this section">#</a></h2>
+<p><code>protocol, version, name, motd, region, players, maxPlayers, seated [a, b],
+password, verifiedSteam, minPerTeam, roundMinutes, readyUp, gameBuild,
+ruleset {id, label, hash, modified, changed}, sailingModel, phase, map,
+mapId, mode, modeLabel</code>. Text is trimmed to printable characters and
+bounded; <code>gameBuild</code> and <code>ruleset.hash</code> must be 64 lower-case hex digits or
+are emptied; <code>changed</code> keeps at most 16 entries; other fields are dropped.
+The master lists protocols 1, 2 and 3; the browser greys out the ones it can't
+join.</p>
+</article>
+<article class="doc" id="docs/devs/arena-packs" data-doc="devs/arena-packs">
+<h1 id="docs/devs/arena-packs/arena-packs">Arena packs<a class="anchor" href="#docs/devs/arena-packs/arena-packs" aria-label="Link to this section">#</a></h1>
+<p>An arena pack is the land of every battle a server runs. The server grounds
+ships on it, and every client draws the same land, so a hull touches bottom
+where the player sees the coast.</p>
+<h2 id="docs/devs/arena-packs/what-is-in-a-pack">What is in a pack<a class="anchor" href="#docs/devs/arena-packs/what-is-in-a-pack" aria-label="Link to this section">#</a></h2>
+<pre><code>arenas/
+  maps.json                          the arenas: names, battle sets, starts
+  server/height_terrain_navigation.png   the height map the battle listener reads
+  server/manifest.json               its profile and scale
+  client/promod-arenas.zip           what clients download</code></pre>
+<p>The height map is an 8192 × 8192 canvas that is all sea, except for one
+piece of real coast around each arena. One pixel is 768 m of real coast
+before the world scale (0.4288), so 329.3 world units.</p>
+<p><code>client/promod-arenas.zip</code> (format <code>NAPROMOD1</code>, base <code>ocean</code>) holds:</p>
+<ul>
+<li>a manifest with the canvas size, the units per pixel and each piece's box;</li>
+<li>each piece's heights, one byte per pixel, rows top-down.</li>
+</ul>
+<p>It is about 30 KB.</p>
+<h2 id="docs/devs/arena-packs/how-a-client-gets-it">How a client gets it<a class="anchor" href="#docs/devs/arena-packs/how-a-client-gets-it" aria-label="Link to this section">#</a></h2>
+<ol>
+<li><code>POST /promod/join</code> and <code>GET /promod/info</code> give the zip's SHA-256 as <code>arenaPack</code>.</li>
+<li>The client fetches <code>GET /promod/content/&lt;sha256&gt;</code> once, checks the hash
+and keeps it in <code>NAPromod/cache/&lt;sha256&gt;.zip</code>. Every server with the same
+pack uses that one copy; a copy that no longer matches its hash is
+fetched again.</li>
+<li>In each battle scene the client builds the all-sea canvas, pastes the
+pieces and draws it instead of the game's own height map
+(<code>src/client/loader/ArenaPack.cs</code>, <code>Arenas.cs</code>).</li>
+</ol>
+<p>A client does not enter a battle until it has the pack. A failed download
+stays shown in the lobby and is retried at most every 5 s.</p>
+<h2 id="docs/devs/arena-packs/making-a-pack">Making a pack<a class="anchor" href="#docs/devs/arena-packs/making-a-pack" aria-label="Link to this section">#</a></h2>
+<p>Hosts use the released pack. To make one, start from a pack whose height map is
+a whole coast with the arenas on it:</p>
+<pre><code>pip install -r src/server/tools/requirements-pack.txt
+python3 src/server/tools/arena_pack.py --from &lt;coast pack&gt; --out src/server/arenas</code></pre>
+<p>Only the arenas of maps listed in <code>src/server/data/maps.json</code> go in the
+pack; the tool names the ones it leaves out (<code>--catalogue none</code> keeps them
+all). Pernambuco and Guararapes left the catalogue in December 2026, so a
+pack built from an older coast pack drops them.</p>
+<p>For each arena it keeps a box of land around the start (96 km for line
+battles, 80 km for frigates, 64 km for coastal). Boxes that touch become one
+piece, and land fades to sea over the last 6 pixels. Everything else becomes
+sea. The boxes keep their places on the canvas, so no start moves. At the end
+the tool checks that:</p>
+<ul>
+<li>the client's paste equals the server's height map;</li>
+<li>every start is clear water.</li>
+</ul>
+<p>The coast heights come from GEBCO and Copernicus DEM GLO-30. See <a href="#docs/credits">NOTICE</a>.</p>
+</article>
+<article class="doc" id="docs/credits" data-doc="credits">
+<h1>Credits and licence</h1>
+<pre class="notice-text">Promod for Naval Action
+Copyright (C) 2026 the Promod contributors. Licensed under the GNU Affero
+General Public License, version 3 (see LICENSE).
+
+This project is not affiliated with or endorsed by Game-Labs. Naval Action is
+a trademark of its owner. Playing needs your own copy of Naval Action bought
+on Steam. This repository holds no game files, no game code and no game art;
+the client installer exports the interface art it shows from the player&#x27;s
+install, on the player&#x27;s machine.
+
+Paths below are as in a server archive; in the repository they are under src/.
+
+Game-derived numbers in this repository:
+  server/data/nostalgia_sailing.tsv   sailing values of the game&#x27;s retired
+                                      (&quot;NOSTALGIA&quot;) build, so hosts need not
+                                      keep that build
+  server/data/nostalgia_items.tsv     books and upgrades of that build,
+                                      restored on unused ids
+  server/data/*.json                  rule sets that name game items and hulls
+
+Third-party code:
+  RakNet 4.081 (BSD licence, with its patent grant) and zlib 1.3.1 (zlib
+  licence), in server/third_party/ (provenance in its README).
+  UnityPy and TypeTreeGeneratorAPI (MIT), used only by server/tools/prepare.py.
+  AssetsTools.NET, AssetsTools.NET.MonoCecil, AssetsTools.NET.Texture and
+  AssetRipper.TextureDecoder (MIT), used by client/uiexport, with Unity&#x27;s class
+  database classdata.tpk from UABEA (MIT), fetched at build time by
+  client/build.sh; not part of this repository.
+  Steamworks SDK: the host supplies libsteam_api.so for the optional Steam
+  check (server/steam_bridge); it is not part of this repository.
+
+Arena terrain: derived from GEBCO (GEBCO Compilation Group, GEBCO 2024 Grid)
+and Copernicus DEM GLO-30 (© DLR e.V. 2010-2014 and © Airbus Defence and Space
+GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA).</pre>
+</article>
+</div>
+<nav class="panel scroll-panel doc-toc" aria-label="On this page">
+<div data-toc-for="players/installing-the-client">
+<h2>On this page</h2>
+<ul>
+<li class="toc-2"><a href="#docs/players/installing-the-client/installer-options">Installer options</a></li>
+<li class="toc-2"><a href="#docs/players/installing-the-client/linux">Linux</a></li>
+<li class="toc-2"><a href="#docs/players/installing-the-client/connecting-to-a-server">Connecting to a server</a></li>
+<li class="toc-2"><a href="#docs/players/installing-the-client/updates">Updates</a></li>
+<li class="toc-2"><a href="#docs/players/installing-the-client/your-profile">Your profile</a></li>
+<li class="toc-2"><a href="#docs/players/installing-the-client/uninstall">Uninstall</a></li>
+</ul>
+</div>
+<div data-toc-for="players/game-rules">
+<h2>On this page</h2>
+<ul>
+<li class="toc-2"><a href="#docs/players/game-rules/teams">Teams</a></li>
+<li class="toc-2"><a href="#docs/players/game-rules/battle-sets">Battle sets</a></li>
+<li class="toc-2"><a href="#docs/players/game-rules/strat-time">Strat Time</a></li>
+<li class="toc-2"><a href="#docs/players/game-rules/loadout">Loadout</a></li>
+<li class="toc-2"><a href="#docs/players/game-rules/battle">Battle</a></li>
+<li class="toc-3"><a href="#docs/players/game-rules/where-these-numbers-come-from">Where these numbers come from</a></li>
+<li class="toc-2"><a href="#docs/players/game-rules/arenas">Arenas</a></li>
+<li class="toc-2"><a href="#docs/players/game-rules/pub-pug-and-war">PUB, PUG and WAR</a></li>
+<li class="toc-2"><a href="#docs/players/game-rules/rulesets">Rulesets</a></li>
+<li class="toc-2"><a href="#docs/players/game-rules/careers">Careers</a></li>
+<li class="toc-2"><a href="#docs/players/game-rules/disclaimer">Disclaimer</a></li>
+</ul>
+</div>
+<div data-toc-for="players/battle-coverage">
+<h2>On this page</h2>
+<ul>
+<li class="toc-2"><a href="#docs/players/battle-coverage/covered">Covered</a></li>
+<li class="toc-2"><a href="#docs/players/battle-coverage/not-built-yet">Not built yet</a></li>
+<li class="toc-2"><a href="#docs/players/battle-coverage/left-out-on-purpose">Left out on purpose</a></li>
+<li class="toc-2"><a href="#docs/players/battle-coverage/close-to-the-game-not-identical">Close to the game, not identical</a></li>
+</ul>
+</div>
+<div data-toc-for="hosts/hosting-a-server">
+<h2>On this page</h2>
+<ul>
+<li class="toc-2"><a href="#docs/hosts/hosting-a-server/before-you-start">Before you start</a></li>
+<li class="toc-2"><a href="#docs/hosts/hosting-a-server/1-download-the-server">1. Download the server</a></li>
+<li class="toc-2"><a href="#docs/hosts/hosting-a-server/2-first-start">2. First start</a></li>
+<li class="toc-2"><a href="#docs/hosts/hosting-a-server/3-open-the-port">3. Open the port</a></li>
+<li class="toc-2"><a href="#docs/hosts/hosting-a-server/4-set-it-up-servercfg">4. Set it up (server.cfg)</a></li>
+<li class="toc-3"><a href="#docs/hosts/hosting-a-server/what-players-see">What players see</a></li>
+<li class="toc-3"><a href="#docs/hosts/hosting-a-server/who-can-join">Who can join</a></li>
+<li class="toc-3"><a href="#docs/hosts/hosting-a-server/rounds">Rounds</a></li>
+<li class="toc-3"><a href="#docs/hosts/hosting-a-server/network">Network</a></li>
+<li class="toc-3"><a href="#docs/hosts/hosting-a-server/rulesets">Rulesets</a></li>
+<li class="toc-3"><a href="#docs/hosts/hosting-a-server/server-list">Server list</a></li>
+<li class="toc-3"><a href="#docs/hosts/hosting-a-server/updates">Updates</a></li>
+<li class="toc-2"><a href="#docs/hosts/hosting-a-server/5-test-with-a-friend">5. Test with a friend</a></li>
+<li class="toc-2"><a href="#docs/hosts/hosting-a-server/6-run-it-as-a-service">6. Run it as a service</a></li>
+<li class="toc-2"><a href="#docs/hosts/hosting-a-server/running-your-server">Running your server</a></li>
+<li class="toc-3"><a href="#docs/hosts/hosting-a-server/host-commands">Host commands</a></li>
+<li class="toc-3"><a href="#docs/hosts/hosting-a-server/steam-verification-optional">Steam verification (optional)</a></li>
+<li class="toc-3"><a href="#docs/hosts/hosting-a-server/encryption-optional">Encryption (optional)</a></li>
+<li class="toc-3"><a href="#docs/hosts/hosting-a-server/several-servers-on-one-machine">Several servers on one machine</a></li>
+<li class="toc-2"><a href="#docs/hosts/hosting-a-server/updating">Updating</a></li>
+<li class="toc-3"><a href="#docs/hosts/hosting-a-server/knowing-when-to-update">Knowing when to update</a></li>
+<li class="toc-3"><a href="#docs/hosts/hosting-a-server/automatic-updates-optional-linux">Automatic updates (optional, Linux)</a></li>
+<li class="toc-2"><a href="#docs/hosts/hosting-a-server/backups">Backups</a></li>
+<li class="toc-2"><a href="#docs/hosts/hosting-a-server/troubleshooting">Troubleshooting</a></li>
+<li class="toc-2"><a href="#docs/hosts/hosting-a-server/what-it-needs">What it needs</a></li>
+<li class="toc-2"><a href="#docs/hosts/hosting-a-server/licence">Licence</a></li>
+</ul>
+</div>
+<div data-toc-for="devs/architecture">
+<h2>On this page</h2>
+<ul>
+<li class="toc-2"><a href="#docs/devs/architecture/server-srcserver">Server (src/server/)</a></li>
+<li class="toc-2"><a href="#docs/devs/architecture/rulesets">Rulesets</a></li>
+<li class="toc-2"><a href="#docs/devs/architecture/versions">Versions</a></li>
+<li class="toc-2"><a href="#docs/devs/architecture/releases-and-updates">Releases and updates</a></li>
+<li class="toc-2"><a href="#docs/devs/architecture/client-srcclient">Client (src/client/)</a></li>
+<li class="toc-2"><a href="#docs/devs/architecture/the-installer">The installer</a></li>
+<li class="toc-2"><a href="#docs/devs/architecture/master-masternavalpromodorg">Master (master.navalpromod.org)</a></li>
+<li class="toc-2"><a href="#docs/devs/architecture/independence">Independence</a></li>
+<li class="toc-2"><a href="#docs/devs/architecture/building-from-source">Building from source</a></li>
+</ul>
+</div>
+<div data-toc-for="devs/http-protocol">
+<h2>On this page</h2>
+<ul>
+<li class="toc-2"><a href="#docs/devs/http-protocol/get-promodinfo">GET /promod/info</a></li>
+<li class="toc-2"><a href="#docs/devs/http-protocol/post-promodjoin">POST /promod/join</a></li>
+<li class="toc-2"><a href="#docs/devs/http-protocol/post-promodcall">POST /promod/call</a></li>
+<li class="toc-3"><a href="#docs/devs/http-protocol/entering-the-battle">Entering the battle</a></li>
+<li class="toc-2"><a href="#docs/devs/http-protocol/post-promodleave">POST /promod/leave</a></li>
+<li class="toc-2"><a href="#docs/devs/http-protocol/get-promodcontentsha256">GET /promod/content/&lt;sha256&gt;</a></li>
+<li class="toc-2"><a href="#docs/devs/http-protocol/limits">Limits</a></li>
+</ul>
+</div>
+<div data-toc-for="devs/master-server-protocol">
+<h2>On this page</h2>
+<ul>
+<li class="toc-2"><a href="#docs/devs/master-server-protocol/game-server--master">Game server → master</a></li>
+<li class="toc-2"><a href="#docs/devs/master-server-protocol/client--master">Client → master</a></li>
+<li class="toc-2"><a href="#docs/devs/master-server-protocol/releases">Releases</a></li>
+<li class="toc-2"><a href="#docs/devs/master-server-protocol/the-info-fields-a-master-keeps">The info fields a master keeps</a></li>
+</ul>
+</div>
+<div data-toc-for="devs/arena-packs">
+<h2>On this page</h2>
+<ul>
+<li class="toc-2"><a href="#docs/devs/arena-packs/what-is-in-a-pack">What is in a pack</a></li>
+<li class="toc-2"><a href="#docs/devs/arena-packs/how-a-client-gets-it">How a client gets it</a></li>
+<li class="toc-2"><a href="#docs/devs/arena-packs/making-a-pack">Making a pack</a></li>
+</ul>
+</div>
+</nav>
+</div>
+<!-- docs:end -->
+</section>
+
+</main>
+
+
+<script src="config.js"></script>
+<script src="tabs.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,395 @@
+/* Naval Promod site. System fonts only: the page loads nothing from other sites.
+   One screen: the page itself never scrolls. The bar and footer stay put and
+   the open tab fits between them. Only the server list and the docs, which
+   can run long, scroll inside their panels. */
+:root {
+  --night: #0b1522;
+  --deep: #102238;
+  --panel: #13283f;
+  --line: #24405e;
+  --parchment: #efe6d2;
+  --text: #dfe6ee;
+  --muted: #93a4b8;
+  --brass: #c9a45c;
+  --brass-light: #e3c58a;
+  --sea: #5fa8d3;
+  --ok: #7cc49a;
+  --warn: #e0a85a;
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Times New Roman", serif;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, Ubuntu, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, "DejaVu Sans Mono", monospace;
+  --gap: 0.9rem;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  margin: 0;
+  background: radial-gradient(ellipse at top, #1a3350 0%, var(--night) 55%) fixed, var(--night);
+  color: var(--text);
+  font: 15px/1.55 var(--sans);
+}
+a { color: var(--brass-light); }
+a:hover { color: var(--parchment); }
+code { font: 0.9em var(--mono); color: var(--parchment); }
+h1, h2, h3 { font-family: var(--serif); color: var(--parchment); line-height: 1.25; }
+h2 { font-size: 1.35rem; margin: 0 0 0.5rem; letter-spacing: 0.01em; }
+h3 { font-size: 1.05rem; margin: 0 0 0.3rem; }
+p { margin: 0 0 0.7rem; }
+.muted { color: var(--muted); }
+.small { font-size: 0.85rem; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
+
+/* --- Shell ------------------------------------------------------------- */
+.js body { display: flex; flex-direction: column; overflow: hidden; }
+.bar { display: flex; align-items: center; gap: 0.6rem 1.4rem; flex-wrap: wrap; padding: 0.5rem 1.2rem;
+  border-bottom: 1px solid var(--line); background: rgba(11, 21, 34, 0.85); }
+.tabs { display: flex; gap: 0.25rem; flex-wrap: wrap; }
+.tabs a { color: var(--muted); text-decoration: none; font-weight: 600; letter-spacing: 0.02em;
+  padding: 0.45rem 0.9rem; border-radius: 8px; border: 1px solid transparent; }
+.tabs a:hover { color: var(--parchment); background: rgba(36, 64, 94, 0.35); }
+.tabs a[aria-selected="true"] { color: var(--night); background: var(--brass); }
+/* How to Play stands out even when another tab is open: a brass outline and a soft glow that breathes. */
+.tabs a.tab-cta:not([aria-selected="true"]) { border-color: var(--brass);
+  animation: cta-glow 2.4s ease-in-out infinite; }
+@keyframes cta-glow { 0%, 100% { box-shadow: 0 0 0 0 rgba(201, 164, 92, 0); }
+  50% { box-shadow: 0 0 0.8rem 0.1rem rgba(201, 164, 92, 0.45); } }
+/* How to Host stands out a little less: a fainter outline and glow. */
+.tabs a.tab-cta-soft:not([aria-selected="true"]) { border-color: rgba(201, 164, 92, 0.55);
+  animation: cta-glow-soft 2.4s ease-in-out infinite; }
+@keyframes cta-glow-soft { 0%, 100% { box-shadow: 0 0 0 0 rgba(201, 164, 92, 0); }
+  50% { box-shadow: 0 0 0.6rem 0.05rem rgba(201, 164, 92, 0.25); } }
+@media (prefers-reduced-motion: reduce) { .tabs a.tab-cta, .tabs a.tab-cta-soft { animation: none; } }
+.badges { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-left: auto; }
+.badge { font-size: 0.72rem; border: 1px solid var(--line); border-radius: 999px; padding: 0.1rem 0.6rem; color: var(--muted); }
+.badge-warn { border-color: #6b5124; color: var(--warn); }
+
+.tab-area { padding: var(--gap); }
+.js .tab-area { flex: 1; min-height: 0; overflow: hidden; }
+.tab { margin-bottom: var(--gap); }
+.js .tab { display: none; height: 100%; margin: 0; overflow-y: auto; } /* a scroll bar only on a very small window */
+.js .tab.active { display: flex; flex-direction: column; gap: var(--gap); }
+/* Panels and rows keep their full height; a tab that runs long scrolls
+   instead of squeezing them on top of each other. Servers and Docs (.fill)
+   still fill the tab and scroll inside. */
+.js .tab.active > :not(.fill):not(.docs-grid) { flex-shrink: 0; }
+.tab-lead { margin: 0; color: var(--parchment); font: italic 1.1rem var(--serif); }
+/* Docs: one tab for each audience, above the docs. */
+.doc-groups { display: flex; gap: 0.25rem; flex-wrap: wrap; border-bottom: 1px solid var(--line); padding-bottom: 0.5rem; }
+.doc-groups a { color: var(--muted); text-decoration: none; font-weight: 600; letter-spacing: 0.02em;
+  padding: 0.35rem 0.9rem; border-radius: 8px; border: 1px solid var(--line); }
+.doc-groups a:hover { color: var(--parchment); background: rgba(36, 64, 94, 0.35); }
+.doc-groups a[aria-selected="true"] { color: var(--night); background: var(--brass); border-color: var(--brass); }
+
+.foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.2rem 1rem; padding: 0.4rem 1.2rem;
+  border-top: 1px solid var(--line); font-size: 0.78rem; color: var(--muted); background: rgba(11, 21, 34, 0.85); }
+
+/* Each cell of a grid is a panel, as tall as its text. Servers and Docs
+   (.fill) take the whole tab, and their long parts scroll inside. */
+.grid { display: grid; gap: var(--gap); align-content: start; }
+.grid.fill, .docs-grid { flex: 1; min-height: 0; grid-template-rows: minmax(0, 1fr); align-content: stretch; }
+.servers-grid { grid-template-columns: minmax(0, 1fr); }
+/* Play: one panel, Downloads on top and the install guide under it. */
+.play-grid, .host-grid { grid-template-columns: minmax(0, 1fr) 230px; }
+.play-downloads { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 1rem;
+  padding-bottom: 0.6rem; margin-bottom: 1rem; border-bottom: 1px solid var(--line); }
+.play-downloads h2 { font-size: 1.05rem; margin: 0; }
+.play-downloads p { margin: 0; }
+.play-downloads .release { flex: 1 1 100%; margin: 0; padding: 0.6rem 0.9rem; }
+.release-head { margin-bottom: 0.4rem; }
+.downloads { display: flex; flex-wrap: wrap; gap: 0.6rem 1rem; align-items: flex-start; }
+.download { flex: 0 0 auto; }
+/* Each block is as wide as its checksum on one line. */
+.download .hash { white-space: nowrap; word-break: normal; }
+@media (max-width: 700px) { .download { max-width: 100%; } .download .hash { white-space: normal; word-break: break-all; } }
+.download-button { margin-bottom: 0.25rem; border-radius: 8px; }
+span.download-button { opacity: 0.85; cursor: default; }
+/* Windows is the main download: larger, and given more of the row. */
+.download-main .download-button { font-size: 1.15rem; padding: 0.65rem 1.5rem; }
+.download-button { display: inline-flex; align-items: center; gap: 0.5rem; }
+.download-icon { display: inline-flex; font-size: 1.2em; line-height: 1; }
+.download-icon img { width: 1.2em; height: 1.2em; }
+/* Each system has its own colour. */
+.download-windows { background: var(--sea); color: var(--night); }
+.download-windows:hover { background: #8cc3e4; color: var(--night); }
+.download-linux { background: var(--warn); color: var(--night); }
+.download-linux:hover { background: #f0c58a; color: var(--night); }
+.release-notes { margin-top: 0.5rem; }
+.release-notes summary { cursor: pointer; color: var(--brass-light); font-size: 0.85rem; }
+.release-notes ul { margin: 0.3rem 0 0; }
+.overview-grid { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); }
+.three-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.two-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.docs-grid { grid-template-columns: 230px minmax(0, 1fr) 230px; }
+
+.panel { background: linear-gradient(180deg, rgba(19, 40, 63, 0.92), rgba(16, 34, 56, 0.92));
+  border: 1px solid var(--line); border-radius: 12px; padding: 1rem 1.2rem; min-height: 0; min-width: 0; }
+.panel > :last-child { margin-bottom: 0; }
+.scroll-panel { overflow-y: auto; overscroll-behavior: contain; }
+.list-panel { display: flex; flex-direction: column; min-height: 0; }
+.list-foot { margin-top: 0.5rem; }
+.list-foot p { margin: 0.2rem 0 0; }
+.list-panel .scroll { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; margin-top: 0.6rem;
+  border-top: 1px solid var(--line); }
+.panel-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.2rem 1rem; }
+.panel-head h2 { margin: 0; }
+.panel-head p { margin: 0; }
+.scroll-panel, .list-panel .scroll { scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+
+.sub { margin-top: 1rem; }
+.ok::before { content: "✓ "; color: var(--ok); }
+.wip::before { content: "⚒ "; color: var(--warn); }
+
+/* Overview */
+.intro-banner { display: block; width: 100%; height: auto; max-height: 30vh; object-fit: cover; border-radius: 8px;
+  margin-bottom: 0.6rem; }
+.tagline { font: italic 1.2rem var(--serif); color: var(--parchment); margin: 0 0 0.5rem; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gap); }
+.pair .card { margin: 0; }
+.go { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.9rem; }
+/* Overview: one panel filling the tab, the pitch on top and four cards
+   in a two-by-two grid under it. */
+.overview-panel { flex: 1 0 auto; }
+.pitch { display: flex; flex-direction: column; justify-content: center; }
+.pitch-cards { margin-top: 0.4rem; display: grid; gap: var(--gap); grid-template-columns: minmax(0, 1fr); }
+.pitch-cards .card { margin: 0; }
+.pitch-cards h3 { margin-bottom: 0.3rem; }
+.pitch-cards .card-body > p { margin-bottom: 0.4rem; }
+.pitch-cards .ticks { margin: 0; font-size: clamp(0.8rem, 1.75vh, 0.92rem); line-height: 1.4; }
+.pitch-cards .ticks li { margin: 0 0 0.2rem; break-inside: avoid; }
+.sell-stack { display: grid; gap: var(--gap); grid-template-rows: repeat(2, minmax(0, 1fr)); }
+.sell { display: flex; flex-direction: column; justify-content: center; }
+.sell { padding: clamp(0.5rem, 1.4vh, 0.8rem) 1.1rem; }
+.sell-head { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; flex-wrap: wrap;
+  margin-bottom: 0.3rem; }
+.sell-head h2 { margin: 0; font-size: 1.2rem; }
+.sell-head .button { flex: none; }
+.sell > p { margin-bottom: 0.5rem; font-size: clamp(0.85rem, 1.9vh, 1rem); line-height: 1.45; }
+.sell .ticks { margin: 0; font-size: clamp(0.8rem, 1.8vh, 0.95rem); line-height: 1.4; columns: 2; column-gap: 1.6rem; }
+.pitch p { font-size: clamp(0.85rem, 1.8vh, 1rem); }
+.pitch-cards .card { padding: 0.6rem 0.9rem; }
+.sell .ticks li { break-inside: avoid; margin: 0 0 0.25rem; }
+/* The title and tagline scale with the pitch panel's width, nearly filling it. */
+.pitch { container-type: inline-size; }
+.pitch > * { min-width: 0; max-width: 100%; }
+.pitch-title { font-size: 2.2rem; font-size: 10cqi; line-height: 1; white-space: nowrap; width: max-content; max-width: none; margin: 0 0 0.4rem;
+  text-transform: uppercase; letter-spacing: 0.02em; color: var(--brass-light); }
+.pitch-title { margin-left: auto; margin-right: auto; }
+/* The pitch paragraph is centred with the title, at a readable line length. */
+.overview-panel > div:first-child > p:not(.tagline) { text-align: center; margin-left: auto; margin-right: auto; }
+/* The pitch is one line, sized to fit the panel. */
+.pitch-line { white-space: nowrap; display: inline-block; }
+@media (max-width: 900px) { .pitch-line { white-space: normal; } }
+.pitch .tagline { text-align: center; font-size: 1.2rem; font-size: min(3.2cqi, 5.5vh); line-height: 1.2; margin-bottom: 0.8rem; }
+.sell .button { align-self: flex-start; margin-top: 0.3rem; }
+
+.card { border: 1px solid var(--line); border-left: 3px solid var(--brass); border-radius: 8px; padding: 0.8rem 1rem;
+  background: rgba(11, 21, 34, 0.55); margin: 0 0 0.7rem; }
+.card p { margin: 0; }
+
+.steps { list-style: none; padding: 0; margin: 0.4rem 0 0; display: grid; gap: 0.55rem; }
+.steps li { display: flex; gap: 0.7rem; align-items: flex-start; border: 1px solid var(--line); border-radius: 10px;
+  padding: 0.55rem 0.8rem; background: rgba(11, 21, 34, 0.55); }
+.steps h3 { margin: 0; }
+.steps p { margin: 0.1rem 0 0; color: var(--text); font-size: 0.9rem; }
+.step-n { flex: none; display: inline-grid; place-items: center; width: 1.6rem; height: 1.6rem; border-radius: 50%;
+  border: 1px solid var(--brass); color: var(--brass-light); font: 600 0.85rem var(--serif); }
+
+.ticks { padding-left: 1.1rem; margin: 0.3rem 0 0.7rem; }
+.ticks li { margin: 0.2rem 0; }
+.numbered { padding-left: 1.3rem; }
+.numbered li { margin: 0.4rem 0; }
+
+.map { margin: 0.2rem 0 0.6rem; }
+.map img { width: 100%; height: auto; border-radius: 10px; border: 1px solid var(--line); display: block; }
+.map figcaption { font-size: 0.8rem; color: var(--muted); margin-top: 0.3rem; text-align: center; }
+
+/* Tables */
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; margin: 0.6rem 0; font-size: 0.92rem; }
+th { text-align: left; font-weight: 600; color: var(--muted); font-size: 0.75rem; text-transform: uppercase;
+  letter-spacing: 0.06em; border-bottom: 1px solid var(--line); padding: 0.45rem 0.6rem; white-space: nowrap; }
+td { border-bottom: 1px solid rgba(36, 64, 94, 0.6); padding: 0.5rem 0.6rem; vertical-align: top; }
+table.plain td:first-child { font-weight: 600; color: var(--parchment); white-space: nowrap; }
+table.sets td, table.sets th { padding: 0.4rem 0.5rem; }
+
+/* Server list */
+.server-tools { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; align-items: center; margin-top: 0.6rem; }
+.search { flex: 1 1 240px; }
+.search input { width: 100%; background: var(--night); color: var(--text); border: 1px solid var(--line);
+  border-radius: 8px; padding: 0.45rem 0.7rem; font: inherit; }
+.toggle { display: inline-flex; align-items: center; gap: 0.4rem; color: var(--muted); font-size: 0.9rem; }
+button, .button { font: inherit; font-size: 0.88rem; border-radius: 8px; cursor: pointer; text-decoration: none; }
+.button-quiet { display: inline-block; background: transparent; color: var(--brass-light); border: 1px solid var(--line); padding: 0.4rem 0.9rem; }
+.button-quiet:hover { border-color: var(--brass); }
+.button-quiet:disabled { opacity: 0.5; cursor: default; }
+.servers { margin: 0; }
+.servers thead th { position: sticky; top: 0; background: var(--panel); z-index: 1; }
+.servers th[data-sort] { cursor: pointer; user-select: none; }
+.servers .flag-col { width: 1%; white-space: nowrap; text-align: center; padding-right: 0.2rem; }
+.servers td.flag-col .flag { margin-right: 0; }
+.servers th[data-sort]:hover { color: var(--parchment); }
+.servers th[aria-sort] { color: var(--brass-light); }
+.servers th[aria-sort="ascending"]::after { content: " ▲"; }
+.servers th[aria-sort="descending"]::after { content: " ▼"; }
+.servers .server-name { font-weight: 600; color: var(--parchment); }
+.flag { display: inline-block; width: 1.6em; margin-right: 0.35rem; font-size: 1.05em; line-height: 1; text-align: center;
+  font-family: "Twemoji Mozilla", "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif; cursor: help; }
+.flag-none { color: var(--muted); font-size: 0.8em; }
+.servers .players, .servers .map-set { white-space: nowrap; }
+.list-panel > .server-tools:first-child { margin-top: 0; }
+.count { font-variant-numeric: tabular-nums; color: var(--muted); }
+.count.live { color: var(--ok); font-weight: 600; }
+.count.live::before { content: ""; display: inline-block; width: 0.5rem; height: 0.5rem; border-radius: 50%;
+  background: var(--ok); margin-right: 0.4rem; vertical-align: 0.1em; }
+.tag { display: inline-block; font-size: 0.7rem; border: 1px solid var(--line); border-radius: 999px;
+  padding: 0 0.5rem; margin-left: 0.4rem; color: var(--muted); vertical-align: 0.1em; font-weight: 500; }
+.tag-ok { color: var(--ok); border-color: #2f5a44; }
+.tag-warn { color: var(--warn); border-color: #6b5124; cursor: help; }
+.address { white-space: nowrap; }
+.copy { margin-left: 0.5rem; background: transparent; color: var(--muted); border: 1px solid var(--line);
+  padding: 0.1rem 0.5rem; font-size: 0.72rem; border-radius: 6px; }
+.copy:hover { color: var(--parchment); border-color: var(--brass); }
+.notice { border: 1px dashed var(--line); border-radius: 10px; padding: 0.9rem 1rem; margin: 0.8rem 0; background: rgba(11, 21, 34, 0.5); }
+.notice p:last-child { margin-bottom: 0; }
+.peak { color: var(--brass-light); margin: 0.5rem 0 0; }
+
+/* Release */
+.release { border: 1px solid #6b5124; border-radius: 10px; padding: 0.9rem 1rem; margin: 0.4rem 0 0.8rem;
+  background: rgba(201, 164, 92, 0.08); }
+.release ul { margin: 0.4rem 0; }
+.downloads { list-style: none; padding: 0; }
+.downloads li { margin: 0.5rem 0; }
+.button { display: inline-block; background: var(--brass); color: var(--night); font-weight: 600; padding: 0.4rem 0.9rem; }
+.button:hover { background: var(--brass-light); color: var(--night); }
+.hash { font-family: var(--mono); word-break: break-all; }
+
+/* --- Docs tab (filled by src/tools/site_docs.py) ----------------------- */
+.doc-nav, .doc-toc { font-size: 0.9rem; padding: 0.9rem 0.6rem; }
+.doc-nav h2, .doc-toc h2 { font: 600 0.72rem var(--sans); text-transform: uppercase; letter-spacing: 0.08em;
+  color: var(--muted); margin: 1rem 0.5rem 0.3rem; }
+.doc-nav ul, .doc-toc ul { list-style: none; padding: 0; margin: 0; }
+.doc-nav li, .doc-toc li { margin: 0.1rem 0; }
+.doc-nav a, .doc-toc a { color: var(--text); text-decoration: none; display: block; padding: 0.2rem 0.5rem;
+  border-left: 2px solid transparent; border-radius: 0 6px 6px 0; }
+.doc-nav a:hover, .doc-toc a:hover { color: var(--brass-light); background: rgba(36, 64, 94, 0.3); }
+.doc-nav a[aria-current="page"] { color: var(--brass-light); border-left-color: var(--brass); font-weight: 600;
+  background: rgba(201, 164, 92, 0.08); }
+.doc-toc h2 { margin-top: 0; }
+.doc-toc .toc-3 a { padding-left: 1.2rem; color: var(--muted); font-size: 0.85rem; }
+.doc-view { padding: 1.3rem 1.8rem 2rem; }
+.doc h1 { font-size: 1.9rem; margin: 0 0 0.9rem; }
+.doc h2 { font-size: 1.4rem; margin: 2rem 0 0.6rem; padding-top: 0.5rem; border-top: 1px solid var(--line); }
+.doc h3 { font-size: 1.1rem; margin: 1.5rem 0 0.4rem; }
+.doc h4 { font-size: 1rem; margin: 1.2rem 0 0.4rem; color: var(--parchment); }
+.doc h1, .doc h2, .doc h3, .doc h4 { scroll-margin-top: 0.8rem; }
+.doc .anchor { margin-left: 0.4rem; color: var(--line); text-decoration: none; font-size: 0.8em; visibility: hidden; }
+.doc h1:hover .anchor, .doc h2:hover .anchor, .doc h3:hover .anchor, .doc h4:hover .anchor,
+.doc .anchor:focus { visibility: visible; color: var(--muted); }
+.doc ul, .doc ol { padding-left: 1.4rem; margin: 0.4rem 0 0.9rem; }
+.doc li { margin: 0.2rem 0; }
+.doc li > ul, .doc li > ol { margin: 0.2rem 0 0.3rem; }
+.doc pre { background: var(--night); border: 1px solid var(--line); border-radius: 8px; padding: 0.8rem 1rem;
+  overflow-x: auto; font-size: 0.85rem; line-height: 1.5; margin: 0.6rem 0 1rem; }
+.doc pre code { font-size: inherit; color: var(--text); }
+.doc :not(pre) > code { background: rgba(11, 21, 34, 0.6); border-radius: 4px; padding: 0.05rem 0.3rem; }
+.doc td code { word-break: break-word; }
+.doc hr { border: 0; border-top: 1px solid var(--line); margin: 1.5rem 0; }
+.doc blockquote { margin: 0.8rem 0; padding: 0.6rem 1rem; border-left: 3px solid var(--sea);
+  background: rgba(11, 21, 34, 0.5); border-radius: 0 8px 8px 0; }
+.doc blockquote p:last-child { margin-bottom: 0; }
+.doc .callout-warning, .doc .callout-caution { border-left-color: var(--warn); }
+.doc-index { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 0.8rem; }
+.doc-index li { border: 1px solid var(--line); border-left: 3px solid var(--brass); border-radius: 8px;
+  padding: 0.7rem 0.9rem; background: rgba(11, 21, 34, 0.4); margin: 0; }
+.doc-index a { font: 600 1.05rem var(--serif); }
+.doc-index p { margin: 0.3rem 0 0; color: var(--muted); font-size: 0.88rem; }
+.doc-index + h2, .doc h1 + p + h2 { border-top: 0; }
+.notice-text { white-space: pre-wrap; font-size: 0.82rem; }
+
+/* --- Narrower screens: panels stack, and the tab area scrolls as one ---- */
+@media (max-width: 1150px) {
+  .docs-grid { grid-template-columns: 210px minmax(0, 1fr); }
+  .doc-toc { display: none; }
+}
+@media (max-width: 1250px) {
+  .badges { display: none; }
+}
+@media (max-width: 900px) {
+  .sell .ticks, .pitch-cards .ticks { columns: 1; }
+  .overview-grid, .three-grid, .two-grid, .docs-grid, .play-grid, .pitch-cards { grid-template-columns: minmax(0, 1fr); }
+  .js .tab.active { display: block; }
+  .js .tab > * + * { margin-top: var(--gap); }
+  .grid.fill, .docs-grid { height: auto; grid-template-rows: auto; }
+  .list-panel { height: 70vh; }
+  .doc-nav { max-height: 30vh; }
+  .doc-view { max-height: 75vh; }
+}
+@media (max-width: 560px) {
+  .pair { grid-template-columns: 1fr; }
+  .panel { padding: 0.9rem; }
+  .doc-view { padding: 1rem; }
+  .servers th:nth-child(5), .servers td:nth-child(5) { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+/* Source Code is a plain link out to GitHub, not a tab. */
+.tabs a.tab-external::after { content: " \2197"; font-size: 0.85em; }
+/* The DB-IP credit the flag data asks for, under the server list. */
+.list-panel .attribution { margin: 0.4rem 0 0; font-size: 0.75rem; color: var(--muted); }
+/* How to Play and How to Host: the guide with its "On this page" list beside it. */
+@media (max-width: 1100px) { .play-grid, .host-grid { grid-template-columns: minmax(0, 1fr); } .tab-toc { display: none; } }
+/* How to Play and How to Host: the switch between each tab's guides, above the panels. */
+.guide-modes { margin-bottom: var(--gap); border-bottom: 0; padding-bottom: 0; }
+/* A guide that isn't shown stays hidden even where its own rule sets a display. */
+[data-guide][hidden] { display: none !important; }
+/* Plug and Play in How to Play has no "On this page" list: the guide takes the full width. */
+.js #installing[data-mode="install"] .play-grid { grid-template-columns: minmax(0, 1fr); }
+.js #installing[data-mode="install"] #play-toc { display: none; }
+#play-quick h2 { margin-top: 0.6rem; padding-top: 0; }
+#play-quick h2:first-child { border-top: 0; }
+.pitch-text.wrap .pitch-line { white-space: normal; }
+/* Overview cards: the title centred, and its content as one left-aligned block centred under it. */
+.pitch-cards h3 { text-align: center; }
+.pitch-cards .card-body { width: fit-content; max-width: 100%; margin: 0 auto; }
+.pitch-cards .card-body.one-line p, .pitch-cards .card-body.one-line li { white-space: nowrap; }
+.pitch-cards .card-body.one-line, .pitch-cards .card-body.one-line .ticks { font-size: inherit; }
+.pitch-cards .card-body.one-line p { font-size: 1em; }
+/* Each card is only as wide as its content, centred in the panel. */
+.pitch-cards .card { justify-self: center; width: fit-content; max-width: 100%; }
+.pitch-cards .card { border-right: 3px solid var(--brass); }
+/* Server Browser filters. */
+.filter { display: inline-flex; align-items: center; gap: 0.4rem; color: var(--muted); font-size: 0.9rem; }
+.filter select { font: inherit; color: var(--text); background: var(--night); border: 1px solid var(--line);
+  border-radius: 6px; padding: 0.2rem 0.5rem; }
+.link-button { font: inherit; font-size: 0.9rem; color: var(--brass-light); background: none; border: 0; padding: 0;
+  cursor: pointer; text-decoration: underline; }
+/* Overview: the invitation to play now, under the pitch. */
+.pitch .try-now { text-align: center; margin: 0.3rem auto 0; color: var(--brass-light); font-weight: 600; }
+.pitch-cards .card-body > p.ticks-lead { margin: 0.5rem 0 0.3rem; }
+
+/* Lead text at the top of the Overview card, on one line like the rest. */
+.pitch-cards .card-body > p.card-lead { text-align: center; margin: 0 0 0.6rem; }
+
+/* An empty line's worth of space above these lead lines. */
+.pitch-cards .card-body > p.ticks-lead.gap { margin-top: 1.5em; }
+
+/* The note that used to be the page footer, at the bottom of the Overview card. */
+.pitch-cards .card-sep { border: 0; border-top: 1px solid var(--brass); opacity: 0.4; margin: 0.8rem 0 0.5rem; }
+.pitch-cards .card-body > p.card-note { text-align: center; font-size: 0.85em; color: var(--muted, inherit); margin: 0; }
+
+/* "Try it right now": a lit callout with a live dot and a glowing button. */
+.pitch-cards .card-body > div.try-now { margin-top: 1.5em; text-align: center; color: var(--brass-light); font-weight: 600;
+  background: rgba(201, 164, 92, 0.08); border: 1px solid rgba(201, 164, 92, 0.45); border-radius: 8px;
+  padding: 0.55rem 0.9rem; }
+.try-now .live-dot { display: inline-block; width: 0.55em; height: 0.55em; border-radius: 50%; background: #5fd47a;
+  margin-right: 0.5em; vertical-align: middle; animation: live-pulse 1.6s ease-in-out infinite; }
+@keyframes live-pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(95, 212, 122, 0.6); } 50% { box-shadow: 0 0 0 0.35em rgba(95, 212, 122, 0); } }
+.try-now a.try-btn { display: inline-block; margin-left: 0.6em; padding: 0.15em 0.7em; border: 1px solid var(--brass);
+  border-radius: 6px; color: var(--night, #0b1622); background: var(--brass); text-decoration: none; font-weight: 700;
+  animation: cta-glow 2.4s ease-in-out infinite; }
+.try-now a.try-btn:hover { background: var(--brass-light); color: var(--night, #0b1622); }
+@media (prefers-reduced-motion: reduce) { .try-now .live-dot, .try-now a.try-btn { animation: none; } }
+.pitch-cards .card-body > div.try-now p { margin: 0; }
+.pitch-cards .card-body > div.try-now p + p { margin-top: 0.45rem; }
