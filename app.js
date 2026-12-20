@@ -374,22 +374,39 @@
         button.prepend(icon);
       }
       card.append(button);
-      const meta = el('div', 'small muted', name);
-      if (Number.isFinite(info.size)) meta.append(' · ' + (info.size / 1e6).toFixed(1) + ' MB');
-      card.append(meta);
+      // Size and checksum on one line. The checksum shows its first and last
+      // characters; the middle stays in the page (copying takes it whole) and
+      // the tip shows it all.
+      const meta = el('div', 'small muted download-meta');
+      meta.append(el('span', 'file-name', name));
+      if (Number.isFinite(info.size)) meta.append(el('span', 'file-size', (info.size / 1e6).toFixed(1) + ' MB'));
       if (typeof info.sha256 === 'string' && /^[0-9a-f]{64}$/.test(info.sha256)) {
-        card.append(el('div', 'small muted hash', 'SHA-256 ' + info.sha256));
+        const hash = el('span', 'hash');
+        hash.title = 'SHA-256 ' + info.sha256;
+        hash.append(el('span', 'hash-label', 'SHA-256 '), el('span', 'hash-head', info.sha256.slice(0, 6)),
+          el('span', 'hash-mid', info.sha256.slice(6, -6)), el('span', 'hash-tail', info.sha256.slice(-6)));
+        meta.append(hash);
       }
+      card.append(meta);
       list.append(card);
     });
     if (list.children.length) box.append(list);
-    if (Array.isArray(manifest.notes) && manifest.notes.length) {
-      const details = el('details', 'release-notes');
-      details.append(el('summary', '', 'Release notes'));
-      const notes = el('ul', 'small');
-      manifest.notes.slice(0, 8).forEach((n) => { if (typeof n === 'string') notes.append(el('li', '', n.slice(0, 200))); });
-      details.append(notes);
-      box.append(details);
+    // The notes live in Details (Release Notes); the Overview links there.
+    const link = el('a', 'release-notes-link', 'Release notes');
+    link.href = '#details/release';
+    box.append(link);
+    const notesBody = $('release-notes-body');
+    if (notesBody) {
+      notesBody.textContent = '';
+      const title = el('p', '', '');
+      title.append(el('strong', '', 'Release ' + str(manifest.version, 16)));
+      if (Number.isFinite(date)) title.append(el('span', 'muted', ' · ' + new Date(date).toLocaleDateString()));
+      notesBody.append(title);
+      const notes = el('ul');
+      (Array.isArray(manifest.notes) ? manifest.notes : []).slice(0, 50).forEach((n) => {
+        if (typeof n === 'string') notes.append(el('li', '', n.slice(0, 500)));
+      });
+      notesBody.append(notes.children.length ? notes : el('p', 'muted', 'No notes for this release.'));
     }
     box.hidden = false;
     const none = $('release-none');
@@ -478,6 +495,20 @@
     $('hide-empty').checked = false;
     render();
   });
+  // The demo opens over the page; without <dialog> its link just opens the file.
+  const dialog = $('demo-dialog'), video = $('demo-video');
+  if (dialog && video && typeof dialog.showModal === 'function') {
+    $('demo-open').addEventListener('click', (event) => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey) return;   // a new tab, as asked
+      event.preventDefault();
+      dialog.showModal();
+      const started = video.play();
+      if (started) started.catch(() => {});   // not allowed to start by itself: the controls are there
+    });
+    $('demo-close').addEventListener('click', () => dialog.close());
+    dialog.addEventListener('click', (event) => { if (event.target === dialog) dialog.close(); });
+    dialog.addEventListener('close', () => video.pause());
+  }
   loadServers().then(loadRelease).then(loadPeak);
   setInterval(() => { if (!document.hidden) loadServers(); }, refreshMs);
 })();

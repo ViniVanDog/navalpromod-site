@@ -5,9 +5,18 @@
 (function () {
   'use strict';
   document.documentElement.classList.add('js');
-  const tabs = ['overview', 'servers', 'installing', 'rules', 'host', 'docs'];
+  // On a big screen the Overview grows to fill it: fitOverview (at the end)
+  // raises this scale while everything still fits; the title, the cards' text
+  // cap and the Overview's spacing follow it.
+  let overviewScale = 1;
+  let fitTitle = () => {};
+  const tabs = ['overview', 'details', 'servers', 'docs'];
   // Old addresses that moved to another tab.
-  const renamed = { credits: 'docs/credits', play: 'installing', game: 'rules', playing: 'rules', 'installing/rules': 'rules' };
+  const renamed = {
+    credits: 'docs/credits', play: 'overview', installing: 'overview', 'installing/install': 'overview',
+    'installing/advanced': 'details/install', rules: 'details', game: 'details', playing: 'details',
+    'installing/rules': 'details', host: 'details/host', 'host/quick': 'details/host', 'host/advanced': 'details/host-advanced',
+  };
   // Docs has a tab for each audience; a page belongs to the one its address starts with.
   const groups = ['players', 'hosts', 'devs'];
   const groupOf = (key) => { const g = key.split('/')[0]; return groups.includes(g) ? g : null; };
@@ -22,18 +31,16 @@
   const view = document.getElementById('doc-view');
   let shownDoc = null;
 
-  // How to Play and How to Host each have guides to switch between. Most are
-  // Docs articles, moved into the tab while it's open so the docs script stays
-  // the only source; a few are written for the tab (marked data-guide).
+  // Details has guides to switch between. Most are Docs articles, moved into
+  // the tab while it's open so the docs script stays the only source; Quick
+  // Start and Release Notes are written for the tab (marked data-guide).
   const modes = {
-    installing: { first: 'install', list: ['install', 'advanced'] },
-    rules: { first: 'main', list: ['main'] },
-    host: { first: 'quick', list: ['quick', 'advanced'] },
+    details: { first: 'rules', list: ['rules', 'install', 'host', 'host-advanced', 'release'] },
   };
   const borrowed = [
-    { tab: 'installing', mode: 'advanced', doc: 'players/installing-the-client', viewId: 'play-guide', tocId: 'play-toc' },
-    { tab: 'rules', mode: 'main', doc: 'players/game-rules', viewId: 'rules-guide', tocId: 'rules-toc' },
-    { tab: 'host', mode: 'advanced', doc: 'hosts/hosting-a-server', viewId: 'host-guide', tocId: 'host-toc' },
+    { tab: 'details', mode: 'rules', doc: 'players/game-rules', viewId: 'details-guide', tocId: 'details-toc' },
+    { tab: 'details', mode: 'install', doc: 'players/installing-the-client', viewId: 'details-guide', tocId: 'details-toc' },
+    { tab: 'details', mode: 'host-advanced', doc: 'hosts/hosting-a-server', viewId: 'details-guide', tocId: 'details-toc' },
   ].map((b) => {
     const article = articles.find((a) => a.dataset.doc === b.doc) || null;
     const slot = document.getElementById(b.viewId);
@@ -198,9 +205,11 @@
       if (!room) return;
       title.style.fontSize = '100px';
       const natural = title.getBoundingClientRect().width;
-      // Fill the width, but no taller than about an eighth of the window.
-      if (natural) title.style.fontSize = Math.floor(Math.min((100 * room * 0.6) / natural, window.innerHeight * 0.08)) + 'px';
+      // Fill the width, but no taller than about an eighth of the window
+      // (more on a big screen, as the Overview's scale grows).
+      if (natural) title.style.fontSize = Math.floor(Math.min((100 * room * 0.6) / natural, window.innerHeight * 0.08 * overviewScale)) + 'px';
     };
+    fitTitle = fit;
     if ('ResizeObserver' in window) new ResizeObserver(fit).observe(box);
     window.addEventListener('resize', fit);
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
@@ -242,7 +251,7 @@
       const room = card.parentElement.clientWidth - pad;
       body.style.fontSize = '16px';
       const wide = body.scrollWidth;
-      if (room > 0 && wide > 0) body.style.fontSize = Math.max(10, Math.min(16, Math.floor((16 * room * 0.98) / wide * 10) / 10)) + 'px';
+      if (room > 0 && wide > 0) body.style.fontSize = Math.max(10, Math.min(16 * overviewScale, Math.floor((16 * room * 0.98) / wide * 10) / 10)) + 'px';
     });
   };
   if (cardBodies.length) {
@@ -252,6 +261,43 @@
     fitCards();
   }
 
+  // The Overview fills a big screen: its title, card text (within the width)
+  // and spacing grow in steps of 5% for as long as the whole tab still fits
+  // the window, up to twice the size. Narrow screens keep the normal size.
+  const overview = document.getElementById('overview');
+  const setScale = (s) => {
+    overviewScale = s;
+    if (overview) overview.style.setProperty('--ov-scale', String(s));
+    fitTitle();
+    fitCards();
+  };
+  const fitOverview = () => {
+    if (!overview || !overview.classList.contains('active')) return;
+    setScale(1);
+    if (window.matchMedia('(max-width: 900px)').matches) return;
+    const fits = () => overview.scrollHeight <= overview.clientHeight + 1;
+    let s = 1;
+    while (s < 2 && fits()) {
+      const next = Math.round((s + 0.05) * 100) / 100;
+      setScale(next);
+      if (!fits()) { setScale(s); break; }
+      s = next;
+    }
+  };
+  let fitQueued = false;
+  const queueFit = () => {
+    if (fitQueued) return;
+    fitQueued = true;
+    requestAnimationFrame(() => { fitQueued = false; fitOverview(); });
+  };
+  window.addEventListener('resize', queueFit);
+  window.addEventListener('hashchange', queueFit);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(queueFit);
+  // The installers arrive later from the master; their row changes the height.
+  const plug = document.getElementById('release');
+  if (plug && 'MutationObserver' in window) new MutationObserver(queueFit).observe(plug, { attributes: true, childList: true });
+
   window.addEventListener('hashchange', route);
   route();
+  queueFit();
 })();

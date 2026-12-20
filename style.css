@@ -92,7 +92,7 @@ p { margin: 0 0 0.7rem; }
 .grid.fill, .docs-grid { flex: 1; min-height: 0; grid-template-rows: minmax(0, 1fr); align-content: stretch; }
 .servers-grid { grid-template-columns: minmax(0, 1fr); }
 /* Play: one panel, Downloads on top and the install guide under it. */
-.play-grid, .host-grid { grid-template-columns: minmax(0, 1fr) 230px; }
+.details-grid { grid-template-columns: minmax(0, 1fr) 230px; }
 .play-downloads { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 1rem;
   padding-bottom: 0.6rem; margin-bottom: 1rem; border-bottom: 1px solid var(--line); }
 .play-downloads h2 { font-size: 1.05rem; margin: 0; }
@@ -103,7 +103,11 @@ p { margin: 0 0 0.7rem; }
 .download { flex: 0 0 auto; }
 /* Each block is as wide as its checksum on one line. */
 .download .hash { white-space: nowrap; word-break: normal; }
-@media (max-width: 700px) { .download { max-width: 100%; } .download .hash { white-space: normal; word-break: break-all; } }
+/* The checksum's middle is in the page but not drawn: an ellipsis stands for it. */
+.hash-mid { font-size: 0; }
+.hash-tail::before { content: '\2026'; }
+.download-meta > * + *::before { content: ' · '; }
+@media (max-width: 700px) { .download { max-width: 100%; } }
 .download-button { margin-bottom: 0.25rem; border-radius: 8px; }
 span.download-button { opacity: 0.85; cursor: default; }
 /* Windows is the main download: larger, and given more of the row. */
@@ -116,9 +120,6 @@ span.download-button { opacity: 0.85; cursor: default; }
 .download-windows:hover { background: #8cc3e4; color: var(--night); }
 .download-linux { background: var(--warn); color: var(--night); }
 .download-linux:hover { background: #f0c58a; color: var(--night); }
-.release-notes { margin-top: 0.5rem; }
-.release-notes summary { cursor: pointer; color: var(--brass-light); font-size: 0.85rem; }
-.release-notes ul { margin: 0.3rem 0 0; }
 .overview-grid { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); }
 .three-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .two-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -182,7 +183,8 @@ span.download-button { opacity: 0.85; cursor: default; }
 /* The pitch is one line, sized to fit the panel. */
 .pitch-line { white-space: nowrap; display: inline-block; }
 @media (max-width: 900px) { .pitch-line { white-space: normal; } }
-.pitch .tagline { text-align: center; font-size: 1.2rem; font-size: min(3.2cqi, 5.5vh); line-height: 1.2; margin-bottom: 0.8rem; }
+.pitch .tagline { text-align: center; font-size: 1.2rem; font-size: min(3.2cqi, calc(5.5vh * var(--ov-scale, 1))); line-height: 1.2;
+  margin-bottom: calc(0.8rem * var(--ov-scale, 1)); }
 .sell .button { align-self: flex-start; margin-top: 0.3rem; }
 
 .card { border: 1px solid var(--line); border-left: 3px solid var(--brass); border-radius: 8px; padding: 0.8rem 1rem;
@@ -319,7 +321,7 @@ button, .button { font: inherit; font-size: 0.88rem; border-radius: 8px; cursor:
 }
 @media (max-width: 900px) {
   .sell .ticks, .pitch-cards .ticks { columns: 1; }
-  .overview-grid, .three-grid, .two-grid, .docs-grid, .play-grid, .pitch-cards { grid-template-columns: minmax(0, 1fr); }
+  .overview-grid, .three-grid, .two-grid, .docs-grid, .details-grid, .pitch-cards, .play-steps { grid-template-columns: minmax(0, 1fr); }
   .js .tab.active { display: block; }
   .js .tab > * + * { margin-top: var(--gap); }
   .grid.fill, .docs-grid { height: auto; grid-template-rows: auto; }
@@ -339,14 +341,12 @@ button, .button { font: inherit; font-size: 0.88rem; border-radius: 8px; cursor:
 /* The DB-IP credit the flag data asks for, under the server list. */
 .list-panel .attribution { margin: 0.4rem 0 0; font-size: 0.75rem; color: var(--muted); }
 /* How to Play and How to Host: the guide with its "On this page" list beside it. */
-@media (max-width: 1100px) { .play-grid, .host-grid { grid-template-columns: minmax(0, 1fr); } .tab-toc { display: none; } }
+@media (max-width: 1100px) { .details-grid { grid-template-columns: minmax(0, 1fr); } .tab-toc { display: none; } }
 /* How to Play and How to Host: the switch between each tab's guides, above the panels. */
 .guide-modes { margin-bottom: var(--gap); border-bottom: 0; padding-bottom: 0; }
 /* A guide that isn't shown stays hidden even where its own rule sets a display. */
 [data-guide][hidden] { display: none !important; }
 /* Plug and Play in How to Play has no "On this page" list: the guide takes the full width. */
-.js #installing[data-mode="install"] .play-grid { grid-template-columns: minmax(0, 1fr); }
-.js #installing[data-mode="install"] #play-toc { display: none; }
 #play-quick h2 { margin-top: 0.6rem; padding-top: 0; }
 #play-quick h2:first-child { border-top: 0; }
 .pitch-text.wrap .pitch-line { white-space: normal; }
@@ -386,12 +386,97 @@ button, .button { font: inherit; font-size: 0.88rem; border-radius: 8px; cursor:
 .try-now .live-dot { display: inline-block; width: 0.55em; height: 0.55em; border-radius: 50%; background: #5fd47a;
   margin-right: 0.5em; vertical-align: middle; animation: live-pulse 1.6s ease-in-out infinite; }
 @keyframes live-pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(95, 212, 122, 0.6); } 50% { box-shadow: 0 0 0 0.35em rgba(95, 212, 122, 0); } }
-.try-now a.try-btn { display: inline-block; margin-left: 0.6em; padding: 0.15em 0.7em; border: 1px solid var(--brass);
-  border-radius: 6px; color: var(--night, #0b1622); background: var(--brass); text-decoration: none; font-weight: 700;
-  animation: cta-glow 2.4s ease-in-out infinite; }
-.try-now a.try-btn:hover { background: var(--brass-light); color: var(--night, #0b1622); }
-@media (prefers-reduced-motion: reduce) { .try-now .live-dot, .try-now a.try-btn { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .try-now .live-dot { animation: none; } }
 .pitch-cards .card-body > div.try-now p { margin: 0; }
 .pitch-cards .card-body > div.try-now p + p { margin-top: 0.45rem; }
 /* The Source Code tab shows only once config.js has a source link. */
 #source-tab[hidden] { display: none; }
+.try-play .play-downloads .release[hidden] { display: none; }   /* no release yet: no empty box */
+
+/* Overview: Plug & Play inside the "try it now" box, under its two lines: the
+   installers on one row (each checksum shortened, whole on hover and when
+   copied), four steps side by side, and a note. The card's text is sized so
+   each of its lines fits on one; this block stays out of that measure
+   (width 0, stretched to the box) and wraps normally. */
+.try-play { width: 0; min-width: 100%; margin-top: 0.6rem; font-weight: 400; color: var(--text); text-align: left; }
+.pitch-cards .card-body.one-line .try-play p, .pitch-cards .card-body.one-line .try-play li { white-space: normal; }
+.pitch-cards .card-body > div.try-now .try-play p + p, .try-play p { margin: 0; }
+.try-play .play-downloads { display: flex; justify-content: center; margin: 0; }
+.try-play .play-downloads .release { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.4rem 1.2rem;
+  padding: 0.35rem 0.8rem; margin: 0; flex: 0 1 auto; }
+.try-play .release-head { margin: 0; }
+.try-play .downloads { gap: 0.4rem 1.2rem; align-items: center; order: 2; }
+.try-play .download { display: grid; grid-template-columns: auto minmax(0, auto); column-gap: 0.5rem; align-items: center; }
+.try-play .download .download-button { margin: 0; }
+.try-play .download-main .download-button { font-size: 1rem; padding: 0.45rem 1.1rem; }
+.try-play .release-notes-link { order: 1; font-size: 0.85rem; white-space: nowrap; }
+.try-play #release-none { text-align: center; color: var(--muted); }
+.try-play .play-note { text-align: center; font-size: 0.8rem; margin-top: 0.4rem; color: var(--muted); }
+.play-steps { list-style: none; counter-reset: step; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.6rem; margin: 0.5rem 0 0; padding: 0; font-size: 0.85rem; line-height: 1.35; }
+.play-steps li { counter-increment: step; border: 1px solid var(--line); border-radius: 8px; padding: 0.4rem 0.6rem; margin: 0; }
+.play-steps li::before { content: counter(step); display: inline-block; min-width: 1.4em; height: 1.4em; margin-right: 0.35em;
+  border-radius: 50%; background: var(--brass); color: var(--night); text-align: center; font-weight: 700; line-height: 1.4em; }
+@media (max-width: 1100px) and (min-width: 901px) { .play-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* In the Overview's one-row release, the size and checksum stand for the file name. */
+.try-play .file-name { display: none; }
+.try-play .file-name + *::before { content: none; }
+/* The pitch card's spacing, a little tighter now that Plug & Play sits under it. */
+.pitch-cards .card-body > p.ticks-lead.gap { margin-top: 0.9em; }
+.pitch-cards .card-body > div.try-now { margin-top: 0.9em; }
+.pitch-cards .card-sep { margin: 0.6rem 0 0.4rem; }
+/* Short windows (720 px tall): a little less air, so the Overview still fits. */
+@media (max-height: 740px) and (min-width: 901px) {
+  .pitch .tagline { margin-bottom: 0.4rem; }
+  .pitch-cards .card-body > p.ticks-lead.gap, .pitch-cards .card-body > div.try-now { margin-top: 0.6em; }
+  .play-steps { margin-top: 0.3rem; }
+}
+/* Release Notes has no "On this page" list: the article takes the whole width. */
+.js #details[data-mode="release"] .details-grid { grid-template-columns: minmax(0, 1fr); }
+.js #details[data-mode="release"] .tab-toc { display: none; }
+/* Narrow screens: the steps one under another, each installer's button over its size. */
+@media (max-width: 900px) { .play-steps { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 560px) { .try-play .download { grid-template-columns: minmax(0, 1fr); } }
+/* Plug & Play's text is the card's own size (tabs.js sizes the card to its
+   width, and lets it grow on big screens), so the box always matches the
+   pitch above it. The id makes these win over the card's one-line rules. */
+#overview .try-play { font-size: 1em; }
+#overview .try-play p, #overview .try-play li { font-size: inherit; }
+#overview .try-play .small, #overview .try-play .release-notes-link { font-size: 0.9em; }
+#overview .try-play .download-button { font-size: 0.95em; }
+#overview .try-play .download-main .download-button { font-size: 1.05em; }
+#overview .play-steps { font-size: 1em; }
+#overview .try-play .play-note { font-size: 0.9em; }
+/* The Overview's spacing grows with --ov-scale too (1 on small screens). */
+.pitch-cards .card-body > p.ticks-lead.gap, .pitch-cards .card-body > div.try-now { margin-top: calc(0.9em * var(--ov-scale, 1)); }
+#overview .try-play { margin-top: calc(0.6em * var(--ov-scale, 1)); }
+#overview .play-steps { margin-top: calc(0.5em * var(--ov-scale, 1)); gap: calc(0.6em * var(--ov-scale, 1)); }
+#overview .play-steps li { padding: calc(0.4em * var(--ov-scale, 1)) 0.6em; }
+#overview .try-play .play-note { margin-top: calc(0.4em * var(--ov-scale, 1)); }
+.pitch-cards .card-body > .ticks { margin-top: calc(0.2em * var(--ov-scale, 1)); }
+
+/* The demo: its cover beside the invitation to try Promod, and
+   the player over the page once it is opened. */
+.try-row { display: flex; justify-content: center; align-items: center; gap: 2em; }
+.demo-card { position: relative; display: block; height: 6.6em; aspect-ratio: 16 / 9; border: 1px solid var(--brass); border-radius: 6px;
+  overflow: hidden; text-decoration: none; }
+.demo-card img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.25s; }
+.demo-card:hover img, .demo-card:focus-visible img { transform: scale(1.05); }
+.demo-card:focus-visible { outline: 2px solid var(--brass-light); outline-offset: 2px; }
+.demo-label { position: absolute; left: 0; right: 0; bottom: 0; padding: 0.3em 0.5em; background: rgba(6, 14, 26, 0.82); color: var(--brass-light);
+  font-weight: 600; font-size: 0.8em; line-height: 1.2; text-align: center; white-space: nowrap; }
+.demo-time { opacity: 0.75; font-weight: 400; }
+.demo-dialog { padding: 0; border: 1px solid var(--brass); border-radius: 8px; background: #000; overflow: hidden;
+  width: min(94vw, calc(84vh * 16 / 9)); max-width: none; max-height: none; }
+.demo-dialog::backdrop { background: rgba(3, 8, 16, 0.85); }
+.demo-dialog video { display: block; width: 100%; aspect-ratio: 16 / 9; }
+.demo-note { margin: 0; padding: 0.6rem 1rem; background: #0b1626; color: #e6ebf2; font-size: 0.95rem; line-height: 1.35; text-align: center; }
+.demo-note strong { color: var(--brass-light); }
+.demo-close { position: absolute; top: 0.6rem; right: 0.6rem; width: 2.2rem; height: 2.2rem; border: 1px solid var(--brass); border-radius: 50%;
+  background: rgba(6, 14, 26, 0.8); color: var(--brass-light); font-size: 1rem; cursor: pointer; }
+@media (max-width: 900px) {
+  .try-row { flex-direction: column; gap: 0.8em; }
+  .demo-card { height: auto; width: 100%; max-width: 26rem; margin: 0 auto; }
+  .demo-label { font-size: 0.95em; }
+}
+@media (prefers-reduced-motion: reduce) { .demo-card img { transition: none; } }

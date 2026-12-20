@@ -27,9 +27,7 @@
 <header class="bar">
   <nav class="tabs" role="tablist" aria-label="Sections">
     <a href="#overview" role="tab" id="tab-overview" aria-controls="overview">Overview</a>
-    <a href="#installing" role="tab" id="tab-installing" aria-controls="installing" class="tab-cta">How to Play</a>
-    <a href="#host" role="tab" id="tab-host" aria-controls="host" class="tab-cta-soft">How to Host</a>
-    <a href="#rules" role="tab" id="tab-rules" aria-controls="rules">Game Rules</a>
+    <a href="#details" role="tab" id="tab-details" aria-controls="details">Details</a>
     <a href="#servers" role="tab" id="tab-servers" aria-controls="servers">Server Browser</a>
     <a id="source-tab" hidden class="tab-external" target="_blank" rel="noopener">Source Code</a>
   </nav>
@@ -66,13 +64,39 @@
             name and a flag, and join.</li>
         </ul>
         <div class="try-now">
-          <p><span class="live-dot" aria-hidden="true"></span>You can try it right now: we run a master server, and servers in North America and
-            Europe waiting for captains. Every ship is sailed by a player: there are no bots. <a class="try-btn" href="#installing">Get the game ready</a></p>
+          <div class="try-row">
+          <div class="try-lines">
+          <p><span class="live-dot" aria-hidden="true"></span>You can try it right now: we run public servers in US and EU waiting for captains.</p>
           <p>Every round is a new set, a new map and a fleet your team drafts on the spot:
-            <a href="#rules">read the complete ruleset</a>.</p>
+            <a href="#details">read the complete ruleset</a>.</p>
+          </div>
+          <!-- The demo: a plain link to the file; app.js opens it over the page instead. -->
+          <a class="demo-card" id="demo-open" href="media/promod-demo.mp4">
+            <img src="media/promod-demo.jpg" width="1280" height="720" alt="">
+            <span class="demo-label"><span aria-hidden="true">▶</span> Watch the demo <span class="demo-time">2:43</span></span>
+          </a>
+          </div>
+          <!-- Plug & Play: the installers (app.js fills them from the master) and four steps. -->
+          <div class="try-play" id="pp-steps">
+            <div class="play-downloads">
+              <div id="release" class="release" hidden></div>
+              <p class="muted small" id="release-none">The installers show here once there is a release.</p>
+            </div>
+          <ol class="play-steps">
+            <li><strong>Download</strong> the installer for your system.</li>
+            <li><strong>Run it.</strong> It finds Naval Action in your Steam libraries and asks whether Promod may
+              update itself.</li>
+            <li><strong>Start</strong> the game from the new <strong>Naval Action Promod</strong> shortcut. On Linux,
+              see <a href="#docs/players/installing-the-client/linux">Advanced Install</a>.</li>
+            <li><strong>Choose Promod</strong> in the main menu, set your name and flag under <strong>Captain</strong>,
+              pick a server under <strong>Servers</strong> and press <strong>Join</strong>.</li>
+          </ol>
+          <p class="play-note">Promod plays from its own copy and never touches your Steam folder. After a Naval Action
+            update, run the installer again. More in <a href="#details/install">Advanced Install</a>.</p>
+          </div>
         </div>
         <p class="ticks-lead gap">And if you're into it, hosting a server of your own is easy and cheap: one folder, one
-          program, and 1 vCPU with 1 GB of RAM, which fits Oracle Cloud's Always Free tier. <a href="#host">See How to Host</a>.</p>
+          program, and 1 vCPU with 1 GB of RAM, which fits Oracle Cloud's Always Free tier. <a href="#details/host">See how to host</a>.</p>
         <hr class="card-sep">
         <p class="card-note">Independent community project, not affiliated with Game-Labs. You need your own copy of
           Naval Action. <span class="muted"><a href="#docs/credits">Credits</a> · AGPL-3.0 <span id="source-link"></span></span></p>
@@ -107,66 +131,26 @@
   </div>
 </section>
 
-<!-- Installing -->
-<section id="installing" class="tab" role="tabpanel" aria-labelledby="tab-installing">
-  <!-- tabs.js moves the Docs install guide and game rules in here while this tab is open. -->
-  <nav class="doc-groups guide-modes" data-tab="installing" aria-label="How to Play guides">
-    <a href="#installing" data-mode="install">Plug &amp; Play</a><a href="#installing/advanced" data-mode="advanced">Advanced Install</a>
+<!-- Details: the game rules, the advanced install and the hosting guides.
+     tabs.js moves the Docs articles in here while this tab is open; Quick
+     Start is written for the tab. -->
+<section id="details" class="tab" role="tabpanel" aria-labelledby="tab-details">
+  <nav class="doc-groups guide-modes" data-tab="details" aria-label="Details">
+    <a href="#details" data-mode="rules">Game Rules</a><a href="#details/install" data-mode="install">Advanced Install</a><a href="#details/host" data-mode="host">Host: Quick Start</a><a href="#details/host-advanced" data-mode="host-advanced">Host: Advanced Guide</a><a href="#details/release" data-mode="release">Release Notes</a>
   </nav>
-  <div class="grid fill play-grid">
-    <div class="panel scroll-panel doc-view" id="play-guide">
-      <div class="play-downloads" data-guide="installing:install">
-        <div id="release" class="release" hidden></div>
-        <p class="muted small" id="release-none">The latest release shows here once there is one.</p>
-      </div>
-      <article class="doc" id="play-quick" data-guide="installing:install">
-        <h2 id="pp-steps">Four steps</h2>
-        <p>You need Naval Action from Steam. Promod plays from its own copy and never changes your
-          Steam folder.</p>
-        <ol>
-          <li>Download the installer for your system from the list above.</li>
-          <li>Run it. It finds Naval Action in your Steam libraries by itself and asks one question:
-            whether Promod may update itself.</li>
-          <li>Start the game from the new <strong>Naval Action Promod</strong> shortcut on your desktop.
-            On Linux, see <a href="#installing/advanced">Advanced Install</a>.</li>
-          <li>Choose <strong>Promod</strong> in the main menu, set your name and flag under
-            <strong>Captain</strong>, then pick a server under <strong>Servers</strong> and press
-            <strong>Join</strong>.</li>
-        </ol>
-        <p>After Naval Action updates on Steam, run the installer again.</p>
+  <div class="grid fill details-grid">
+    <div class="panel scroll-panel doc-view" id="details-guide">
+      <!-- app.js fills this from the release the master serves. -->
+      <article class="doc" id="release-notes" data-guide="details:release">
+        <h1>Release Notes</h1>
+        <div id="release-notes-body"><p class="muted">The notes show here once there is a release.</p></div>
       </article>
-      <p class="guide-fallback"><a href="#docs/players/installing-the-client">Installing the client</a> is in Docs.</p>
-    </div>
-    <nav class="panel scroll-panel doc-toc tab-toc" id="play-toc" aria-label="On this page">
-    </nav>
-  </div>
-</section>
-
-<!-- Game Rules: tabs.js moves the Docs game rules in here while this tab is open. -->
-<section id="rules" class="tab" role="tabpanel" aria-labelledby="tab-rules">
-  <div class="grid fill play-grid">
-    <div class="panel scroll-panel doc-view" id="rules-guide">
-      <p class="guide-fallback"><a href="#docs/players/game-rules">Game rules</a> are in Docs.</p>
-    </div>
-    <nav class="panel scroll-panel doc-toc tab-toc" id="rules-toc" aria-label="On this page">
-    </nav>
-  </div>
-</section>
-
-<!-- How to Host -->
-<section id="host" class="tab" role="tabpanel" aria-labelledby="tab-host">
-  <!-- tabs.js moves the Docs hosting guide in here while this tab is open. -->
-  <nav class="doc-groups guide-modes" data-tab="host" aria-label="Hosting guides">
-    <a href="#host" data-mode="quick">Quick Start</a><a href="#host/advanced" data-mode="advanced">Advanced Guide</a>
-  </nav>
-  <div class="grid fill host-grid">
-    <div class="panel scroll-panel doc-view" id="host-guide">
-      <article class="doc" id="host-quick" data-guide="host:quick">
+      <article class="doc" id="host-quick" data-guide="details:host">
         <h1>Quick Start</h1>
         <p>The shortest way to a running public server: a Linux VPS and a few commands. It starts
           with the machine and comes back by itself if it crashes. Everything stays at its default:
           listed on the server list, no password, the public ruleset. The
-          <a href="#host/advanced">Advanced Guide</a> covers home hosting, rulesets, bans, updates
+          <a href="#details/host-advanced">Advanced Guide</a> covers home hosting, rulesets, bans, updates
           and the rest.</p>
 
         <h2 id="hq-need">What you need</h2>
@@ -232,13 +216,15 @@ sudo systemctl restart navalpromod</code></pre>
           <li>Join with a friend on opposite teams. If the battle loads after the loadout, you're done.</li>
           <li>The server's log, live: <code>journalctl -u navalpromod -f</code>.</li>
         </ul>
-        <p>Stuck? The <a href="#host/advanced">Advanced Guide</a> has every step in detail, and a
+        <p>Stuck? The <a href="#details/host-advanced">Advanced Guide</a> has every step in detail, and a
           troubleshooting section.</p>
       </article>
-      <p class="guide-fallback"><a href="#docs/hosts/hosting-a-server">The hosting guide</a> is in Docs.</p>
+      <p class="guide-fallback"><a href="#docs/players/game-rules">Game rules</a>,
+        <a href="#docs/players/installing-the-client">installing the client</a> and
+        <a href="#docs/hosts/hosting-a-server">the hosting guide</a> are in Docs.</p>
     </div>
-    <nav class="panel scroll-panel doc-toc tab-toc" id="host-toc" aria-label="On this page">
-      <div id="host-quick-toc" data-guide="host:quick">
+    <nav class="panel scroll-panel doc-toc tab-toc" id="details-toc" aria-label="On this page">
+      <div id="host-quick-toc" data-guide="details:host">
         <h2>On this page</h2>
         <ul>
           <li class="toc-2"><a href="#hq-need">What you need</a></li>
@@ -2093,6 +2079,13 @@ GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA).</pre>
 </main>
 
 
+<!-- Nothing of the video is loaded until it is opened. -->
+<dialog id="demo-dialog" class="demo-dialog" aria-label="Naval Promod demo">
+  <video id="demo-video" controls playsinline preload="none" poster="media/promod-demo.jpg" src="media/promod-demo.mp4"></video>
+  <p class="demo-note"><strong>Filmed with a scripted captain</strong>: it fires without aiming down the sights. When you play,
+    you aim with the sights yourself, as in Naval Action.</p>
+  <button type="button" class="demo-close" id="demo-close" aria-label="Close the demo">✕</button>
+</dialog>
 <script src="config.js"></script>
 <script src="tabs.js"></script>
 <script src="app.js"></script>
