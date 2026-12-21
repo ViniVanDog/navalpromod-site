@@ -2,6 +2,10 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<!-- What the page may load: its own files, the data files the master publishes
+     (config.js snapshot), the masters in config.js, and a master on this machine
+     for a preview. Change connect-src with config.js (test_site_snapshot.py checks). -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; media-src 'self'; connect-src 'self' https://raw.githubusercontent.com https://master.navalpromod.org http://127.0.0.1:* http://localhost:* https://127.0.0.1:* https://localhost:*; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Naval Promod</title>
 <meta name="description" content="Naval Action as a decentralised competitive game. Anyone can run a server; a master server only keeps the list of them.">
@@ -88,7 +92,7 @@
               update itself.</li>
             <li><strong>Start</strong> the game from the new <strong>Naval Action Promod</strong> shortcut. On Linux,
               see <a href="#docs/players/installing-the-client/linux">Advanced Install</a>.</li>
-            <li><strong>Choose Promod</strong> in the main menu, set your name and flag under <strong>Captain</strong>,
+            <li><strong>Set your name and flag</strong> under <strong>Captain</strong>, then
               pick a server under <strong>Servers</strong> and press <strong>Join</strong>.</li>
           </ol>
           <p class="play-note">Promod plays from its own copy and never touches your Steam folder. After a Naval Action
@@ -264,6 +268,7 @@ sudo systemctl restart navalpromod</code></pre>
 <li><a href="#docs/devs/http-protocol">HTTP protocol</a></li>
 <li><a href="#docs/devs/master-server-protocol">Master server protocol</a></li>
 <li><a href="#docs/devs/arena-packs">Arena packs</a></li>
+<li><a href="#docs/devs/game-file-changes">Game file changes</a></li>
 </ul>
 <h2>About</h2>
 <ul>
@@ -288,8 +293,9 @@ sudo systemctl restart navalpromod</code></pre>
 <ul class="doc-index">
 <li><a href="#docs/devs/architecture">Architecture</a><p>A ruleset is everything that decides how Promod plays, picked with [server] ruleset (lobby/ruleset.cpp; promodserver/ruleset.py reads the same files for the tools). Each is a folder rulesets/&lt;id&gt;/ with a ruleset.json:</p></li>
 <li><a href="#docs/devs/http-protocol">HTTP protocol</a><p>The game server has one TCP listener: plain HTTP/1.1 with JSON bodies, on the server port (default 27960). The battle is RakNet over UDP on the same port number. Code: src/server/lobby/web.cpp, auth.cpp, service.cpp.</p></li>
-<li><a href="#docs/devs/master-server-protocol">Master server protocol</a><p>The in-game browser reads its server list from one or more master servers. The project&#x27;s master is http://master.navalpromod.org:27950. Its code is not part of this repository, but the protocol is short and open, so anyone can run a compatible master. A server with no [master] urls is simply unlisted: players join it by IP and password, and the client keeps it in Favourites and History.</p></li>
+<li><a href="#docs/devs/master-server-protocol">Master server protocol</a><p>The in-game browser reads its server list from one or more master servers. The project&#x27;s master is https://master.navalpromod.org (the same in plain http on port 27950, for lobbies and clients from before 2026-12-18). Its code is not part of this repository, but the protocol is short and open, so anyone can run a compatible master. A server with no [master] urls is simply unlisted: players join it by IP and password, and the client keeps it in Favourites and History.</p></li>
 <li><a href="#docs/devs/arena-packs">Arena packs</a><p>An arena pack is the land of every battle a server runs. The server grounds ships on it, and every client draws the same land, so a hull touches bottom where the player sees the coast.</p></li>
+<li><a href="#docs/devs/game-file-changes">Game file changes</a><p>What Promod changes in its copy of the game, and whether a loader that patches at run time could change less. Steam&#x27;s own folder is never changed: the installer only reads it, and the copy&#x27;s files are its own (Architecture).</p></li>
 </ul>
 </article>
 <article class="doc" id="docs/players/installing-the-client" data-doc="players/installing-the-client">
@@ -307,10 +313,18 @@ later in the game (see <a href="#docs/players/installing-the-client/updates">Upd
 your desktop (Windows), or as shown under <a href="#docs/players/installing-the-client/linux">Linux</a>.</li>
 </ol>
 <p>The installer makes a separate copy of the game in <code>Games\NavalPromod</code> on Windows or
-<code>~/Games/NavalPromod</code> on Linux. On the same disk the copy takes almost no extra
-space. Your Steam install is left as it is.</p>
-<p>After Naval Action updates on Steam, run the installer again. Running it again also
-repairs a broken install.</p>
+<code>~/Games/NavalPromod</code> on Linux. Your Steam install is left as it is. The copy's files
+are its own, so a Steam update never changes them: the copy keeps playing the
+game build Promod knows. The copy needs as much free space as the game
+unless your disk can clone files (on Linux, btrfs or XFS; on Windows, a Dev Drive or
+ReFS), where it takes almost none. With too little free space the installer shares
+the files with Steam's folder instead and says so.</p>
+<p>Running the installer again checks the copy against Steam's folder and repairs it:
+missing or damaged files are taken again, and files still shared with Steam's
+folder become the copy's own. If Steam has a new game build that this installer
+knows, the copy is made again from it in the same folder, keeping your profile,
+fittings, settings and any files of your own you put there. A build this installer doesn't know yet is left alone: the
+copy keeps the build Promod knows (see <a href="#docs/players/installing-the-client/when-naval-action-updates">When Naval Action updates</a>).</p>
 <p>How a round plays (draft, loadout, battle, careers) is in
 <a href="#docs/players/game-rules">Game rules</a>.</p>
 <h2 id="docs/players/installing-the-client/installer-options">Installer options<a class="anchor" href="#docs/players/installing-the-client/installer-options" aria-label="Link to this section">#</a></h2>
@@ -324,6 +338,16 @@ in a terminal:</p>
 <li><code>--workers N</code>: on Linux the installer limits the game's background workers to 4,
 which keeps the frame rate up under Proton. This sets another number.</li>
 <li><code>--no-engine-patch</code>: leaves out the installer's frame rate fixes for the game engine.</li>
+<li><code>--no-link</code>: leaves <code>navalpromod://</code> server links as they are (see
+<a href="#docs/players/installing-the-client/server-links">Server links</a>).</li>
+<li><code>--remove-link --target &lt;folder&gt;</code>: takes the server links away from that copy.</li>
+<li><code>--share-files</code>: shares the game's data files with Steam's folder (hard links:
+no extra disk). A Steam update then changes them in the copy too; the game warns
+you, and running the installer again repairs the copy. Updates keep this choice;
+running the installer yourself without it gives the copy its own files.</li>
+<li><code>--allow-unknown-build</code>: installs on a Naval Action build this installer doesn't
+know, at your own risk. Promod may not work on it, only the frame rate fixes it
+can find safely are made, and servers on the build Promod knows refuse you.</li>
 </ul>
 <p>What the installer does, step by step, is in
 <a href="#docs/devs/architecture/the-installer">Architecture</a>.</p>
@@ -333,16 +357,58 @@ Proton (GE-Proton works); the installer prints the exact path. Keep Steam
 running for servers with Steam checks.</p>
 <h2 id="docs/players/installing-the-client/connecting-to-a-server">Connecting to a server<a class="anchor" href="#docs/players/installing-the-client/connecting-to-a-server" aria-label="Link to this section">#</a></h2>
 <ol>
-<li>Launch the prepared copy and choose <strong>Promod</strong> in the main menu. The
-same menu still launches the standard game.</li>
+<li>Launch the prepared copy: it opens on the server browser. It plays
+Promod only; for the standard game, start Naval Action from Steam as
+always (the copy never changes it).</li>
 <li>Under <strong>Captain</strong>, set your nickname and flag, and on the same tab your
-loadouts: officer perks and books for each battle set.</li>
-<li>Under <strong>Servers</strong>, pick a server from the list and press <strong>Join</strong>.
-<strong>Favourites only</strong> hides every server you haven't marked as a favourite
-(a ★ before its name); <strong>Refresh</strong> asks the masters again. To join by
+loadouts: wood, guns, modules, books and officer perks for each ship.</li>
+<li>Under <strong>Servers</strong>, double-click a server to join it (or point at it and
+press <strong>Join</strong>). The star at its left makes it a favourite, yellow when it
+is one; <strong>Favourites only</strong> hides the others. The flag is the country the
+server is in, drawn with the flags you can pick (its two letters when
+there is none). <strong>Refresh</strong> asks the masters again. A server you joined
+before shows while it answers, also when no master lists it. To join by
 address, fill in <strong>Direct connect</strong> at the bottom with the address and
 password your host gave you.</li>
 </ol>
+<h2 id="docs/players/installing-the-client/server-links">Server links<a class="anchor" href="#docs/players/installing-the-client/server-links" aria-label="Link to this section">#</a></h2>
+<p>A link such as <code>navalpromod://203.0.113.7:27960</code> opens the game and offers
+to join that server, as <code>cod4x://</code> links do for CoD4X. Chat apps such as
+Discord don't make those clickable, so hosts post the invite page instead:
+<code>https://navalpromod.org/join/#203.0.113.7:27960</code>. Clicking it opens the
+page, which opens the game. The <strong>Join</strong> button beside each server on the
+website's server browser does the same.</p>
+<ul>
+<li>The game always asks first: <strong>Join</strong> or <strong>Cancel</strong>, with the server's
+address shown (and a warning when it is on your own computer or network).</li>
+<li>A server with a password shows a password box in the same window; a wrong
+password asks again. A link never carries a password.</li>
+<li>If the game is already open, the link brings it to the front and the
+question appears there. If you are on another server, a line at the top
+offers <strong>Leave and join</strong>; in a battle the link waits until you leave it.</li>
+<li>A link is good for 10 minutes: one you clicked yesterday never joins today.
+While the question is open, another link is ignored: cancel, then click it.</li>
+<li>To share a server, select it in <strong>Servers</strong> and press <strong>Copy invite link</strong>,
+then paste it in Discord or a chat.</li>
+</ul>
+<p>The installer sets the links up for your own account, nothing system-wide:</p>
+<ul>
+<li><strong>Windows:</strong> <code>NAPromod\promod-join.exe</code> in the copy, registered under
+<code>HKEY_CURRENT_USER\Software\Classes\navalpromod</code>. The browser asks
+whether to open "Naval Action Promod server" the first time.</li>
+<li><strong>Linux:</strong> <code>NAPromod/promod-join.sh</code> in the copy, with a desktop entry
+(<code>~/.local/share/applications/navalpromod-join.desktop</code>) made the default
+for <code>navalpromod://</code>. The game runs through Steam and Proton, which the
+link can't start: it shows a notice, and the game asks to join once you
+start it (or switch to it) within 10 minutes.</li>
+</ul>
+<p>The newest install takes the links. <code>--no-link</code> leaves them where they are;
+<code>--remove-link --target &lt;folder&gt;</code> takes them away from a copy.</p>
+<p>A link can only name a server: a host name or IP address and a port, nothing
+else. The handler refuses anything more (a path, a query, a password, spaces
+or quotes) and never puts the link on the game's command line: it writes the
+address alone to <code>NAPromod/join-link.txt</code>, and the game checks it again
+before asking you.</p>
 <h2 id="docs/players/installing-the-client/updates">Updates<a class="anchor" href="#docs/players/installing-the-client/updates" aria-label="Link to this section">#</a></h2>
 <p>Promod releases are few and far between. When one is out, the server browser
 opens a window you have to answer: "Promod X is out", with the release
@@ -362,18 +428,32 @@ patches your copy again in its own window (your profile, fittings and
 engine settings are kept) and starts the game again. What it did is in
 your copy's <code>NAPromod/update/install.log</code>. Later asks again at the next
 start;</li>
-<li>if Naval Action itself was updated, the new release needs a new copy of
-the game: the browser says so, and you run the new installer from its
-download as for a first install.</li>
+<li>if Naval Action itself was updated, the new release is for the new game
+build: the browser says so, and you run the new installer from its
+download. It makes your copy again from Steam's folder, keeping your profile
+and settings.</li>
 </ul>
 <p>With it off, update by downloading the new installer from the project page
 and running it: it patches your existing copy again.</p>
 <p>Promod is free software (AGPL 3.0) and comes with no warranty.</p>
+<h3 id="docs/players/installing-the-client/when-naval-action-updates">When Naval Action updates<a class="anchor" href="#docs/players/installing-the-client/when-naval-action-updates" aria-label="Link to this section">#</a></h3>
+<p>Nothing changes for you at first: your copy keeps the game build Promod knows
+and keeps playing on servers. Steam's own Naval Action has the new build, which
+Promod servers don't take until there is a Promod release for it.</p>
+<p>When that release is out, update Promod (above). Its installer sees the new build
+in Steam's folder and makes your copy again from it, in the same place. Servers
+update at their own pace: the browser shows a server on another build as
+"other game build" until it does.</p>
 <h2 id="docs/players/installing-the-client/your-profile">Your profile<a class="anchor" href="#docs/players/installing-the-client/your-profile" aria-label="Link to this section">#</a></h2>
-<p>Your nickname, flag, favourites, fittings, and your officer perks and books
-for each battle set (Loadouts, in the browser's Captain tab) are saved in the copy's
-<code>NAPromod/profile.json</code>. Each server keeps its own careers and
+<p>Your nickname, flag, favourites and each ship's loadout (in the browser's
+Captain tab) are saved in the copy's <code>NAPromod/profile.json</code>. Each server keeps its own careers and
 results.</p>
+<p>In Loadouts, the lists on top of the ship pick its rate, the ship and its wood;
+the list under its numbers picks its guns.
+Every ship has its own loadout. Click a slot to choose a module, a book or a
+perk for it. Point at one in the list, or at a wood, to see what it would change
+on the ship, green for better and red for worse, and click to pick it. The × empties a slot. Some perks work only in battle and change no
+number on the ship; what they do stands under their name.</p>
 <p>On servers without Steam verification you are known by your client key,
 a random key kept in <code>profile.json</code>. A key saved by an older client is
 replaced once by a random one and kept as <code>retiredKey</code>. Servers that
@@ -384,8 +464,12 @@ can pass as you on another. Joining the same server by another name or
 address (its IP instead of its name) makes you a new player there. To keep
 your careers on a new PC or after deleting <code>profile.json</code>, copy the <code>key</code>
 line from the old <code>profile.json</code> into the new one. Treat that line like a
-password. <strong>New identity</strong> in the browser's Captain tab makes a new key:
-on servers without Steam verification your careers then start over.</p>
+password. Deleting that line while the game is closed makes a new key at the
+next start: on servers without Steam verification your careers then start over.</p>
+<p>The master servers the browser asks are the <code>masters</code> list in the same file
+(addresses starting with <code>http://</code> or <code>https://</code>; change it while the game is
+closed). The default is <code>https://master.navalpromod.org</code>. An empty list (<code>[]</code>)
+asks none, and leaves Direct connect and your favourites.</p>
 <p>Your Steam ticket goes only to servers that say they verify Steam, and is
 cancelled a few seconds after the join.</p>
 <p>Servers can offer an encrypted (TLS) lobby port. The client switches to it
@@ -393,13 +477,17 @@ by itself once it has worked, and from then on remembers the server's key
 (in <code>profile.json</code>, under <code>tls</code>). If that key ever changes, the client
 refuses the server and says so. If the
 server's host says they replaced the key, unfavourite the server once to
-forget the old one. The project's own master server and official servers
-get their keys from the signed update instead.</p>
+forget the old one. Official servers get their keys from the signed update
+instead. The project's master server has a public certificate, which the
+client checks as a web browser does; if your PC's date is wrong, that check
+fails and the browser says so.</p>
 <p>On Windows the installer lets only your account, SYSTEM and the
 Administrators change a new copy's folder, so other accounts on the PC
 cannot change the game or a downloaded update.</p>
 <h2 id="docs/players/installing-the-client/uninstall">Uninstall<a class="anchor" href="#docs/players/installing-the-client/uninstall" aria-label="Link to this section">#</a></h2>
-<p>Delete the copy's folder and the shortcut. The Steam install is untouched.</p>
+<p>Run the installer with <code>--remove-link --target &lt;copy&gt;</code> (or leave it: a link
+to a copy that is gone only shows an error), then delete the copy's folder
+and the shortcut. The Steam install is untouched.</p>
 </article>
 <article class="doc" id="docs/players/game-rules" data-doc="players/game-rules">
 <h1 id="docs/players/game-rules/game-rules">Game rules<a class="anchor" href="#docs/players/game-rules/game-rules" aria-label="Link to this section">#</a></h1>
@@ -427,15 +515,15 @@ players picked. The others stay ashore, unless a player who joins during
 the loadout takes one.</li>
 </ul>
 <h2 id="docs/players/game-rules/battle-sets">Battle sets<a class="anchor" href="#docs/players/game-rules/battle-sets" aria-label="Link to this section">#</a></h2>
-<p>Rounds rotate through Line (up to 1,075 BR), Frigates (exactly 595 BR) and Coastal (up to 265 BR), each on its own map. Every team fields two ships of the set's largest rate, two of the middle one and one of the smallest.</p>
+<p>Rounds rotate through Line (up to 1,075 BR), Frigates (570 to 595 BR) and Coastal (240 to 265 BR), each on its own map. Every team fields two ships of the set's largest rate, two of the middle one and one of the smallest.</p>
 <div class="table-wrap"><table>
 <thead><tr><th>Set</th><th>Ships per team</th><th>Team Battle Rating</th><th>Bans per team</th></tr></thead>
 <tbody>
 <tr><td>Line</td><td>2 × 1st, 2 × 2nd, 1 × 3rd rate</td><td>up to 1,075</td><td>2, on 1st and 2nd rates</td></tr>
-<tr><td>Frigates</td><td>2 × 3rd, 2 × 4th, 1 × 5th rate</td><td>exactly 595</td><td>2, among the 8 highest-BR 3rd and 4th rates</td></tr>
-<tr><td>Coastal</td><td>2 × 5th, 2 × 6th, 1 × 7th rate</td><td>up to 265</td><td>none</td></tr>
+<tr><td>Frigates</td><td>2 × 3rd, 2 × 4th, 1 × 5th rate</td><td>570 to 595</td><td>2, among the 8 highest-BR 3rd and 4th rates</td></tr>
+<tr><td>Coastal</td><td>2 × 5th, 2 × 6th, 1 × 7th rate</td><td>240 to 265</td><td>none</td></tr>
 </tbody></table></div>
-<p>Never offered in any draft: the Victory (the Victory 1765 is offered) and the Mortar Brig.</p>
+<p>Never offered in any draft: the Victory (the Victory 1765 is offered) and the Mortar Brig. Left out of Frigates: the Hercules, the Pandora and the Surprise.</p>
 <h2 id="docs/players/game-rules/strat-time">Strat Time<a class="anchor" href="#docs/players/game-rules/strat-time" aria-label="Link to this section">#</a></h2>
 <p>Each round goes through bans, picks, loadout, battle and the scoreboard, then the next set and map.</p>
 <div class="table-wrap"><table>
@@ -463,8 +551,9 @@ A ban that would leave a team no legal fleet, or that repeats an earlier
 ban, is refused. A player who doesn't ban in time gets a random ban made
 for the team, among the ships that can be banned. With hidden bans, if both
 bans work alone but not together, one of them is kept, drawn at random.
-Under "up to", unused Battle Rating is allowed; under "exactly", the
-five ships must add up to the cap. Both teams may field the same ship, but a
+Unused Battle Rating is allowed, but a set with a range also has a minimum:
+once the team has picked small ships, the others that would leave it under
+the minimum are locked. Both teams may field the same ship, but a
 team can't take the same ship twice.
 If one team has nobody left during the draft, the draft stops and the
 server waits for players again.</p></li>
@@ -474,7 +563,7 @@ server waits for players again.</p></li>
 rule. Watch the team's BR as you pick: an expensive first pick limits
 what fits later. A player who joins during the loadout takes, in turn,
 one of the team's ships that nobody sails yet.</p></li>
-<li><p><strong>Loadout.</strong> Fit guns, upgrades, books and officer perks (below).
+<li><p><strong>Loadout.</strong> Choose wood, guns, upgrades, books and officer perks (below).
 Press <strong>Ready</strong> when you're done. Loadouts are saved on your game per
 ship and offered again on every server; the server checks them every
 time.</p></li>
@@ -494,30 +583,50 @@ time.</p></li>
 <li>Only the <strong>Promod cut</strong> is offered: for each slot, the upgrades and books
 that are the best at least at one battle effect. Every size variant is
 offered to every hull, so the cut picks the best one.</li>
+<li>Not offered: upgrades that burn your own ship (Fireship, Open Magazine, the
+Phoenix bow figures), Floating Battery and the Christmas items.</li>
 <li>Officer perks are the ones with a battle effect, chosen in the officer
 panel below the ship.</li>
-<li><strong>Your officer perks and books are yours, not the ship's.</strong> You keep one
-loadout for each battle set (line, frigates, coastal) and it goes with you
-to every ship you sail in that set. Prepare them at leisure in the
-browser's <strong>Captain</strong> tab (Loadouts), before joining any server: it offers the
-Promod set, the same books and perks as the lobby, with the same number
-of slots. <strong>Show every game item</strong> lists the whole game, for servers with
-modified rules; an item outside the Promod set is marked "not Promod".
-Changes made in a lobby are kept too. A ship that can't take one (its class blocks it, it
-has fewer book slots, or the perks cost more points than its class gives)
-sails without it: the lobby says which and why, and you keep it for the
-next ship. On a server that fixes every perk at one level, a perk of any
-level counts as that level.</li>
+<li><strong>Every ship has its own loadout:</strong> wood, guns, upgrades, books and officer
+perks. Prepare them at leisure in the browser's <strong>Captain</strong> tab (Loadouts),
+before joining any server: it offers the Promod set, the same items as the
+lobby, with the same number of slots. A ship that sails in two battle sets
+has the same loadout in both. What a server's rules don't allow on a ship is
+left off there: the lobby says what and why, and your loadout stays as it
+is. On a server that fixes every perk at one level, a perk of any level
+counts as that level.</li>
+<li><strong>Changes in a lobby are kept only with the official rules.</strong> On a server
+with its own rules, what you change is for that visit.</li>
 <li><strong>Every server has the same items.</strong> A server's ruleset can change how
 many upgrades, books and perks a ship takes, or how strong an item is,
 but never which items there are. The server list names every value a
 server changed, and while you play there your ship screens show its
-numbers. Guns and upgrades are still chosen for each
-ship.</li>
+numbers.</li>
 </ul>
+<h3 id="docs/players/game-rules/wood">Wood<a class="anchor" href="#docs/players/game-rules/wood" aria-label="Link to this section">#</a></h3>
+<p>Pick one wood per ship, a pair of frame and planking, in the <strong>Hull</strong> list.
+Without a choice a ship sails <strong>Danzic Oak / Danzic Oak</strong>, and so do bots.
+Point at one in the Captain tab to see what it changes. Both teams and spectators see it, from the loadout to the
+scoreboard, and it is fixed once the round starts. Wood costs no BR and takes
+no upgrade or book slot.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Frame</th><th>Planking</th><th>Best at</th></tr></thead>
+<tbody>
+<tr><td>Riga Fir</td><td>Riga Fir</td><td>speed, for a weaker hull</td></tr>
+<tr><td>African Oak</td><td>Rangoon Teak</td><td>hull hit points</td></tr>
+<tr><td>African Oak</td><td>Danzic Oak</td><td>bow hit points</td></tr>
+<tr><td>Danzic Oak</td><td>Danzic Oak</td><td>side hit points</td></tr>
+<tr><td>Danzic Oak</td><td>Rangoon Teak</td><td>stern hit points</td></tr>
+<tr><td>Rangoon Teak</td><td>Rangoon Teak</td><td>armour thickness</td></tr>
+<tr><td>Rangoon Teak</td><td>Danzic Oak</td><td>armour repair</td></tr>
+<tr><td>Rangoon Teak</td><td>New England Fir</td><td>crew</td></tr>
+<tr><td>New England Fir</td><td>Rangoon Teak</td><td>stopping leaks</td></tr>
+</tbody></table></div>
 <h2 id="docs/players/game-rules/battle">Battle<a class="anchor" href="#docs/players/game-rules/battle" aria-label="Link to this section">#</a></h2>
 <ul>
 <li><p><strong>The clock.</strong> Each ship sunk adds half the time since the previous sinking (the first one counts from the start); ships sunk together share one extension. Struck ships add nothing. For example, if the first ship sinks six minutes in, the clock gains three minutes.</p></li>
+<li><p><strong>Starting positions.</strong> Each round starts from a new formation the server draws: line ahead, line abreast, echelon, a block or a loose group, with its own spacing and distance. The other team gets the same layout mirrored across the wind, so neither side starts upwind of the other.</p></li>
+<li><p><strong>Daylight.</strong> Every round is fought in daylight. The sun moves between 9:00 and 16:00 and turns back before it sets, from a starting hour the server picks (a host can hold it at one hour instead).</p></li>
 <li><p><strong>Winning.</strong> Sinking every enemy ship wins at once. When the clock runs out, the team that lost fewer ships wins; with equal losses, the team that dealt more damage to enemy ships (hull, sails and masts; crew doesn't count), as the scoreboard shows it in whole points. A round with no ship lost, or with equal losses and equal damage on the scoreboard, is a draw.</p></li>
 <li><p><strong>No friendly fire.</strong> Your shots pass through allied ships without
 harming them, and allies who collide do each other no damage.</p></li>
@@ -530,6 +639,12 @@ Once it is lost you can watch a teammate finish the round; your next ship
 comes in the next draft. Players who aren't in the round can watch it
 only on servers that allow visitors (<code>visitors_watch</code>); a visitor sees
 every ship.</p></li>
+<li><p><strong>Taking over a bot.</strong> On servers with bots, once your ship is lost you can
+take over a living bot of your team: open the Promod panel and press
+<strong>Take over</strong> on its row. You get the ship as it is, damage included. Its
+kills count for the bot, not for your career. You can't strike its
+colours; leave, watch a teammate or lose the connection, and the bot
+sails it again.</p></li>
 <li><p><strong>Losing your connection.</strong> Your ship stays in the battle, holding its
 last helm and sails, and only its crew fights back (fires, leaks, pumps).
 Your seat is kept for the whole round: join the server again to take
@@ -579,7 +694,8 @@ not the game's; their numbers are ours.</li>
 Bay, Baía de Todos os Santos, Recife and São Luís.
 Teams don't sail for a nation, whatever the map's history: both fly the
 neutral flag, and each captain flies the flag picked under <strong>Captain</strong> in
-the server browser: every flag of the game on one page, sorted by name.</p>
+the server browser: every flag the game has for ships, and 17 of Portugal and
+colonial and imperial Brazil that Promod adds, sorted by name.</p>
 <h2 id="docs/players/game-rules/pub-pug-and-war">PUB, PUG and WAR<a class="anchor" href="#docs/players/game-rules/pub-pug-and-war" aria-label="Link to this section">#</a></h2>
 <p>Players call the three kinds of game by these names. The rules of a round are the same in all of
 them; what changes is who plays and when a round starts.</p>
@@ -608,7 +724,10 @@ leaves or changes team, they ready again; the others stay ready.</p>
 <p>A host can also run a ruleset of their own: different values, a longer
 clock, other ship sets. The server list then shows it as <strong>modified</strong>, and
 selecting the server lists what changed. A ✓ next to the ruleset means the
-master server checked it is a shipped ruleset, unchanged.</p>
+server reports a shipped ruleset, unchanged, and the master server checked
+that report. The master can only go by what the server says: a host who
+changes their own server's code still gets the ✓, so it tells you the rules
+a server claims, not that its host plays fair.</p>
 <p>The server list also greys out servers you can't join: ones on another
 Promod version, and ones whose game data comes from another Naval Action
 build than your copy.</p>
@@ -642,12 +761,12 @@ and the numbers a host can change are in <a href="#docs/players/game-rules">Game
 <tr><td>Damage</td><td>Penetration against each side's armour, structure, crew, sails (holes) and masts (they fall). Guns lost as a side is beaten down. Crew and reload shock.</td></tr>
 <tr><td>Leaks and sinking</td><td>Shot holes and leaks below the waterline, leaks when a holed side heels under, flooded gun decks, pumps, sinking.</td></tr>
 <tr><td>Fire</td><td>Fires from gunfire, fought by the crew, burning masts and sails, spreading to nearby hulls, magazine explosions that hit every ship nearby.</td></tr>
-<tr><td>Crew</td><td>Sailing, Gunnery and Survival focus (keys 6–8), crew losses.</td></tr>
+<tr><td>Crew</td><td>Sailing, Gunnery and Survival focus (keys 6–8), one change every 10 s as in the stock game, crew losses.</td></tr>
 <tr><td>Repairs</td><td>Hull, sails and crew repairs with their timers and cooldowns.</td></tr>
 <tr><td>Collisions</td><td>Ships collide. A hard bow-on ram breaks the struck ship's bowsprit; nothing else is damaged. Allies collide without damage.</td></tr>
 <tr><td>Fittings</td><td>Guns, upgrades, books and officer perks chosen in the loadout act in battle.</td></tr>
 <tr><td>End of battle</td><td>Striking the colours, sinking, the round's result, the scoreboard, kills, assists and XP.</td></tr>
-<tr><td>Players</td><td>All and team chat, reconnecting to your ship, watching after your ship is lost.</td></tr>
+<tr><td>Players</td><td>Team and all chat (Enter opens it and sends, Tab changes between the two, Esc closes), reconnecting to your ship, watching after your ship is lost.</td></tr>
 </tbody></table></div>
 <h2 id="docs/players/battle-coverage/not-built-yet">Not built yet<a class="anchor" href="#docs/players/battle-coverage/not-built-yet" aria-label="Link to this section">#</a></h2>
 <p><strong>Boarding.</strong> Ships can't board or be boarded, and no ship is captured: a
@@ -805,6 +924,16 @@ advice.</p>
 <tr><td><code>ruleset</code></td><td><code>public</code></td><td>How Promod plays on your server: <code>public</code> or <code>match</code>, or one of your own. See <a href="#docs/hosts/hosting-a-server/rulesets">Rulesets</a> below.</td></tr>
 <tr><td><code>maps</code></td><td>empty</td><td>Only these arenas, separated by commas. Empty: all of them.</td></tr>
 <tr><td><code>allow_preview</code></td><td><code>on</code></td><td>Offer arenas still marked as preview. Every arena in the current pack is, so leave it on.</td></tr>
+<tr><td><code>bots</code></td><td><code>off</code></td><td><code>fill</code>: every drafted hull no captain claims sails with a bot captain (<code>[BOT] &lt;ship&gt;</code>, the hull's default fitting), and one seated captain starts a round, whatever the ruleset's minimum per team. A captain whose ship is lost can take over a living bot of their team. Bots earn no career. <code>off</code>: every ship is a player's.</td></tr>
+<tr><td><code>bot_skill</code></td><td><code>0.7</code></td><td>How sharp the bots are, <code>0</code> to <code>1</code>: how fast they decide, how far their shots stray, and which tactics they use.</td></tr>
+<tr><td><code>bot_skill_spread</code></td><td><code>0.1</code></td><td>Each bot plays at <code>bot_skill</code> give or take up to this much (<code>0</code> to <code>0.5</code>), so the bots in one battle aren't all alike. <code>0</code>: all at <code>bot_skill</code>.</td></tr>
+<tr><td><code>bot_max_on_player</code></td><td><code>2</code></td><td>At most this many bots chase one player while another enemy is left, so a lone player isn't hunted by a whole side. <code>0</code>: no limit.</td></tr>
+<tr><td><code>bot_repairs</code></td><td><code>off</code></td><td><code>on</code>: bots use their repair kits, with the same kits, cooldowns and rules as players. <code>off</code>: only players repair.</td></tr>
+<tr><td><code>daylight</code></td><td><code>sweep</code></td><td>How every round stays in daylight. <code>sweep</code>: the clock runs back and forth between 9:00 and 16:00, starting at a random point, so the sun moves but never sets. <code>hold</code>: each round is held at one random hour between them, if the sweeping light looks wrong in game.</td></tr>
+<tr><td><code>spawn_random</code></td><td><code>on</code></td><td><code>on</code>: each round the server draws one starting layout (line ahead, line abreast, echelon, a compact block or a loose group) and mirrors it for the other team across the wind, so both start equally upwind and at the same angle to the wind. <code>off</code>: both teams start in line ahead, side by side.</td></tr>
+<tr><td><code>spawn_distance_min</code>, <code>spawn_distance_max</code></td><td><code>400</code>, <code>800</code></td><td>Metres between the two teams' centres. The server opens it further only if two enemies would start closer than three hull lengths.</td></tr>
+<tr><td><code>spawn_gap_min</code>, <code>spawn_gap_max</code></td><td><code>2</code>, <code>3</code></td><td>Gap between ships in a formation, in lengths of the longest hull (at least 1.5).</td></tr>
+<tr><td><code>spawn_angle</code></td><td><code>45</code></td><td>How far, in degrees, the teams' heading may turn away from straight at the enemy (0 to 90).</td></tr>
 <tr><td><code>visitors_watch</code></td><td><code>off</code></td><td>Whether players who aren't sailing in the round may watch it live. Off: only captains whose ship sank, and only their own team. A visitor sees every ship and could tell a team where its enemies are, so turn it on only for casters or friendly servers.</td></tr>
 <tr><td><code>ready_up_timeout</code></td><td><code>120</code></td><td>Under a ready-up ruleset: once both teams are full and at least half the captains are ready, the draft starts after this many seconds even if some never click Ready (0 = wait for everyone; at most 3600).</td></tr>
 </tbody></table></div>
@@ -983,7 +1112,11 @@ team.</li>
 and the password if you set one. (Players on your own network use the
 server's local address instead.)</li>
 <li>In the game they choose <strong>Promod</strong>, then <strong>Servers</strong>, then fill in <strong>Direct connect</strong> at the bottom.
-Join yourself too, and take opposite teams.</li>
+Join yourself too, and take opposite teams. Or send them an invite link
+that opens the game on your server: <code>https://navalpromod.org/join/#203.0.113.5:27960</code>
+(players with Promod installed click it, and the game asks for the
+password if you set one). In the game, <strong>Copy invite link</strong> on a selected
+server makes one. See <a href="#docs/players/installing-the-client/server-links">Server links</a>.</li>
 <li>If the lobby opens, TCP works. If the battle loads after the loadout,
 UDP works too.</li>
 </ol>
@@ -1181,9 +1314,9 @@ any more; how strong they are can.</p>
 the new game build. Your server's game data comes from one build and every
 player's copy from another, so the two must match: the server list greys out
 a server on another build, and a join from another build is refused. Players'
-Promod copies keep the old build until they reinstall, and the client
-installer refuses game builds it doesn't know. Update when that release
-comes out.</p>
+Promod copies keep the old build until they update Promod; the new release's
+installer then makes their copy again from the new game. Update when that
+release comes out: unpack it with the <code>gamedata.pak</code> made from the new game.</p>
 <h2 id="docs/hosts/hosting-a-server/backups">Backups<a class="anchor" href="#docs/hosts/hosting-a-server/backups" aria-label="Link to this section">#</a></h2>
 <p>Everything your server remembers is in <code>state/</code>:</p>
 <ul>
@@ -1250,7 +1383,7 @@ server, master) pinned to <strong>one CPU core</strong> to stand in for a 1 vCPU
 about 0.6 Mbit/s; no client waited more than 133 ms for an update.</li>
 <li>Upper bound: the same battle code with nine AI bots and one probe fighting
 5 v 5 in 3rd rates and frigates used 19 % of the core (peak 22 %), 23 MB.
-The bots' AI is the extra cost; Promod has none.</li>
+The bots' AI is the extra cost: a server with <code>bots = off</code> has none.</li>
 <li>A VPS core can be 1.5-2x slower than a desktop's (not measured). Even so,
 <strong>1 vCPU and 1 GB of RAM</strong> run one game server with room to spare; 4 GB
 fits the master and a few game servers. Pick a "dedicated" or
@@ -1316,12 +1449,14 @@ have settled to (each aimed shot resets it to the maximum), and fires a
 range beyond the guns' top elevation, heel included, at that elevation,
 and snaps the gun focus to the aim distance, 100 m or 250 m. Honest
 shots pass unchanged; a modified client's are rewritten silently.</li>
-<li>Humans only. A hull no captain claims is left out; an uncontrolled ship
-keeps its helm. There is no ship AI in this repository.</li>
+<li>A hull no captain claims is left out unless <code>[server] bots = fill</code> seats a
+bot captain in it (below); a captain's uncontrolled ship keeps its helm.</li>
 <li>State in <code>state/</code>: careers, settled rounds and rotation (SQLite), plus
-<code>bans.json</code>. Saved fittings and each battle set's officer perks and
-books stay in the client's <code>NAPromod/profile.json</code>; the server validates
-them and holds them only for the session. The Loadouts (Captain tab) offers the
+<code>bans.json</code>. Each ship's loadout (wood, guns, modules, books, officer
+perks) stays in the client's <code>NAPromod/profile.json</code>; the server validates
+it and holds it only for the session. Servers never write it: the client
+takes over only what the player changes in the lobby of a server with
+unmodified rules (<code>Profile.Learn</code>). The Loadouts (Captain tab) offers the
 official Promod set, <code>src/client/loader/official_loadouts.json</code>, embedded
 in the loader; the lobby's own rules code writes it (<code>promod-server
 loadout-pool --write</code>) and the <code>loadout-pool</code> test fails when it falls
@@ -1376,8 +1511,19 @@ a team can't take one ship twice.</li>
 <p>The frozen Python lobby (<code>promod_server/drafting.py</code>) still reads
 <code>pickOrder</code>, so the key stays until that lobby is removed.</p>
 <p>Shipped: <code>public</code> (1 per team, no ready-up) and <code>match</code> (5 per team,
-ready-up). Bots would be a ruleset of their own; this repository has no
-ship AI.</p>
+ready-up). Bots are a server setting, not a ruleset: <code>[server] bots = fill</code>
+seats a bot captain (the battle server's ship AI, <code>bot_*</code> in
+<code>native/local_battle.cpp</code>) in every drafted hull nobody claims. The bots'
+code is public by design, so no part of it turns what a client sees into an
+aim a client could send: a bot sends the server an intent (a side and an
+enemy, <code>BotVolley</code>), never an aim, and the server resolves it with a
+bot-only shot model (<code>resolve_bot_aim</code>) from what only the server holds:
+the enemy stepped ahead on its captain's own helm, sail and yard commands
+(<code>server_lookahead</code>; clients get positions, headings, speed, the rudder's
+angle, sail level and yard angles, never the commands) and an error drawn
+from the server's own random stream. The shells fly the same physics as a
+player's, so every client draws them where they land, and the resolved FIRE
+passes the same aim checks as a player's (<code>enforce_aim</code>).</p>
 <p>The ruleset hash is SHA-256 over sorted lines <code>name\0sha256(file)\n</code> for
 <code>ruleset.json</code> and each rule file used, with CRLF read as LF. Raw bytes, so
 both lobbies compute the same hash without sharing a JSON writer.
@@ -1401,10 +1547,14 @@ misunderstand each other.</li>
 players download. Shown, not checked; updates (below) compare it.</li>
 <li><strong>Ruleset hash</strong>: which rules a server plays (above).</li>
 </ul>
-<p>The client also guards its copy: the installer records size and time of
-every file it hard-links from the Steam install (<code>NAPromod-copy.json</code>), and
-the loader warns when one changed (Steam rewrote it in place). A file Steam
-replaces leaves the copy's old one untouched.</p>
+<p>The client also guards its copy. Its files are its own (clones or copies),
+so a Steam update never reaches it. A copy that shares files with the Steam
+install (hard links: <code>--share-files</code>, a disk with too little room, or a copy
+from an older installer) has them listed with size and time in
+<code>NAPromod-copy.json</code>, and the loader warns when one changed (Steam rewrote it
+in place). The manifest also records the Steam folder the copy came from, its
+game build, the game's files and whether the player chose <code>--share-files</code>
+(format 2), which an update reads to repair the copy.</p>
 <h2 id="docs/devs/architecture/releases-and-updates">Releases and updates<a class="anchor" href="#docs/devs/architecture/releases-and-updates" aria-label="Link to this section">#</a></h2>
 <p><code>src/tools/release.sh</code> builds the files, then <code>src/tools/sign_release.py</code>
 writes <code>release.json</code> (version, protocol, game build, date, notes, and every
@@ -1443,59 +1593,78 @@ runs that the project's key did not sign.</p>
 an unknown build:
 <ul>
 <li><code>ClientApplicationStateManager.Start</code>: attach the loader;</li>
-<li><code>LoginUUI.Start</code>: opens the main menu (standard game or Promod); the
-rest of the stock <code>Start</code> (shard list, Steam login) moves unchanged into
-a new <code>LoginUUI.PromodStockLogin()</code>, which the menu calls for the
-standard game;</li>
+<li><code>LoginUUI.Start</code>: opens the server browser; the rest of the stock
+<code>Start</code> (shard list, Steam login) is taken out;</li>
 <li><code>BackendBattleAdapter.DoLeaveBattle</code>, <code>BackendMonitorAdapter.KickMe</code>:
-in Promod, back to the menu (no backend to tell); in the standard game,
-the stock body runs;</li>
-<li><code>FlagController.LoadDLCFlag</code>: any nation's flag (<code>Flags.cs</code>: 90000 +
-nation is its national flag, nation×1000 + id an alternate one);</li>
+back to the browser (no backend to tell);</li>
+<li><code>FlagController.LoadDLCFlag</code>: any nation's flag (<code>Flags.cs</code>: nation×1000 +
+id; 90000 + nation, an older code for its national flag, still works), and
+Promod's own for Portugal, 20000 up (<code>OwnFlags.cs</code>: the designs in
+<code>art/flags</code> painted onto the plain flag of the player's game);</li>
 <li>the two battle HUD <code>Update</code>s: the panel owns the mouse while open (F8; Esc once the captain's ship is out of the fight: <code>GameMenu</code> re-registers a GUIManager final escape handler every frame, since the game clears them at each scene change).</li>
 </ul></li>
 <li><code>loader/</code> (<code>Promod.Client.dll</code>, net35, uses the game's own BestHTTP,
 Newtonsoft, Ionic.Zip, Steamworks.NET) holds the menu:
 <ul>
-<li><code>Lang</code>: every Promod text follows the game's language (I2 code; any
-<code>pt</code> is Portuguese, the rest English): <code>Lang.T(english, portuguese)</code>
-at each text, <code>Lang.Slot</code> for the lobby's Portuguese slot labels;</li>
-<li><code>QuitWatchdog</code>: once the game quits, ends the process after 10 s if
+<li><code>Lang</code>: every Promod text follows the game's language (its I2 code,
+read once a frame; a switch rebuilds the panel). The texts are in
+<code>loader/lang/&lt;code&gt;.json</code>, one file per language with English as the
+fallback (<code>lang/README.md</code>): <code>Lang.T(&quot;key&quot;)</code>, or <code>Lang.T(&quot;key&quot;, values…)</code>
+for a whole sentence with <code>{0}</code>, <code>{1}</code>…; <code>Lang.Server</code> for the lobby's
+refusals and reasons (<code>errorId</code>, <code>reasonId</code>), <code>Lang.SlotLabel</code> for a
+fitting slot (its kind, index and deck);</li>
+<li><code>QuitWatchdog</code>: once the game quits, ends the process (a Windows timer, no managed thread) after 10 s if
 Unity's shutdown hangs (it held the launch terminal under Proton);</li>
 <li><code>Driver</code>: the session, polling, entering and leaving battles;</li>
-<li><code>DriverGui</code>: the full-screen browser: Servers (list, Favourites only, Refresh, Direct connect) and Captain (nickname, flag, and the loadouts: <code>DriverLoadouts</code> holds the data, <code>PromodLoadoutView</code> reuses the lobby's own ship screen in uGUI (the port fitting screen <code>PromodEquipmentView</code> with book slots only, <code>PromodPerksView</code> and the lobby's perk popup) on data built from the profile, through a hole the IMGUI tab leaves; <code>official_loadouts.json</code> names each set's hulls to draw);</li>
-<li><code>PromodPanel*</code>: the lobby built from the game's own port screens;</li>
+<li><code>PromodBrowserView</code>, <code>DriverBrowser</code>: the full-screen browser in uGUI (pieces in <code>UiKit</code>): Servers (list, stars, country flags, double click to join, Favourites only, Refresh, Direct connect) and Captain (nickname, flag, and the loadouts: <code>DriverLoadouts</code> holds the data, <code>PromodLoadoutView</code> draws the rate, ship and wood drop-downs (<code>WoodPick</code>), the module, book and perk slots and the list of what fits a slot, <code>PromodShipCard</code> the ship and what an item would change on it, with <code>ShipNumbers</code>: the game's own calculation (<code>InventoryCurrentShip</code>) read as <code>BaseShipInfoUUI</code> reads it, perks included. Nothing of the port screens is used here, only the game's pictures, names and effects; the lobby still uses them; <code>official_loadouts.json</code> lists the ships each set drafts, by rate, what fits each of their slots, the items that can't go together and the woods). Both pages are built while the login scene loads (<code>Driver.Prepare</code>; the log has the times) and then shown and hidden by alpha (<code>UiKit.Show</code>), not by <code>Canvas.enabled</code>: in Unity 5.6 a canvas once disabled no longer counts as the parent of those inside it, such as an opened drop-down;</li>
+<li><code>DriverGui</code>: what is still IMGUI: the update windows, and the plain lobby used when the lobby panel can't be built;</li>
+<li><code>Tls</code>, <code>PublicCertificate</code>: servers' TLS ports by pinned key; the project's master by its public certificate, checked up to Let's Encrypt's two roots (<code>public_roots.pem</code>) with the BouncyCastle inside the game's BestHTTP;</li>
+<li><code>PromodPanel</code>, <code>PromodPanelView</code>: the lobby. <code>PromodTeamPick</code> is its first page (the two sides, with our own pictures from <code>art/</code>); a ship is fitted with the Captain tab's parts: <code>PromodShipCard</code> and <code>FittingSlots</code> (modules, books, perks), and <code>GunPick</code> (the battery, with a picture of each deck's gun);</li>
+<li><code>ItemRules</code>, <code>ItemFixes</code>: the lobby's changes to the game's item list (S/M/L upgrades and Elite guns merged, NOSTALGIA's modules and books restored from the same <code>nostalgia_items.tsv</code>), made once, before the browser opens; <code>server/tools/item_audit.py</code> holds both sides together;</li>
 <li><code>Arenas</code>: downloads the arena pack and installs it as the battle terrain;</li>
 <li><code>Updater</code>, <code>UpdateChecks</code>: the release notice and the optional updater (above);</li>
-<li><code>SteamIdentity</code>: a Steam ticket for the join, when Steam runs.</li>
+<li><code>SteamIdentity</code>: a Steam ticket for the join, when Steam runs;</li>
+<li><code>JoinLink</code>, <code>DriverLink</code>: <code>navalpromod://host:port</code> server links (below).</li>
 </ul></li>
+<li><code>joinlink/</code> is <code>promod-join.exe</code>, the Windows handler for server links
+(.NET Framework 4.8, windowless, about 12 KB); the installer embeds it.</li>
 <li><code>uiexport/</code> (AssetsTools.NET) exports the port fitting and officer-perk
-screens from the player's own game files into <code>NAPromod/ui/</code>. No game art
-is in the repository or a release.</li>
+screens, and the icons of the items Promod restores, from the player's own
+game files into <code>NAPromod/ui/</code>. No game art is in the repository or a release.</li>
 <li><code>installer/</code> copies the Steam install, patches it, runs the exporter and
 makes a shortcut (<a href="#docs/players/installing-the-client">Installing the client</a>);
 <code>--update --target &lt;copy&gt;</code> patches an existing copy again for the updater.</li>
 </ul>
 <p>The stock battle code runs unchanged: it connects to our listener as it
 would to the official one, with <code>ForceSetState(Battle, …)</code> from the loader.
-Promod sessions need no stock login, AMQP or XMPP backend. The menu also
-offers the standard-game login path; stock background endpoint lookups are
-left intact.</p>
+Promod sessions need no stock login, AMQP or XMPP backend, and the copy has no
+way into the standard game; stock background endpoint lookups are left intact.</p>
 <h2 id="docs/devs/architecture/the-installer">The installer<a class="anchor" href="#docs/devs/architecture/the-installer" aria-label="Link to this section">#</a></h2>
 <p>Run <code>promod-install-win-x64.exe</code> on Windows or <code>promod-install-linux-x64</code> on
 Linux (Proton). It:</p>
 <ol>
 <li>finds Naval Action in your Steam libraries (or <code>--game &lt;folder&gt;</code>);</li>
-<li>checks the game build is the one Promod knows;</li>
+<li>checks the game build (the SHA-256 of the shipped <code>Assembly-CSharp.dll</code>)
+is the one Promod knows. Another build is refused unless the copy already
+there has the known build (it is then repaired and kept, below) or
+<code>--allow-unknown-build</code> is given (a warning; the patches are made where
+their checks still pass, <code>Client.exe</code> gets only the fixes found by
+pattern: <code>EnginePatch.ApplyFound</code>, and <code>LoaderReferences</code> lists every game
+type, method and field the loader uses that the build lacks (the private
+ones it reaches by name too: <code>loader/HiddenMembers.cs</code>), before the
+game starts; <code>promod-patcher --check-loader</code> runs the same check);</li>
 <li>copies the game to <code>%USERPROFILE%\Games\NavalPromod</code> on Windows when
 your user folder is on the game's drive and its path has only plain
 (ASCII) letters, else to <code>&lt;game drive&gt;\Games\NavalPromod</code>, and to
 <code>~/Games/NavalPromod</code> on Linux (or <code>--target &lt;folder&gt;</code>). A complete copy
-already at <code>&lt;game drive&gt;\Games\NavalPromod</code> is kept there. Files are
-hard links where the disk allows, so the copy takes almost no space on
-the same disk; the game's code (every <code>.exe</code> and <code>.dll</code>, <code>Client_Data/Mono/</code>,
-<code>Client_Data/Plugins/</code>), <code>Client_Data/Managed/</code> and <code>Config/</code> are real
-copies. On Windows only you, SYSTEM and the Administrators may change the
+already at <code>&lt;game drive&gt;\Games\NavalPromod</code> is kept there. Every file is
+the copy's own (<code>Clone.cs</code>, <code>FileClone.cs</code>): a clone where the file
+system has them (Linux <code>FICLONE</code>: btrfs, XFS; Windows clones by itself
+on ReFS and Dev Drives), else a plain copy. Data files are hard links to
+Steam's only with <code>--share-files</code> or when the disk has no room for a
+copy; the game's code (every <code>.exe</code> and <code>.dll</code>, <code>Client_Data/Mono/</code>,
+<code>Client_Data/Plugins/</code>), <code>Client_Data/Managed/</code> and <code>Config/</code> are never
+linked. On Windows only you, SYSTEM and the Administrators may change the
 copy; the installer says so, and prints a <code>WARNING:</code> line when it could
 not limit that or when the folder above the copy lets other accounts add
 or remove folders (then, if others use the PC, reinstall with <code>--target</code>
@@ -1503,8 +1672,18 @@ in a folder of your own). Running it again over a copy made by an older
 version turns that copy's linked code files into its own and limits it
 the same way;</li>
 <li>keeps the copy's original <code>Assembly-CSharp.dll</code> as
-<code>Assembly-CSharp.pristine.dll</code> and patches from it, so running the
-installer again repairs an install;</li>
+<code>Assembly-CSharp.pristine.dll</code> and patches from it. Running the installer
+again over a copy (and <code>--update</code>, from the Steam folder in the manifest)
+repairs it first (<code>Clone.Repair</code>): with the same build in Steam's folder,
+files missing or changed are taken again and shared files become the
+copy's own, leaving <code>Client.exe</code>, <code>Client_Data/Managed/</code>, <code>Config/</code> and
+<code>NAPromod/</code> alone. With another build that the installer knows (or allows),
+<code>Clone.Rebuild</code> makes the copy again in place: every Steam file taken
+again (<code>Config/</code> only where missing), the old build's files that are gone
+from the new one removed (by the manifest's list: <code>NAPromod/</code> and any file
+of the player's stay, and links are not followed), a marker file (<code>NAPromod-copy.rebuilding</code>) until it is
+done so a rerun finishes a stopped one (an update that cannot refuses). With a build it does not know,
+the copy is left as it is and patched again;</li>
 <li>patches the copy's <code>Client.exe</code> with the engine fixes (one
 <code>ReleaseSemaphore</code> per signal, no idle spin, batched particle jobs; the
 old Unity's job workers otherwise eat the frame rate, worst under
@@ -1513,14 +1692,55 @@ against the known build; the stock exe stays as
 <code>Client.exe.before-engine-perf</code>. <code>--no-engine-patch</code> puts it back to
 stock, <code>--workers N</code> sets the cap (128 = the game's own count);</li>
 <li>writes <code>steam_appid.txt</code> (311310) so Steam knows the game;</li>
-<li>exports the game's port fitting and officer-perk screens into
-<code>NAPromod/ui/</code> (the lobby panel is built from them);</li>
+<li>exports the game's port fitting and officer-perk screens, and the icons
+of the restored items, into <code>NAPromod/ui/</code> (the lobby panel uses them);</li>
 <li>puts a "Naval Action Promod" shortcut on the desktop (Windows;
 <code>--no-shortcut</code> skips it);</li>
+<li>sets up <code>navalpromod://</code> server links for the installing user (see below;
+<code>--no-link</code> skips it);</li>
 <li>on a first install, asks whether Promod may update itself (see <a href="#docs/players/installing-the-client/updates">Updates</a>).</li>
 </ol>
-<p>Run it again after a game update. <code>--yes</code> answers its questions (and says
-no to automatic updates).</p>
+<p>Run it again after a Promod update, or to repair a copy. <code>--yes</code> answers its
+questions (and says no to automatic updates). The tests for the copy logic
+are <code>src/client/tests/installer-logic</code> (fake game folders; set
+<code>PROMOD_CLONE_DIR</code> to a btrfs or XFS folder to check clones too).
+What Promod changes in its copy, and why that is patched files rather
+than a loader that patches at run time: <a href="#docs/devs/game-file-changes">Game file changes</a>.</p>
+<h3 id="docs/devs/architecture/server-links">Server links<a class="anchor" href="#docs/devs/architecture/server-links" aria-label="Link to this section">#</a></h3>
+<p><code>navalpromod://host:port</code> opens the game on a server, as <code>cod4x://</code> does
+for CoD4X; <code>https://navalpromod.org/join/#host:port</code> (<code>site/join/</code>) is the
+same link in a form chat apps make clickable. Any web page can fire a
+custom link, so the path from the click to the join is narrow:</p>
+<ol>
+<li>The handler gets the link as one argument. <code>promod-join.exe</code> (Windows,
+registered in <code>HKEY_CURRENT_USER\Software\Classes\navalpromod</code> as
+<code>&quot;&lt;copy&gt;\NAPromod\promod-join.exe&quot; &quot;%1&quot;</code>) or <code>promod-join.sh</code> (Linux,
+a desktop entry for <code>x-scheme-handler/navalpromod</code>) accepts only
+<code>navalpromod://</code> followed by a host (letters, digits, dots and hyphens;
+a dotted IPv4 address; an IPv6 address in brackets), an optional port
+1-65535 and an optional final slash (<code>JoinLink.Parse</code>). No user name or
+password, path, query, fragment, percent-escape, space, quote or second
+argument: anything else is refused.</li>
+<li>The link never reaches the game's command line (Unity reads flags such as
+<code>-logFile &lt;path&gt;</code> there). The handler writes the checked address alone
+to <code>NAPromod/join-link.txt</code>, with the time, then starts <code>Client.exe</code> with
+no arguments, or brings the running game to the front (Windows). On
+Linux the game runs through Steam and Proton, which the handler can't
+start: it shows a desktop notice.</li>
+<li>The game looks for that file once a second outside a battle, deletes it,
+and checks it again (<code>JoinLink.ReadPending</code>): the header, a time in the
+last 10 minutes, and the address by the same rules.</li>
+<li>A dialog asks <strong>Join</strong> or <strong>Cancel</strong> and shows the address (with a
+warning for a loopback or private address). Nothing is sent to the
+server before <strong>Join</strong>. Then the server's <code>/promod/info</code>; if it has a
+password, a password box in the same dialog. A refused join with code
+<code>password</code> asks again; any other refusal is shown with <strong>Try again</strong>.
+The join itself is the browser's (<code>Driver.Join</code>), with the same checks
+and the server's own limit on failed passwords.</li>
+</ol>
+<p>In a session the link waits behind a <strong>Leave and join</strong> line, and in a
+battle until the player is back in the lobby or browser. In the standard
+game (not Promod) links are not read and expire.</p>
 <h2 id="docs/devs/architecture/master-masternavalpromodorg">Master (<code>master.navalpromod.org</code>)<a class="anchor" href="#docs/devs/architecture/master-masternavalpromodorg" aria-label="Link to this section">#</a></h2>
 <p>Lists servers and serves the signed release. Its code is private; the
 protocol is open: <a href="#docs/devs/master-server-protocol">Master server protocol</a>.
@@ -1562,6 +1782,13 @@ refusal adds <code>error</code> (text for the player) and <code>code</code> (for
 <tr><td>429</td><td><code>slow</code></td><td>rate limit (per address, or per session for <code>equipment</code>, <code>fit</code>, <code>perks</code>, <code>watch</code>, <code>seat</code>, <code>unseat</code>)</td></tr>
 <tr><td>500</td><td><code>error</code></td><td>server bug (logged)</td></tr>
 </tbody></table></div>
+<p>A refusal a player can meet also carries <code>errorId</code> (and <code>errorArgs</code>, a
+list of strings, when the text has values in it): the client shows its own
+text <code>server.&lt;errorId&gt;</code> in the player's language, with <code>{0}</code>, <code>{1}</code>… filled
+from <code>errorArgs</code>, and <code>error</code> when it doesn't know the id. The ids are the
+<code>client_text(&quot;…&quot;)</code> calls in <code>lobby/</code>; the client's tests check that each
+has its text in <code>src/client/loader/lang/</code>. A left-off item
+(<code>loadout.leftOff</code>, below) has <code>reasonId</code> and <code>reasonArgs</code> the same way, and so does a failed round in <code>state</code> (<code>error</code> with <code>errorId</code> and <code>errorArgs</code>).</p>
 <p>The protocol number is <code>kProtocol = 3</code> (<code>lobby/auth.h</code>; 1 before rulesets
 and game-build checks, 2 before per-server keys, below). A client with another number is refused at join with
 <code>code: protocol</code>; the browser greys out servers whose <code>/promod/info</code> reports
@@ -1612,7 +1839,8 @@ browser marks the server "outdated".</li>
 <h2 id="docs/devs/http-protocol/post-promodjoin"><code>POST /promod/join</code><a class="anchor" href="#docs/devs/http-protocol/post-promodjoin" aria-label="Link to this section">#</a></h2>
 <pre><code class="language-json">{&quot;protocol&quot;: 3, &quot;name&quot;: &quot;Nickname&quot;, &quot;flag&quot;: 0, &quot;key&quot;: &quot;&lt;16-64 chars [A-Za-z0-9_-]&gt;&quot;,
  &quot;gameBuild&quot;: &quot;&lt;sha256&gt;&quot;, &quot;password&quot;: &quot;&quot;, &quot;steamId&quot;: &quot;7656…&quot;, &quot;steamTicket&quot;: &quot;&lt;hex&gt;&quot;,
- &quot;profile&quot;: {&quot;fittings&quot;: {&quot;&lt;preset&gt;&quot;: {…}},
+ &quot;profile&quot;: {&quot;perShip&quot;: true,
+             &quot;fittings&quot;: {&quot;&lt;preset&gt;&quot;: {&quot;wood&quot;: &quot;&lt;build&gt;&quot;, &quot;cannons&quot;: […], &quot;modules&quot;: […], &quot;books&quot;: […], &quot;perks&quot;: […]}},
              &quot;sets&quot;: {&quot;&lt;battle set&gt;&quot;: {&quot;perks&quot;: [&lt;perk id&gt;, …], &quot;books&quot;: [&lt;book id&gt;, …]}}}}</code></pre>
 <ul>
 <li><p><code>gameBuild</code>: optional; the client's game build (above).</p></li>
@@ -1645,21 +1873,21 @@ bytes does not make it new.</p></li>
 <li><p>The password travels in the clear, as in Quake/CoD4. Compared in constant
 time.</p></li>
 <li><p><code>profile</code>: optional. The player's saved loadouts, kept in the client's
-<code>NAPromod/profile.json</code> (not on servers): <code>fittings</code>, a fitting (guns and
-upgrades) per hull (at most 200); <code>sets</code>, per battle set (<code>line</code>,
-<code>frigates</code>, <code>coastal</code>; at most 16 sets) the player's officer perks (at
-most 32 ids) and books by book slot (at most 8 ids, 0 empty). The client
-edits them offline in the browser's Loadouts (Captain tab) and offers every book and
-perk of the game: the server decides. A set's perks and books go with the
-player to every hull of that set: on each, the server keeps the books its
-slots and rules take and the perks its class allows, dropping the last
-perks that don't fit the class's points or slots. Where the rules fix
-perks at one <code>level</code>, a perk of a levelled group counts as that level. The
-server holds them for the session only and checks each against its rules
-when it uses it; entries of the wrong shape are dropped, a fitting it
-cannot use sails with the default. Before 0.2 clients sent <code>perks</code> per
-ship class and books inside each fitting: the first perk list and the
-first fitting with books are taken, for every set.</p></li>
+<code>NAPromod/profile.json</code> (not on servers). With <code>perShip: true</code>, <code>fittings</code>
+holds a whole loadout per hull (at most 200): the <code>wood</code> by its name,
+<code>cannons</code>, <code>modules</code> and <code>books</code> by slot (0 empty) and officer <code>perks</code>. On
+each hull the server keeps what its slots and rules take, dropping the last
+perks that don't fit the class's points or slots, and the later of two
+items that can't be fitted together. Where the rules fix perks at one
+<code>level</code>, a perk of a levelled group counts as that level. The server holds
+it for the session only and checks it when it uses it; entries of the wrong
+shape are dropped, a fitting it cannot use sails with the default.
+<code>sets</code> is for servers older than <code>perShip</code>, and ignored with it: books and
+perks per battle set (<code>line</code>, <code>frigates</code>, <code>coastal</code>; at most 16 sets),
+whatever the hull. Without <code>perShip</code> (an older client) the server does the
+same. Before 0.2 clients sent <code>perks</code> per ship class and books inside each
+fitting: the first perk list and the first fitting with books are taken,
+for every set.</p></li>
 <li><p>A second join of the same account replaces its older session. It does
 not count against <code>maxPlayers</code> or the per-address limit of its own
 session, from whatever address it comes; every other session counts.</p></li>
@@ -1681,22 +1909,34 @@ means <code>state</code>. The client polls <code>state</code> every 0.75–2 s; 
 <tr><td><code>ban</code>, <code>pick</code>, <code>claim</code></td><td><code>hull</code> (preset)</td><td>draft, on your team's turn</td></tr>
 <tr><td><code>ready</code></td><td><code>ready</code> false to take it back (optional)</td><td>waiting, with a ready-up ruleset: ready for the draft. Loadout: done fitting; the loadout ends early when all are ready</td></tr>
 <tr><td><code>equipment</code></td><td><code>preset</code></td><td>fittings, cannon modes, perks for a hull</td></tr>
-<tr><td><code>fit</code></td><td><code>preset</code>, <code>values {modules, books}</code> and/or <code>cannonMode</code></td><td>before the battle; locked once you enter</td></tr>
+<tr><td><code>fit</code></td><td><code>preset</code>, any of <code>values {modules, books}</code>, <code>cannonMode</code>, <code>wood</code></td><td>before the battle; locked once you enter</td></tr>
 <tr><td><code>perks</code></td><td><code>preset</code>, <code>perks</code></td><td>officer perks for a hull</td></tr>
 <tr><td><code>resume</code></td><td></td><td>re-enter the running battle (your ship or spectating)</td></tr>
 <tr><td><code>watch</code></td><td><code>slot</code> (optional)</td><td>spectate the running battle; a drafted captain only their own team's ships</td></tr>
+<tr><td><code>take</code></td><td><code>slot</code></td><td>take over a living bot's ship of your own team, once your own ship is lost; shares <code>watch</code>'s pace</td></tr>
 <tr><td><code>left</code></td><td></td><td>the client left the battle scene</td></tr>
 <tr><td><code>concede</code></td><td><code>vote</code> true/false</td><td>your team's captains vote to strike</td></tr>
 </tbody></table></div>
 <p>The equipment replies (<code>equipment</code>, <code>fit</code>, <code>perks</code>) carry <code>equipment</code>,
 <code>equipmentPreset</code>, <code>equipmentLocked</code>, <code>perks</code> and <code>loadout: {set,
-setLabel, leftOff: [{kind, id, name, reason}]}</code>: what of the player's set
-loadout this hull leaves off, and why. After <code>fit</code> and <code>perks</code> they also
-carry <code>saved: {preset, fitting, shipClass, set, perks, books}</code>: the checked
-fitting of that hull and the player's whole perk and book lists for the
-round's set, which the client stores in its profile for the next join. A book slot the
-player leaves as shown keeps a book the hull's rules hide; a perk the class
-doesn't offer stays on the list for other ships.</p>
+setLabel, leftOff: [{kind, id, name, reason, reasonId, reasonArgs}], perShip}</code>: what of the
+player's loadout (<code>kind</code>: <code>modules</code>, <code>books</code>, <code>perks</code>) this hull leaves off,
+and why; <code>perShip: true</code> when the server uses the hull's own loadout.
+<code>equipment.wood</code> is the hull's build and <code>equipment.woodBuilds</code> every build:
+name to <code>[frame, planking]</code> ids. A server without them has no woods. A ship
+nobody chose a wood for sails <code>broadside</code>; an unknown name in <code>fit</code> is
+refused.</p>
+<p>The client keeps what the player changed: it compares the reply to a <code>fit</code> or
+<code>perks</code> with the equipment reply before it and takes the slots that differ,
+only from a server whose <code>ruleset.modified</code> is false. So what a server leaves
+off is never lost. After <code>fit</code> and <code>perks</code> the reply also carries <code>saved:
+{preset, fitting, shipClass, set, perks, books}</code>, which clients older than
+<code>perShip</code> store instead. In its own copy, for the session, the server does the
+same: a slot left as shown keeps an item its rules hide there.
+Each of <code>equipment.slots</code> has <code>kind</code>, <code>index</code>, <code>nativeSlot</code>, <code>choices</code>, a
+Portuguese <code>label</code> for older clients and, on a cannon slot, its <code>deck</code>
+(<code>DECK_1</code>…, <code>DECK_FRONT</code>, <code>DECK_2_BACK</code>, <code>DECK_CENTRAL</code>): the client names
+the slot from these.</p>
 <p>Lobby state, main fields:</p>
 <ul>
 <li><code>phase</code>: <code>waiting</code>, <code>draft-bans</code>, <code>draft-picks</code>, <code>loadout</code>, <code>loading</code>, <code>active</code>, <code>intermission</code>;
@@ -1718,10 +1958,12 @@ is 0 (the game's Neutral), whatever the map.</li>
 With hidden bans (<code>format.hiddenBans</code>), while they run, <code>teams[t].nomination</code> is shown to team
 <code>t</code> only (spectators see none); once both teams have nominated, to all.
 Two different nominations that together leave no legal draft keep one,
-drawn at random.</li>
-<li><code>slots</code>: the battle's rows (ship, captain, alive, damage) once it runs.</li>
+drawn at random. <code>teams[t].woods</code>: each claimed hull's wood, for everyone.</li>
+<li><code>slots</code>: the battle's rows (ship, captain, wood, alive, damage) once it runs.
+<code>commander</code> on a bot's row: the sunk captain who steers it now.</li>
 <li><code>secondsLeft</code>, <code>lastExtension</code>, <code>sinkCount</code>, <code>timerRule</code>, <code>engageLeft</code>.</li>
-<li><code>roundResult</code>: the last round's scoreboard during the intermission.</li>
+<li><code>roundResult</code>: the last round's scoreboard during the intermission, with
+the wood each ship sailed.</li>
 <li><code>battle</code>: present while this player should be in the battle (below).</li>
 <li><code>error</code>: a round that failed to start.</li>
 <li><code>itemScales</code>: only when the server's ruleset tunes items for this round's
@@ -1756,7 +1998,7 @@ other name is 404. <code>Cache-Control: immutable</code>. The client keeps it in
 join rate limit; over them the server answers 429 <code>slow</code>. Repeated failed
 joins (password, ban, Steam) lock that address out of joins for a while.</p>
 <p>Each session also has its own pace: <code>equipment</code>, <code>fit</code> and <code>perks</code>
-together a burst of 10 then 2 a second; <code>watch</code> a burst of 3 then 1 a
+together a burst of 10 then 2 a second; <code>watch</code> and <code>take</code> together a burst of 3 then 1 a
 second; <code>seat</code> and <code>unseat</code> a burst of 3 then one every 5 s. Over it the
 server answers 429 <code>slow</code>.</p>
 <p>The server does not read <code>X-Forwarded-For</code>: behind a proxy or a tunnel every
@@ -1765,7 +2007,8 @@ player has the proxy's address (see Hosting a server).</p>
 <article class="doc" id="docs/devs/master-server-protocol" data-doc="devs/master-server-protocol">
 <h1 id="docs/devs/master-server-protocol/master-server-protocol">Master server protocol<a class="anchor" href="#docs/devs/master-server-protocol/master-server-protocol" aria-label="Link to this section">#</a></h1>
 <p>The in-game browser reads its server list from one or more <strong>master servers</strong>.
-The project's master is <code>http://master.navalpromod.org:27950</code>. Its code is not part of
+The project's master is <code>https://master.navalpromod.org</code> (the same in plain
+http on port 27950, for lobbies and clients from before 2026-12-18). Its code is not part of
 this repository, but the protocol is short and open, so anyone can run a
 compatible master. A server with no <code>[master] urls</code> is simply unlisted: players
 join it by IP and password, and the client keeps it in Favourites and History.</p>
@@ -1922,6 +2165,71 @@ the tool checks that:</p>
 </ul>
 <p>The coast heights come from GEBCO and Copernicus DEM GLO-30. See <a href="#docs/credits">NOTICE</a>.</p>
 </article>
+<article class="doc" id="docs/devs/game-file-changes" data-doc="devs/game-file-changes">
+<h1 id="docs/devs/game-file-changes/game-file-changes">Game file changes<a class="anchor" href="#docs/devs/game-file-changes/game-file-changes" aria-label="Link to this section">#</a></h1>
+<p>What Promod changes in its copy of the game, and whether a loader that
+patches at run time could change less. Steam's own folder is never changed:
+the installer only reads it, and the copy's files are its own
+(<a href="#docs/devs/architecture/client-srcclient">Architecture</a>).</p>
+<h2 id="docs/devs/game-file-changes/what-changes-in-the-copy">What changes in the copy<a class="anchor" href="#docs/devs/game-file-changes/what-changes-in-the-copy" aria-label="Link to this section">#</a></h2>
+<ul>
+<li><code>Client_Data/Managed/Assembly-CSharp.dll</code>, patched from
+<code>Assembly-CSharp.pristine.dll</code> (<code>src/client/patcher</code>). Every change finds
+its method by name and checks its shape first (<code>PatchVerifier</code>):
+<ul>
+<li>six hooks into the loader (<code>PromodPatches.cs</code>):
+<code>ClientApplicationStateManager.Start</code> (attach the loader),
+<code>LoginUUI.Start</code> (the server browser instead of the shard list and the
+Steam login), <code>BackendBattleAdapter.DoLeaveBattle</code> and
+<code>BackendMonitorAdapter.KickMe</code> (back to the browser, no backend),
+<code>FlagController.LoadDLCFlag</code> (any nation's flag, Promod's own flags),
+and the two battle HUD <code>Update</code>s (the lobby panel owns the mouse);</li>
+<li>the paths that report to Game-Labs, made to do nothing
+(<code>PhoneHomePatches.cs</code>): the bug reporter and its window, the Jira
+sender, <code>DxDiag</code>, and the localization sync.</li>
+</ul></li>
+<li><code>Client_Data/Managed/Promod.Client.dll</code>: the loader itself, added. It
+is built against the known build's assemblies and calls the game
+directly; on another build <code>LoaderReferences</code> lists what it uses that the
+build lacks (the installer prints it with <code>--allow-unknown-build</code>).</li>
+<li><code>Client.exe</code>: the engine fixes and the worker cap (<code>EnginePatch.cs</code>), with
+the stock file kept beside it.</li>
+<li><code>steam_appid.txt</code>, and Promod's own folder <code>NAPromod/</code>.</li>
+</ul>
+<h2 id="docs/devs/game-file-changes/a-loader-instead-of-patched-files">A loader instead of patched files<a class="anchor" href="#docs/devs/game-file-changes/a-loader-instead-of-patched-files" aria-label="Link to this section">#</a></h2>
+<p>The usual way to mod a Unity game without editing its files is a proxy DLL
+(Unity Doorstop: a <code>winhttp.dll</code> beside <code>Client.exe</code> that starts a managed
+entry point before the game) and a run-time detour library (Harmony 2 or
+HarmonyX) that rewrites the six methods in memory.</p>
+<p>What it would save: <code>Assembly-CSharp.dll</code> stays stock, so a Steam update
+can be played by the copy at once, and nothing needs patching again after a
+rebuild. What it would cost:</p>
+<ul>
+<li>The hooks still find their methods by name and shape. A new build that
+renames or reshapes one breaks a run-time patch exactly as it breaks the
+patcher, but at game start, in the player's log, rather than in the
+installer with a clear message.</li>
+<li>The report paths must be cut before the bug reporter starts. In memory
+that is a race with the game's own start; in the file it is not.</li>
+<li><code>Client.exe</code>'s fixes are native code; they stay a file change (or move
+into the proxy DLL, which would then write the game's memory).</li>
+<li>Proton loads a proxy <code>winhttp.dll</code> only with a launch option
+(<code>WINEDLLOVERRIDES=&quot;winhttp=n,b&quot; %command%</code>), one more step for Linux
+players. Proxy DLLs are also a common reason for antivirus warnings.</li>
+<li>A native DLL to build and sign, and Harmony to check on the game's old
+Mono (Unity 5.6, <code>Client_Data/Mono</code>): neither can be built or tried
+without the game.</li>
+</ul>
+<h2 id="docs/devs/game-file-changes/the-choice-for-now">The choice for now<a class="anchor" href="#docs/devs/game-file-changes/the-choice-for-now" aria-label="Link to this section">#</a></h2>
+<p>Keep the patched files. The copy is Promod's own, so its changes never
+reach Steam's folder; the installer refuses a reshaped method before the
+player plays; and a new game build is handled by the installer making the
+copy again and patching it (<code>Clone.Rebuild</code>). Revisit the loader if
+Game-Labs starts shipping builds often enough that waiting for a Promod
+release matters, starting with the hooks that only change behaviour
+(<code>DoLeaveBattle</code>, <code>KickMe</code>, the HUD <code>Update</code>s, <code>LoadDLCFlag</code>) and keeping
+<code>Attach</code> and the report cuts in the file.</p>
+</article>
 <article class="doc" id="docs/credits" data-doc="credits">
 <h1>Credits and licence</h1>
 <pre class="notice-text">Promod for Naval Action
@@ -1944,9 +2252,16 @@ Game-derived numbers in this repository:
                                       restored on unused ids
   server/data/*.json                  rule sets that name game items and hulls
 
+Promod&#x27;s own pictures:
+  client/loader/art/                  the lobby&#x27;s paintings, and the designs of
+                                      Portugal&#x27;s flags; the cloth and rope under
+                                      those come from the player&#x27;s own game
+
 Third-party code:
   RakNet 4.081 (BSD licence, with its patent grant) and zlib 1.3.1 (zlib
   licence), in server/third_party/ (provenance in its README).
+  OpenSSL 3.5 (Apache License 2.0), linked into the Linux promod-server of the
+  releases (built by tools/docker/build.Dockerfile); not part of this repository.
   UnityPy and TypeTreeGeneratorAPI (MIT), used only by server/tools/prepare.py.
   AssetsTools.NET, AssetsTools.NET.MonoCecil, AssetsTools.NET.Texture and
   AssetRipper.TextureDecoder (MIT), used by client/uiexport, with Unity&#x27;s class
@@ -1967,7 +2282,9 @@ GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA).</pre>
 <li class="toc-2"><a href="#docs/players/installing-the-client/installer-options">Installer options</a></li>
 <li class="toc-2"><a href="#docs/players/installing-the-client/linux">Linux</a></li>
 <li class="toc-2"><a href="#docs/players/installing-the-client/connecting-to-a-server">Connecting to a server</a></li>
+<li class="toc-2"><a href="#docs/players/installing-the-client/server-links">Server links</a></li>
 <li class="toc-2"><a href="#docs/players/installing-the-client/updates">Updates</a></li>
+<li class="toc-3"><a href="#docs/players/installing-the-client/when-naval-action-updates">When Naval Action updates</a></li>
 <li class="toc-2"><a href="#docs/players/installing-the-client/your-profile">Your profile</a></li>
 <li class="toc-2"><a href="#docs/players/installing-the-client/uninstall">Uninstall</a></li>
 </ul>
@@ -1979,6 +2296,7 @@ GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA).</pre>
 <li class="toc-2"><a href="#docs/players/game-rules/battle-sets">Battle sets</a></li>
 <li class="toc-2"><a href="#docs/players/game-rules/strat-time">Strat Time</a></li>
 <li class="toc-2"><a href="#docs/players/game-rules/loadout">Loadout</a></li>
+<li class="toc-3"><a href="#docs/players/game-rules/wood">Wood</a></li>
 <li class="toc-2"><a href="#docs/players/game-rules/battle">Battle</a></li>
 <li class="toc-3"><a href="#docs/players/game-rules/where-these-numbers-come-from">Where these numbers come from</a></li>
 <li class="toc-2"><a href="#docs/players/game-rules/arenas">Arenas</a></li>
@@ -2037,6 +2355,7 @@ GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA).</pre>
 <li class="toc-2"><a href="#docs/devs/architecture/releases-and-updates">Releases and updates</a></li>
 <li class="toc-2"><a href="#docs/devs/architecture/client-srcclient">Client (src/client/)</a></li>
 <li class="toc-2"><a href="#docs/devs/architecture/the-installer">The installer</a></li>
+<li class="toc-3"><a href="#docs/devs/architecture/server-links">Server links</a></li>
 <li class="toc-2"><a href="#docs/devs/architecture/master-masternavalpromodorg">Master (master.navalpromod.org)</a></li>
 <li class="toc-2"><a href="#docs/devs/architecture/independence">Independence</a></li>
 <li class="toc-2"><a href="#docs/devs/architecture/building-from-source">Building from source</a></li>
@@ -2071,6 +2390,14 @@ GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA).</pre>
 <li class="toc-2"><a href="#docs/devs/arena-packs/making-a-pack">Making a pack</a></li>
 </ul>
 </div>
+<div data-toc-for="devs/game-file-changes">
+<h2>On this page</h2>
+<ul>
+<li class="toc-2"><a href="#docs/devs/game-file-changes/what-changes-in-the-copy">What changes in the copy</a></li>
+<li class="toc-2"><a href="#docs/devs/game-file-changes/a-loader-instead-of-patched-files">A loader instead of patched files</a></li>
+<li class="toc-2"><a href="#docs/devs/game-file-changes/the-choice-for-now">The choice for now</a></li>
+</ul>
+</div>
 </nav>
 </div>
 <!-- docs:end -->
@@ -2088,6 +2415,8 @@ GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA).</pre>
 </dialog>
 <script src="config.js"></script>
 <script src="tabs.js"></script>
+<script src="joinlink.js"></script>
+<script src="versions.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

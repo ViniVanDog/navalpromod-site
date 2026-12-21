@@ -391,6 +391,21 @@ button, .button { font: inherit; font-size: 0.88rem; border-radius: 8px; cursor:
 .pitch-cards .card-body > div.try-now p + p { margin-top: 0.45rem; }
 /* The Source Code tab shows only once config.js has a source link. */
 #source-tab[hidden] { display: none; }
+
+/* --- Invite page (join/) ------------------------------------------------ */
+.join-page { display: flex; align-items: center; justify-content: center; min-height: 100%; padding: 1rem; }
+.join-card { max-width: 38rem; width: 100%; background: var(--panel); border: 1px solid var(--line);
+  border-radius: 12px; padding: 1.4rem 1.6rem; }
+.join-card h1 { margin: 0 0 0.8rem; color: var(--brass); }
+.join-card h2 { font-size: 1.05rem; margin-top: 1.2rem; }
+.join-lead { font-size: 1.15rem; }
+.join-button { display: inline-block; padding: 0.7rem 1.3rem; border-radius: 8px; background: var(--brass);
+  color: var(--night); font-weight: 700; text-decoration: none; }
+.join-button:hover { background: var(--brass-light); color: var(--night); }
+.join-help { padding-left: 1.2rem; }
+.join-help li { margin-bottom: 0.4rem; }
+.copy.join-link { text-decoration: none; display: inline-block; padding: 0 0.45rem; border-radius: 6px; }
+
 .try-play .play-downloads .release[hidden] { display: none; }   /* no release yet: no empty box */
 
 /* Overview: Plug & Play inside the "try it now" box, under its two lines: the

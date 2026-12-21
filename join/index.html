@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- The invite page loads only its own files. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Join a Naval Promod server</title>
+<meta name="description" content="Opens Naval Action Promod and joins this server.">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<!-- Link previews (Discord and the like). The server's address is in the
+     link's #fragment, which previews and the web server never see. -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Naval Promod">
+<meta property="og:title" content="Join a Naval Promod server">
+<meta property="og:description" content="Click to open Naval Action Promod and join this server. The game asks before joining.">
+<meta property="og:image" content="https://navalpromod.org/images/promod-banner.png">
+<meta name="theme-color" content="#c9a45c">
+<link rel="stylesheet" href="../style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ctext x='16' y='25' font-size='26' text-anchor='middle' fill='%23c9a45c'%3E%E2%9A%93%3C/text%3E%3C/svg%3E">
+</head>
+<body class="join-page">
+<!-- An invite: https://navalpromod.org/join/#host:port (or ?host:port).
+     Chat apps make https links clickable but not navalpromod:// ones, so
+     this page hands the address to the game's navalpromod:// link. It
+     checks the address first (joinlink.js), builds the link itself, and
+     never takes anything else from the address bar: no password, no path. -->
+<main class="join-card">
+  <h1>Naval Promod</h1>
+  <div id="join-ok" hidden>
+    <p class="join-lead">Join the server <code id="join-address"></code></p>
+    <p><a id="join-open" class="join-button" href="#">Open in Naval Action Promod</a></p>
+    <p class="muted small">Your browser may ask whether to open Naval Action Promod. The game then asks before it joins,
+      and asks for the server's password if it has one. The link never carries a password.</p>
+    <h2>Nothing happened?</h2>
+    <ul class="join-help">
+      <li>Promod isn't installed yet: <a href="../#overview">install it</a>. The installer sets these links up.</li>
+      <li>On Linux, start the game from Steam if it isn't running: it asks to join once it is up.</li>
+      <li>Or join by hand: in the game's server browser, put <code id="join-direct"></code>
+        <button type="button" class="copy" id="join-copy">Copy</button> in Direct connect.</li>
+    </ul>
+  </div>
+  <div id="join-bad" hidden>
+    <p class="join-lead">This invite has no server address.</p>
+    <p class="muted">An invite looks like <code>https://navalpromod.org/join/#203.0.113.7:27960</code>.
+      Find servers in the <a href="../#servers">server browser</a>.</p>
+  </div>
+  <noscript><p>This page needs JavaScript to open the game. Join by address in the game's server browser instead.</p></noscript>
+</main>
+<script src="../joinlink.js"></script>
+<script src="join.js"></script>
+</body>
+</html>

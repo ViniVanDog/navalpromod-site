@@ -12,14 +12,20 @@
   // pace (a branch of a GitHub repository, read through
   // raw.githubusercontent.com): the page reads those and never contacts a
   // master. The address ends with a slash. ?master= in the address (a local
-  // preview) asks that master instead.
+  // preview, below) asks that master instead.
   // A folder address: https, or http on this machine (a preview); ends in /.
   const folder = (value) => typeof value === 'string' &&
     /^(https:\/\/[^\s/]+|http:\/\/(127\.0\.0\.1|localhost)(:\d+)?)(\/[^\s]*)?\/$/.test(value) ? value : '';
-  const snapshot = params.get('master') ? '' : folder(settings.snapshot);
-  // From a snapshot, a download button only links where the project's
-  // installers live: an address starting with this one. Anything else in a
-  // snapshot's release.json is not linked.
+  // ?master= is for a local preview only: a master on this machine. Any
+  // other address is ignored, so a link to this page can't make it show
+  // someone else's server list, release notes or download buttons.
+  const previewMaster = (value) => typeof value === 'string' &&
+    /^https?:\/\/(127\.0\.0\.1|localhost)(:\d{1,5})?$/i.test(value) ? value : '';
+  const override = previewMaster(params.get('master'));
+  const snapshot = override ? '' : folder(settings.snapshot);
+  // A download button links a file's address from the signed release note
+  // ("downloads", written by sign_release.py) only when it starts with this
+  // one, where the project's installers live. Anything else is not linked.
   const downloadsFrom = folder(settings.downloads);
   // A snapshot older than this is shown with a warning: the master has not
   // published since.
@@ -33,8 +39,7 @@
   const timeoutMs = 8000;
 
   function masterList() {
-    const override = params.get('master');
-    if (override && /^https?:\/\/[^\s/?#]+$/i.test(override)) return [override];
+    if (override) return [override];
     return (settings.masters || []).filter((m) => /^https?:\/\/[^\s/?#]+$/i.test(m));
   }
   const masters = masterList();
@@ -97,6 +102,17 @@
 
   let servers = [];
   let lastUpdate = null;
+  // The Promod version and game build players should have (versions.js):
+  // the latest release's once it is read, else what most servers run.
+  const versions = window.PromodVersions || null;
+  let releaseVersion = null;
+  let reference = null;
+  const versionTags = {
+    promod: ['Other Promod version', 'This server runs another Promod version than the current one: the game shows it greyed out, '
+      + 'and one side has to update before you can join.'],
+    game: ['Other game build', 'This server\'s game data comes from another Naval Action build than the current one: '
+      + 'the game shows it greyed out until both are on the same build.'],
+  };
 
   // A server's country (ISO 3166 two letters, when the master sends one) as
   // its flag: the two regional-indicator letters that systems draw as a flag
@@ -142,6 +158,8 @@
       changed: Array.isArray(ruleset.changed) ? ruleset.changed.filter((c) => typeof c === 'string').slice(0, 16) : [],
       official: server.official === true,
       version: str(server.version, 16),
+      protocol: versions ? versions.protocol(server.protocol) : 0,
+      gameBuild: versions ? versions.build(server.gameBuild) : '',
       endpoint: (address.includes(':') ? '[' + address + ']' : address) + ':' + port,
     };
   }
@@ -212,6 +230,12 @@
     title.append(document.createTextNode(s.name));
     if (s.password) title.append(el('span', 'tag', 'Password'));
     if (s.steam) title.append(el('span', 'tag', 'Steam check'));
+    const other = versions ? versions.mismatch(s, reference) : '';
+    if (other) {
+      const tag = el('span', 'tag tag-warn', versionTags[other][0]);
+      tag.title = versionTags[other][1];
+      title.append(tag);
+    }
     if (s.motd) title.title = s.motd;
     name.append(title);
     tr.append(name);
@@ -241,6 +265,18 @@
 
     const address = el('td', 'address');
     address.append(el('code', '', s.endpoint), copyButton(s.endpoint));
+    // The invite page (join/): it opens the game, and says what to do when
+    // nothing opens. A browser drops a navalpromod:// link in silence when
+    // Promod isn't installed, so the button doesn't use one itself.
+    const invite = window.PromodLink && window.PromodLink.invite(s.endpoint, 'join/');
+    if (invite) {
+      const join = el('a', 'copy join-link', 'Join');
+      join.href = invite;
+      join.target = '_blank';
+      join.rel = 'noopener';
+      join.title = 'Open Naval Action Promod on this server (it asks before joining)';
+      address.append(join);
+    }
     tr.append(address);
     return tr;
   }
@@ -258,6 +294,7 @@
   }
 
   function render() {
+    reference = versions ? releaseVersion || versions.fromServers(servers) : null;
     fillFilter('filter-map', servers.map((s) => s.map));
     fillFilter('filter-set', servers.map((s) => s.mode));
     const filtered = $('filter-map').value || $('filter-set').value || $('hide-empty').checked;
@@ -325,15 +362,18 @@
 
   async function loadRelease() {
     const box = $('release');
-    let manifest, downloads;
+    let manifest;
     try {
       const body = demo ? sampleRelease() : await fromMasters('/v1/release');
       manifest = JSON.parse(body.manifest);
-      downloads = body.downloads && typeof body.downloads === 'object' ? body.downloads : null;
     } catch (_) {
       return;  // no release published, or no master: the steps below still apply
     }
     if (!manifest || typeof manifest !== 'object') return;
+    if (versions) {
+      releaseVersion = versions.fromRelease(manifest);
+      if (releaseVersion && servers.length) render();   // a failed list keeps its notice
+    }
     const head = el('div', 'release-head');
     head.append(el('strong', '', 'Latest release ' + str(manifest.version, 16)));
     const date = Date.parse(manifest.published);
@@ -342,6 +382,10 @@
     // One button per installer, named by its system, with size and checksum under it.
     const systems = [[/win/i, 'Windows'], [/linux/i, 'Linux'], [/mac|osx|darwin/i, 'macOS']];
     const files = manifest.files && typeof manifest.files === 'object' ? manifest.files : {};
+    // Each file's address on GitHub, from the signed note (never from what
+    // the master adds beside it): absent when the release names none.
+    const signed = manifest.downloads && typeof manifest.downloads === 'object' && !Array.isArray(manifest.downloads)
+      ? manifest.downloads : {};
     const list = el('div', 'downloads');
     // Windows first, then Linux, then anything else.
     const rank = (name) => { const i = systems.findIndex(([re]) => re.test(name.slice(15))); return i < 0 ? systems.length : i; };
@@ -352,11 +396,12 @@
       const label = 'Download for ' + system;
       let button;
       const info = files[name] || {};
-      // From a snapshot, the release lists each installer's own address
-      // under downloads; only one under settings.downloads is linked.
-      const away = snapshot && downloads && typeof downloads[name] === 'string' ? downloads[name] : '';
-      const href = snapshot ? (downloadsFrom && away.startsWith(downloadsFrom) && !/\s/.test(away) ? away : '')
-        : (activeMaster && !demo ? activeMaster + '/v1/download/' + encodeURIComponent(name) : '');
+      // The signed GitHub address when it is under settings.downloads; else,
+      // reading a master directly, that master's own copy; from a snapshot,
+      // no link.
+      const away = typeof signed[name] === 'string' ? signed[name] : '';
+      const github = downloadsFrom && away.startsWith(downloadsFrom) && !/\s/.test(away) ? away : '';
+      const href = github || (!snapshot && activeMaster && !demo ? activeMaster + '/v1/download/' + encodeURIComponent(name) : '');
       if (href && !demo) {
         button = el('a', 'button download-button', label);
         button.href = href;
@@ -435,7 +480,7 @@
 
   function sample() {
     // Made-up servers on documentation addresses (RFC 5737), labelled as sample data.
-    const base = { protocol: 2, port: 27960, password: false, verifiedSteam: false, version: '0.1.0', official: true,
+    const base = { protocol: 3, port: 27960, password: false, verifiedSteam: false, version: '0.1.0', official: true,
                    motd: '', ruleset: { id: 'public', label: 'Public', modified: false, changed: [] } };
     const match = { id: 'match', label: 'Match 5v5', modified: false, changed: [] };
     const list = [
@@ -446,7 +491,7 @@
         official: false, ruleset: { id: 'public', label: 'Public', modified: true, changed: ['format.roundMinutes'] } }],
       ['198.51.100.23', 'Frigate League', 'DE', 'EU', 10, 10, 'Santa Catarina', 'Frigates', 'active', match],
       ['203.0.113.88', 'Powder Monkeys', 'GB', 'EU', 6, 16, 'São Luís', 'Coastal', 'bans'],
-      ['192.0.2.12', 'Rookie Harbour', 'PL', 'EU', 2, 16, 'Santa Catarina', 'Coastal', 'waiting'],
+      ['192.0.2.12', 'Rookie Harbour', 'PL', 'EU', 2, 16, 'Santa Catarina', 'Coastal', 'waiting', null, { protocol: 2, version: '0.0.9' }],
       ['198.51.100.61', 'Line of Battle', 'FR', 'EU', 9, 16, 'Baía de Todos os Santos', 'Line', 'active'],
       ['203.0.113.140', 'Quiet Anchorage', 'ES', 'EU', 0, 16, 'Baía de Todos os Santos', 'Coastal', 'waiting'],
       ['192.0.2.77', 'Raking Fire', 'US', 'NA South', 4, 16, 'Recife', 'Frigates', 'draft'],
