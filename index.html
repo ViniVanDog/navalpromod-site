@@ -5,7 +5,7 @@
 <!-- What the page may load: its own files, the data files the master publishes
      (config.js snapshot), the masters in config.js, and a master on this machine
      for a preview. Change connect-src with config.js (test_site_snapshot.py checks). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; media-src 'self'; connect-src 'self' https://raw.githubusercontent.com https://master.navalpromod.org http://127.0.0.1:* http://localhost:* https://127.0.0.1:* https://localhost:*; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; frame-src https://www.youtube-nocookie.com; connect-src 'self' https://raw.githubusercontent.com https://master.navalpromod.org http://127.0.0.1:* http://localhost:* https://127.0.0.1:* https://localhost:*; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Naval Promod</title>
 <meta name="description" content="Naval Action as a decentralised competitive game. Anyone can run a server; a master server only keeps the list of them.">
@@ -74,10 +74,10 @@
           <p>Every round is a new set, a new map and a fleet your team drafts on the spot:
             <a href="#details">read the complete ruleset</a>.</p>
           </div>
-          <!-- The demo: a plain link to the file; app.js opens it over the page instead. -->
-          <a class="demo-card" id="demo-open" href="media/promod-demo.mp4">
+          <!-- The demo: a plain link to YouTube; app.js plays it over the page instead. -->
+          <a class="demo-card" id="demo-open" href="https://www.youtube.com/watch?v=Gozc4I_uH28" rel="noreferrer">
             <img src="media/promod-demo.jpg" width="1280" height="720" alt="">
-            <span class="demo-label"><span aria-hidden="true">▶</span> Watch the demo <span class="demo-time">2:43</span></span>
+            <span class="demo-label"><span aria-hidden="true">▶</span> Watch the demo <span class="demo-time">2:54</span></span>
           </a>
           </div>
           <!-- Plug & Play: the installers (app.js fills them from the master) and four steps. -->
@@ -2406,9 +2406,10 @@ GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA).</pre>
 </main>
 
 
-<!-- Nothing of the video is loaded until it is opened. -->
-<dialog id="demo-dialog" class="demo-dialog" aria-label="Naval Promod demo">
-  <video id="demo-video" controls playsinline preload="none" poster="media/promod-demo.jpg" src="media/promod-demo.mp4"></video>
+<!-- Nothing of YouTube is loaded until the demo is opened: app.js puts the player in #demo-frame then,
+     and takes it out again on close. -->
+<dialog id="demo-dialog" class="demo-dialog" aria-label="Naval Promod demo" data-youtube="Gozc4I_uH28">
+  <div id="demo-frame" class="demo-frame"></div>
   <p class="demo-note"><strong>Filmed with a scripted captain</strong>: it fires without aiming down the sights. When you play,
     you aim with the sights yourself, as in Naval Action.</p>
   <button type="button" class="demo-close" id="demo-close" aria-label="Close the demo">✕</button>

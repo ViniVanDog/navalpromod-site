@@ -540,19 +540,27 @@
     $('hide-empty').checked = false;
     render();
   });
-  // The demo opens over the page; without <dialog> its link just opens the file.
-  const dialog = $('demo-dialog'), video = $('demo-video');
-  if (dialog && video && typeof dialog.showModal === 'function') {
+  // The demo plays over the page in YouTube's privacy-enhanced player (no cookies until it plays); without
+  // <dialog> its link just opens YouTube. The player is made on open and removed on close, so nothing of
+  // YouTube loads for a visitor who never opens it, and closing stops the sound.
+  const dialog = $('demo-dialog'), frame = $('demo-frame');
+  if (dialog && frame && typeof dialog.showModal === 'function') {
     $('demo-open').addEventListener('click', (event) => {
       if (event.ctrlKey || event.metaKey || event.shiftKey) return;   // a new tab, as asked
       event.preventDefault();
+      const player = document.createElement('iframe');
+      player.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(dialog.dataset.youtube)}?autoplay=1&rel=0&playsinline=1`;
+      player.title = 'Naval Promod demo';
+      player.allow = 'autoplay; encrypted-media; fullscreen; picture-in-picture';
+      player.allowFullscreen = true;
+      // The page sends no referrer, but YouTube's player refuses to start without one: only our address.
+      player.referrerPolicy = 'strict-origin-when-cross-origin';
+      frame.replaceChildren(player);
       dialog.showModal();
-      const started = video.play();
-      if (started) started.catch(() => {});   // not allowed to start by itself: the controls are there
     });
     $('demo-close').addEventListener('click', () => dialog.close());
     dialog.addEventListener('click', (event) => { if (event.target === dialog) dialog.close(); });
-    dialog.addEventListener('close', () => video.pause());
+    dialog.addEventListener('close', () => frame.replaceChildren());
   }
   loadServers().then(loadRelease).then(loadPeak);
   setInterval(() => { if (!document.hidden) loadServers(); }, refreshMs);
