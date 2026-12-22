@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Builds the website's Docs tab from the docs/ folder of the code repository.
 
-    python3 tools/site_docs.py --docs ../naval-promod/docs           write the tab into index.html
-    python3 tools/site_docs.py --docs ../naval-promod/docs --check   exit 1 if it is out of date
+    python3 tools/site_docs.py --docs ../navalpromod-release/docs           write the tab into index.html
+    python3 tools/site_docs.py --docs ../navalpromod-release/docs --check   exit 1 if it is out of date
 
 The guides are edited in the code repository; this copies them here. The tab
 sits between the `docs:start` and `docs:end` comments of index.html: a menu,

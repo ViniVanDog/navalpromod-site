@@ -8,7 +8,7 @@ The Docs tab is the exception. Its guides are edited in the code repository's
 `docs/` folder and copied here with Python 3:
 
 ```sh
-python3 tools/site_docs.py --docs ../naval-promod/docs
+python3 tools/site_docs.py --docs ../navalpromod-release/docs
 ```
 
 ## Preview
