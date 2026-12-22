@@ -61,7 +61,7 @@
           never depended on one company's servers.</p>
         <ul class="ticks">
           <li><strong>Open source:</strong> the client and server code is public on
-            <a href="https://github.com/ViniVanDog/navalpromod" target="_blank" rel="noopener">GitHub</a>, so anyone can
+            <a href="https://github.com/ViniVanDog/naval-promod" target="_blank" rel="noopener">GitHub</a>, so anyone can
             check what runs on their PC and how the server decides every shot.</li>
           <li><strong>Decentralised:</strong> each host runs and moderates their own server. If the
             project's master server goes away, players still join by address and from their Favourites.</li>
@@ -627,8 +627,8 @@ no upgrade or book slot.</p>
 <h2 id="docs/players/game-rules/battle">Battle<a class="anchor" href="#docs/players/game-rules/battle" aria-label="Link to this section">#</a></h2>
 <ul>
 <li><p><strong>The clock.</strong> Each ship sunk adds half the time since the previous sinking (the first one counts from the start); ships sunk together share one extension. Struck ships add nothing. For example, if the first ship sinks six minutes in, the clock gains three minutes.</p></li>
-<li><p><strong>Starting positions.</strong> Each round starts from a new formation the server draws: line ahead, line abreast, echelon, a block or a loose group, with its own spacing and distance. The other team gets the same layout mirrored across the wind, so neither side starts upwind of the other.</p></li>
-<li><p><strong>Daylight.</strong> Every round is fought in daylight. The sun moves between 9:00 and 16:00 and turns back before it sets, from a starting hour the server picks (a host can hold it at one hour instead).</p></li>
+<li><p><strong>Starting positions.</strong> Each round starts from a new formation the server draws: line ahead, line abreast, echelon, a block or a loose group, with ships 2 to 3 hull lengths apart and the teams 400 to 800 m apart. The other team gets the same layout mirrored across the wind, so neither side starts upwind of the other.</p></li>
+<li><p><strong>Daylight.</strong> Every round is fought in daylight. The sun moves between 9:00 and 16:00 and turns back before it sets, from a starting hour the server picks.</p></li>
 <li><p><strong>Winning.</strong> Sinking every enemy ship wins at once. When the clock runs out, the team that lost fewer ships wins; with equal losses, the team that dealt more damage to enemy ships (hull, sails and masts; crew doesn't count), as the scoreboard shows it in whole points. A round with no ship lost, or with equal losses and equal damage on the scoreboard, is a draw.</p></li>
 <li><p><strong>No friendly fire.</strong> Your shots pass through allied ships without
 harming them, and allies who collide do each other no damage.</p></li>
@@ -667,6 +667,7 @@ server moves on to the next set.</p></li>
 <tr><td>Gun dispersion</td><td>×0.8</td></tr>
 <tr><td>Captains per team to start a round</td><td>Match: 5, then everyone presses Ready (or 120 s after half are ready); Public: 1</td></tr>
 <tr><td>Players on the server</td><td>16</td></tr>
+<tr><td>Bots, where a server has them</td><td>skill 0.7 of 1, give or take 0.1; at most 2 chase one player; they never repair</td></tr>
 </tbody></table></div>
 <h3 id="docs/players/game-rules/where-these-numbers-come-from">Where these numbers come from<a class="anchor" href="#docs/players/game-rules/where-these-numbers-come-from" aria-label="Link to this section">#</a></h3>
 <p>The game client carries only part of the battle rules, so some of these
@@ -925,17 +926,8 @@ advice.</p>
 <tbody>
 <tr><td><code>ruleset</code></td><td><code>public</code></td><td>How Promod plays on your server: <code>public</code> or <code>match</code>, or one of your own. See <a href="#docs/hosts/hosting-a-server/rulesets">Rulesets</a> below.</td></tr>
 <tr><td><code>maps</code></td><td>empty</td><td>Only these arenas, separated by commas. Empty: all of them.</td></tr>
-<tr><td><code>allow_preview</code></td><td><code>on</code></td><td>Offer arenas still marked as preview. Every arena in the current pack is, so leave it on.</td></tr>
-<tr><td><code>bots</code></td><td><code>off</code></td><td><code>fill</code>: every drafted hull no captain claims sails with a bot captain (<code>[BOT] &lt;ship&gt;</code>, the hull's default fitting), and one seated captain starts a round, whatever the ruleset's minimum per team. A captain whose ship is lost can take over a living bot of their team. Bots earn no career. <code>off</code>: every ship is a player's.</td></tr>
-<tr><td><code>bot_skill</code></td><td><code>0.7</code></td><td>How sharp the bots are, <code>0</code> to <code>1</code>: how fast they decide, how far their shots stray, and which tactics they use.</td></tr>
-<tr><td><code>bot_skill_spread</code></td><td><code>0.1</code></td><td>Each bot plays at <code>bot_skill</code> give or take up to this much (<code>0</code> to <code>0.5</code>), so the bots in one battle aren't all alike. <code>0</code>: all at <code>bot_skill</code>.</td></tr>
-<tr><td><code>bot_max_on_player</code></td><td><code>2</code></td><td>At most this many bots chase one player while another enemy is left, so a lone player isn't hunted by a whole side. <code>0</code>: no limit.</td></tr>
-<tr><td><code>bot_repairs</code></td><td><code>off</code></td><td><code>on</code>: bots use their repair kits, with the same kits, cooldowns and rules as players. <code>off</code>: only players repair.</td></tr>
-<tr><td><code>daylight</code></td><td><code>sweep</code></td><td>How every round stays in daylight. <code>sweep</code>: the clock runs back and forth between 9:00 and 16:00, starting at a random point, so the sun moves but never sets. <code>hold</code>: each round is held at one random hour between them, if the sweeping light looks wrong in game.</td></tr>
-<tr><td><code>spawn_random</code></td><td><code>on</code></td><td><code>on</code>: each round the server draws one starting layout (line ahead, line abreast, echelon, a compact block or a loose group) and mirrors it for the other team across the wind, so both start equally upwind and at the same angle to the wind. <code>off</code>: both teams start in line ahead, side by side.</td></tr>
-<tr><td><code>spawn_distance_min</code>, <code>spawn_distance_max</code></td><td><code>400</code>, <code>800</code></td><td>Metres between the two teams' centres. The server opens it further only if two enemies would start closer than three hull lengths.</td></tr>
-<tr><td><code>spawn_gap_min</code>, <code>spawn_gap_max</code></td><td><code>2</code>, <code>3</code></td><td>Gap between ships in a formation, in lengths of the longest hull (at least 1.5).</td></tr>
-<tr><td><code>spawn_angle</code></td><td><code>45</code></td><td>How far, in degrees, the teams' heading may turn away from straight at the enemy (0 to 90).</td></tr>
+<tr><td><code>allow_preview</code></td><td><code>on</code></td><td>Offer arenas still marked as preview. Every arena in the current pack is, so leave it on: with <code>off</code> the server only accepts finished arenas and won't start with this pack.</td></tr>
+<tr><td><code>bots</code></td><td><code>off</code></td><td><code>fill</code>: every drafted hull no captain claims sails with a bot captain (<code>[BOT] &lt;ship&gt;</code>, the hull's default fitting), and one seated captain starts a round, whatever the ruleset's minimum per team. A captain whose ship is lost can take over a living bot of their team. Bots earn no career. How they play is set in the ruleset (<code>battle.botSkill</code> and the rest). <code>off</code>: every ship is a player's.</td></tr>
 <tr><td><code>visitors_watch</code></td><td><code>off</code></td><td>Whether players who aren't sailing in the round may watch it live. Off: only captains whose ship sank, and only their own team. A visitor sees every ship and could tell a team where its enemies are, so turn it on only for casters or friendly servers.</td></tr>
 <tr><td><code>ready_up_timeout</code></td><td><code>120</code></td><td>Under a ready-up ruleset: once both teams are full and at least half the captains are ready, the draft starts after this many seconds even if some never click Ready (0 = wait for everyone; at most 3600).</td></tr>
 </tbody></table></div>
@@ -1032,36 +1024,45 @@ missing one, an unknown one or one out of range, and names it.</p></li>
 <code>nostalgia_sailing.tsv</code>): those can't be replaced any more. Put the values
 you changed in them into <code>ruleset.json</code> instead.</p>
 <div class="table-wrap"><table>
-<thead><tr><th>Value in <code>ruleset.json</code></th><th>Allowed</th><th>What it does</th></tr></thead>
+<thead><tr><th>Value in <code>ruleset.json</code></th><th>Allowed</th><th>Match</th><th>Public</th><th>What it does</th></tr></thead>
 <tbody>
-<tr><td><code>format.minPerTeam</code></td><td>1–5</td><td>Captains each team needs before a round starts.</td></tr>
-<tr><td><code>format.readyUp</code></td><td><code>true</code>, <code>false</code></td><td><code>true</code>: once both teams are full, the draft waits until every captain presses Ready, or, once at least half have, for <code>[server] ready_up_timeout</code> seconds.</td></tr>
-<tr><td><code>format.roundMinutes</code></td><td>1–60</td><td>The battle clock at the start of a round, before extensions.</td></tr>
-<tr><td><code>format.intermission</code></td><td>3–300</td><td>Seconds of scoreboard between rounds.</td></tr>
-<tr><td><code>sailing.model</code></td><td><code>nostalgia</code>, <code>legacy</code></td><td><code>nostalgia</code>: the game's retired sailing values. <code>legacy</code>: today's client values.</td></tr>
-<tr><td><code>sailing.heelScale</code></td><td>above 0, up to 10</td><td>How far ships heel.</td></tr>
-<tr><td><code>sailing.sailRateScale</code></td><td>above 0, up to 10</td><td>How fast sails are set and taken in.</td></tr>
-<tr><td><code>battle.floodingScale</code></td><td>above 0, up to 10</td><td>How fast leaks take in water.</td></tr>
-<tr><td><code>battle.cannonFlightScale</code></td><td>above 0, up to 5</td><td>Shell flight time.</td></tr>
-<tr><td><code>battle.cannonDispersionScale</code></td><td>above 0, up to 2</td><td>Gun spread.</td></tr>
-<tr><td><code>battle.fireChanceScale</code></td><td>0–10</td><td>Chance a hit starts a fire (0 = no fires).</td></tr>
-<tr><td><code>battle.repairUses</code></td><td>0–100</td><td>Full repairs in each hull, sail and crew kit.</td></tr>
+<tr><td><code>format.minPerTeam</code></td><td>1–5</td><td>5</td><td>1</td><td>Captains each team needs before a round starts.</td></tr>
+<tr><td><code>format.readyUp</code></td><td><code>true</code>, <code>false</code></td><td><code>true</code></td><td><code>false</code></td><td><code>true</code>: once both teams are full, the draft waits until every captain presses Ready, or, once at least half have, for <code>[server] ready_up_timeout</code> seconds.</td></tr>
+<tr><td><code>format.roundMinutes</code></td><td>1–60</td><td>15</td><td>15</td><td>The battle clock at the start of a round, before extensions.</td></tr>
+<tr><td><code>format.intermission</code></td><td>3–300</td><td>12</td><td>12</td><td>Seconds of scoreboard between rounds.</td></tr>
+<tr><td><code>sailing.model</code></td><td><code>nostalgia</code>, <code>legacy</code></td><td><code>nostalgia</code></td><td><code>nostalgia</code></td><td><code>nostalgia</code>: the game's retired sailing values. <code>legacy</code>: today's client values.</td></tr>
+<tr><td><code>sailing.heelScale</code></td><td>above 0, up to 10</td><td>0.5</td><td>0.5</td><td>How far ships heel.</td></tr>
+<tr><td><code>sailing.sailRateScale</code></td><td>above 0, up to 10</td><td>1.25</td><td>1.25</td><td>How fast sails are set and taken in.</td></tr>
+<tr><td><code>battle.floodingScale</code></td><td>above 0, up to 10</td><td>0.2</td><td>0.2</td><td>How fast leaks take in water.</td></tr>
+<tr><td><code>battle.cannonFlightScale</code></td><td>above 0, up to 5</td><td>1.5</td><td>1.5</td><td>Shell flight time.</td></tr>
+<tr><td><code>battle.cannonDispersionScale</code></td><td>above 0, up to 2</td><td>0.8</td><td>0.8</td><td>Gun spread.</td></tr>
+<tr><td><code>battle.fireChanceScale</code></td><td>0–10</td><td>0.25</td><td>0.25</td><td>Chance a hit starts a fire (0 = no fires).</td></tr>
+<tr><td><code>battle.repairUses</code></td><td>0–100</td><td>3</td><td>3</td><td>Full repairs in each hull, sail and crew kit.</td></tr>
 </tbody></table></div>
 <p>A factor of 1 means the battle server's own value.</p>
 <p>Optional values; left out, the Promod rules' own value
 (<a href="#docs/players/game-rules">Game rules</a>) applies:</p>
 <div class="table-wrap"><table>
-<thead><tr><th>Value in <code>ruleset.json</code></th><th>Allowed</th><th>What it does</th></tr></thead>
+<thead><tr><th>Value in <code>ruleset.json</code></th><th>Allowed</th><th>Match</th><th>Public</th><th>What it does</th></tr></thead>
 <tbody>
-<tr><td><code>format.banSeconds</code>, <code>format.pickSeconds</code>, <code>format.claimSeconds</code></td><td>5–300</td><td>Seconds for each ban, each pick, and each captain to take their ship.</td></tr>
-<tr><td><code>format.loadoutSeconds</code></td><td>30–900</td><td>Seconds to fit ships before the battle.</td></tr>
-<tr><td><code>format.hiddenBans</code></td><td><code>true</code>, <code>false</code></td><td><code>true</code>: each team's ban stays hidden until both teams have chosen; a ship both teams banned counts once. Left out: bans are shown as soon as they are chosen.</td></tr>
-<tr><td><code>format.banner</code></td><td><code>captain</code>, <code>rotating</code></td><td><code>captain</code>: one player drawn per team bans in every ban round. <code>rotating</code>: a new player is drawn each round. Left out: <code>rotating</code>. Either way, if that player leaves, the ban passes to the next teammate.</td></tr>
-<tr><td><code>format.banOrder</code></td><td><code>first</code>, <code>interleaved</code></td><td><code>first</code>: every ban round before the picks. <code>interleaved</code>: the ban rounds are spread between the picks; with two rounds, ban, two picks each, ban, the last three picks. A ship already picked can't be banned. Left out: <code>first</code>.</td></tr>
-<tr><td><code>battle.engageSeconds</code></td><td>0–1800</td><td>The engagement countdown: a ship must hit or be hit within this many seconds (0 = off).</td></tr>
-<tr><td><code>battle.engageGrace</code></td><td>0–1800</td><td>Seconds from the start before the countdown runs.</td></tr>
-<tr><td><code>battle.engageDamage</code></td><td>0–20</td><td>Structure (%) a ship loses every 10 s once its countdown runs out.</td></tr>
-<tr><td><code>battle.mercy</code></td><td>0–5</td><td>A team with no captains left that is down to its last ship gives up when the other side has at least this many afloat (0 = never).</td></tr>
+<tr><td><code>format.banSeconds</code>, <code>format.pickSeconds</code>, <code>format.claimSeconds</code></td><td>5–300</td><td>not set</td><td>not set</td><td>Seconds for each ban, each pick, and each captain to take their ship.</td></tr>
+<tr><td><code>format.loadoutSeconds</code></td><td>30–900</td><td>not set</td><td>not set</td><td>Seconds to fit ships before the battle.</td></tr>
+<tr><td><code>format.hiddenBans</code></td><td><code>true</code>, <code>false</code></td><td>not set</td><td>not set</td><td><code>true</code>: each team's ban stays hidden until both teams have chosen; a ship both teams banned counts once. Left out: bans are shown as soon as they are chosen.</td></tr>
+<tr><td><code>format.banner</code></td><td><code>captain</code>, <code>rotating</code></td><td><code>captain</code></td><td>not set</td><td><code>captain</code>: one player drawn per team bans in every ban round. <code>rotating</code>: a new player is drawn each round. Left out: <code>rotating</code>. Either way, if that player leaves, the ban passes to the next teammate.</td></tr>
+<tr><td><code>format.banOrder</code></td><td><code>first</code>, <code>interleaved</code></td><td>not set</td><td>not set</td><td><code>first</code>: every ban round before the picks. <code>interleaved</code>: the ban rounds are spread between the picks; with two rounds, ban, two picks each, ban, the last three picks. A ship already picked can't be banned. Left out: <code>first</code>.</td></tr>
+<tr><td><code>battle.engageSeconds</code></td><td>0–1800</td><td>not set</td><td>not set</td><td>The engagement countdown: a ship must hit or be hit within this many seconds (0 = off).</td></tr>
+<tr><td><code>battle.engageGrace</code></td><td>0–1800</td><td>not set</td><td>not set</td><td>Seconds from the start before the countdown runs.</td></tr>
+<tr><td><code>battle.engageDamage</code></td><td>0–20</td><td>not set</td><td>not set</td><td>Structure (%) a ship loses every 10 s once its countdown runs out.</td></tr>
+<tr><td><code>battle.mercy</code></td><td>0–5</td><td>not set</td><td>not set</td><td>A team with no captains left that is down to its last ship gives up when the other side has at least this many afloat (0 = never).</td></tr>
+<tr><td><code>battle.daylight</code></td><td><code>sweep</code>, <code>hold</code></td><td><code>sweep</code></td><td><code>sweep</code></td><td>How every round stays in daylight. <code>sweep</code>: the clock runs back and forth between 9:00 and 16:00 from a random point, so the sun moves but never sets. <code>hold</code>: each round is held at one random hour between them. Left out: <code>sweep</code>.</td></tr>
+<tr><td><code>battle.spawnRandom</code></td><td><code>true</code>, <code>false</code></td><td><code>true</code></td><td><code>true</code></td><td><code>true</code>: each round the server draws one starting layout (line ahead, line abreast, echelon, a block or a loose group) and mirrors it for the other team across the wind, so both start equally upwind and at the same angle to the wind. <code>false</code>: both teams start in line ahead, side by side. Left out: <code>true</code>.</td></tr>
+<tr><td><code>battle.spawnDistanceMin</code>, <code>battle.spawnDistanceMax</code></td><td>100–5000, min first</td><td>400, 800</td><td>400, 800</td><td>Metres between the two teams' centres. The server opens it further only if two enemies would start closer than three hull lengths. Left out: 400 and 800.</td></tr>
+<tr><td><code>battle.spawnGapMin</code>, <code>battle.spawnGapMax</code></td><td>1.5–10, min first</td><td>2, 3</td><td>2, 3</td><td>Gap between ships in a formation, in lengths of the longest hull. Left out: 2 and 3.</td></tr>
+<tr><td><code>battle.spawnAngle</code></td><td>0–90</td><td>45</td><td>45</td><td>How far, in degrees, the teams' heading may turn away from straight at the enemy. Left out: 45.</td></tr>
+<tr><td><code>battle.botSkill</code></td><td>0–1</td><td>0.7</td><td>0.7</td><td>How sharp the bots are (with <code>[server] bots = fill</code>): how fast they decide, how far their shots stray, and which tactics they use. Left out: 0.7.</td></tr>
+<tr><td><code>battle.botSkillSpread</code></td><td>0–0.5</td><td>0.1</td><td>0.1</td><td>Each bot plays at <code>battle.botSkill</code> give or take up to this much, so the bots in one battle aren't all alike (0 = all the same). Left out: 0.1.</td></tr>
+<tr><td><code>battle.botMaxOnPlayer</code></td><td>0–25</td><td>2</td><td>2</td><td>At most this many bots chase one player while another enemy is left (0 = no limit). Left out: 2.</td></tr>
+<tr><td><code>battle.botRepairs</code></td><td><code>true</code>, <code>false</code></td><td><code>false</code></td><td><code>false</code></td><td><code>true</code>: bots use their repair kits, with the same kits, cooldowns and rules as players. Left out: <code>false</code>.</td></tr>
 </tbody></table></div>
 <p>Values for one battle set go under <code>sets</code>, by the set's id (<code>line</code>,
 <code>frigates</code>, <code>coastal</code>):</p>
@@ -1312,7 +1313,7 @@ folder has a <code>class_rules.json</code>, <code>draft_rules.json</code>, <code
 the file and put the values you had changed in <code>ruleset.json</code> (Rulesets,
 above). Which books, perks, upgrades and guns there are can't be changed
 any more; how strong they are can.</p>
-<p>If Game-Labs ever updates Naval Action, Promod needs a new release made from
+<p>If Naval Action is ever updated, Promod needs a new release made from
 the new game build. Your server's game data comes from one build and every
 player's copy from another, so the two must match: the server list greys out
 a server on another build, and a join from another build is refused. Players'
@@ -1443,14 +1444,8 @@ plays it: sailing (NOSTALGIA table by default), gunnery, damage, leaks,
 fire, repairs, surrender, results. The listener writes a result file
 stamped with the round's generation; a stale result is ignored.</li>
 <li>The battle server rolls every shot's spread and flies every ball; a
-client only sends its aim. That aim is checked too (<code>enforce_aim</code>,
-<code>gun_max_elevation</code> in <code>local_battle.cpp</code>): per side the server keeps the
-angle and spread it last accepted, cuts a turn to what the traverse speed
-allows since then, raises a spread claimed below what an honest aim could
-have settled to (each aimed shot resets it to the maximum), and fires a
-range beyond the guns' top elevation, heel included, at that elevation,
-and snaps the gun focus to the aim distance, 100 m or 250 m. Honest
-shots pass unchanged; a modified client's are rewritten silently.</li>
+client only sends its aim, and the server checks that too: an aim no
+honest client could have is corrected before the shot is fired.</li>
 <li>A hull no captain claims is left out unless <code>[server] bots = fill</code> seats a
 bot captain in it (below); a captain's uncontrolled ship keeps its helm.</li>
 <li>State in <code>state/</code>: careers, settled rounds and rotation (SQLite), plus
@@ -1510,8 +1505,8 @@ no <code>bans</code> block of its own (with <code>banPool</code>); every shipped
 <li><code>crossTeamMirrors</code>: not read. Both teams may always pick the same ship;
 a team can't take one ship twice.</li>
 </ul>
-<p>The frozen Python lobby (<code>promod_server/drafting.py</code>) still reads
-<code>pickOrder</code>, so the key stays until that lobby is removed.</p>
+<p>The Python draft module the tools use (<code>promod_server/drafting.py</code>) still
+reads <code>pickOrder</code>, so the key stays.</p>
 <p>Shipped: <code>public</code> (1 per team, no ready-up) and <code>match</code> (5 per team,
 ready-up). Bots are a server setting, not a ruleset: <code>[server] bots = fill</code>
 seats a bot captain (the battle server's ship AI, <code>bot_*</code> in
@@ -1565,7 +1560,10 @@ file's sha256 and size) and signs it with the project's release key (RSA
 private key stays on the maintainer's machine; the public half is
 <code>src/server/release-key.pub.pem</code> and <code>src/client/loader/ReleaseKey.cs</code>. A
 master given the folder serves it (<code>/v1/release</code>, <code>/v1/download/&lt;name&gt;</code>)
-and tells lobbies <code>latest</code> in its replies (<a href="#docs/devs/master-server-protocol/releases">Master server
+and tells lobbies <code>latest</code> in its replies. Signed with <code>--download-base</code>
+(<code>PROMOD_DOWNLOAD_BASE</code> in <code>release.sh</code>), the manifest also gives each file's
+address in a GitHub release; clients and servers download from there first
+and from the master when that fails or the bytes don't match (<a href="#docs/devs/master-server-protocol/releases">Master server
 protocol</a>).</p>
 <ul>
 <li><strong>Client:</strong> <code>Updater</code> asks the masters at start and every 6 hours outside
@@ -1710,7 +1708,7 @@ What Promod changes in its copy, and why that is patched files rather
 than a loader that patches at run time: <a href="#docs/devs/game-file-changes">Game file changes</a>.</p>
 <h3 id="docs/devs/architecture/server-links">Server links<a class="anchor" href="#docs/devs/architecture/server-links" aria-label="Link to this section">#</a></h3>
 <p><code>navalpromod://host:port</code> opens the game on a server, as <code>cod4x://</code> does
-for CoD4X; <code>https://navalpromod.org/join/#host:port</code> (<code>site/join/</code>) is the
+for CoD4X; <code>https://navalpromod.org/join/#host:port</code> (the website's invite page) is the
 same link in a form chat apps make clickable. Any web page can fire a
 custom link, so the path from the click to the join is narrow:</p>
 <ol>
@@ -1761,7 +1759,7 @@ Make <code>gamedata/</code> from a Naval Action install with <code>tools/prepare
 <code>prepare.py</code>). A complete <code>gamedata/</code> folder is used instead of
 <code>gamedata.pak</code>; <code>python3 -m promod_server.datapack</code> packs it into
 <code>gamedata.pak</code>, and <code>src/tools/release.sh</code> does that for releases.</p>
-<p>If Game-Labs ever updates the game, <code>gamedata/</code> must be made again from the
+<p>If the game is ever updated, <code>gamedata/</code> must be made again from the
 new build and a new release shipped: the pack records the game build it came
 from, the client patcher refuses other builds, and servers and clients on
 different builds don't join each other (<a href="#docs/devs/architecture/versions">Versions</a>).</p>
@@ -2088,15 +2086,27 @@ release, as <code>src/tools/sign_release.py</code> signed it:</p>
 <pre><code class="language-json">{&quot;format&quot;: 1, &quot;version&quot;: &quot;0.2.0&quot;, &quot;protocol&quot;: 3, &quot;gameBuild&quot;: &quot;&lt;sha256&gt;&quot;,
  &quot;published&quot;: &quot;2026-12-20T10:00:00Z&quot;, &quot;notes&quot;: [&quot;…&quot;],
  &quot;files&quot;: {&quot;promod-install-win-x64.exe&quot;: {&quot;sha256&quot;: &quot;…&quot;, &quot;size&quot;: 46000000}, …}}</code></pre>
+<p>A release whose files are also published elsewhere, such as a GitHub
+release, lists each file's address there in the signed manifest
+(<code>sign_release.py --download-base</code>):</p>
+<pre><code class="language-json">&quot;downloads&quot;: {&quot;promod-install-win-x64.exe&quot;: &quot;https://github.com/OWNER/REPO/releases/download/v0.2.0/promod-install-win-x64.exe&quot;, …}</code></pre>
+<p>The game's updater and the server's <code>tools/update.sh</code> try that address first
+(https only, following its redirects to https only), and fetch the same file
+from the master's <code>/v1/download/&lt;name&gt;</code> when it fails, times out, is too large
+or does not match the signed sha256. Without <code>downloads</code> the master serves
+everything. Only the signed addresses are used: a list a master gives beside
+the manifest (for its website) is ignored by clients and servers.</p>
 <p><code>signature</code> is RSA PKCS#1 v1.5 over SHA-256 of those bytes, with the
 project's release key (3072 bits; the public half is
 <code>src/server/release-key.pub.pem</code>, and <code>ReleaseKey.cs</code> in the loader). No
 release yet: HTTP 404.</p>
 <p><code>GET /v1/download/&lt;name&gt;</code> serves a file the manifest lists, or
 <code>release.json</code> / <code>release.json.sig</code> themselves; any other name is 404.
-A master started with <code>--files-url &lt;https address&gt;</code> (the files live
-elsewhere, such as a GitHub release) answers 302 to that address plus the
-name instead, and needs only <code>release.json</code> and its <code>.sig</code> in its folder. A
+A master that is the fallback for a release with <code>downloads</code> keeps every
+file in its folder and serves the bytes itself. (A master started with
+<code>--files-url &lt;https address&gt;</code> answers 302 to that address plus the name
+instead, and needs only <code>release.json</code> and its <code>.sig</code>; it is then no
+fallback.) A
 master caps downloads at once (ours: 32; 503 above it).</p>
 <p>These are plain http: the bytes are trusted for their signature, not for the
 connection. Clients and servers accept a manifest only if the signature
@@ -2173,7 +2183,7 @@ Steam login), <code>BackendBattleAdapter.DoLeaveBattle</code> and
 <code>BackendMonitorAdapter.KickMe</code> (back to the browser, no backend),
 <code>FlagController.LoadDLCFlag</code> (any nation's flag, Promod's own flags),
 and the two battle HUD <code>Update</code>s (the lobby panel owns the mouse);</li>
-<li>the paths that report to Game-Labs, made to do nothing
+<li>the paths that report to the game's own servers, made to do nothing
 (<code>PhoneHomePatches.cs</code>): the bug reporter and its window, the Jira
 sender, <code>DxDiag</code>, and the localization sync.</li>
 </ul></li>
@@ -2214,7 +2224,7 @@ without the game.</li>
 reach Steam's folder; the installer refuses a reshaped method before the
 player plays; and a new game build is handled by the installer making the
 copy again and patching it (<code>Clone.Rebuild</code>). Revisit the loader if
-Game-Labs starts shipping builds often enough that waiting for a Promod
+the game starts getting builds often enough that waiting for a Promod
 release matters, starting with the hooks that only change behaviour
 (<code>DoLeaveBattle</code>, <code>KickMe</code>, the HUD <code>Update</code>s, <code>LoadDLCFlag</code>) and keeping
 <code>Attach</code> and the report cuts in the file.</p>
@@ -2225,7 +2235,7 @@ release matters, starting with the hooks that only change behaviour
 Copyright (C) 2026 the Promod contributors. Licensed under the GNU Affero
 General Public License, version 3 (see LICENSE).
 
-This project is not affiliated with or endorsed by Game-Labs. Naval Action is
+This project is not affiliated with or endorsed by any company. Naval Action is
 a trademark of its owner. Playing needs your own copy of Naval Action bought
 on Steam. This repository holds no game files, no game code and no game art;
 the client installer exports the interface art it shows from the player&#x27;s
