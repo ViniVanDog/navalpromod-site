@@ -2148,23 +2148,10 @@ pieces and draws it instead of the game's own height map
 <p>A client does not enter a battle until it has the pack. A failed download
 stays shown in the lobby and is retried at most every 5 s.</p>
 <h2 id="docs/devs/arena-packs/making-a-pack">Making a pack<a class="anchor" href="#docs/devs/arena-packs/making-a-pack" aria-label="Link to this section">#</a></h2>
-<p>Hosts use the released pack. To make one, start from a pack whose height map is
-a whole coast with the arenas on it:</p>
-<pre><code>pip install -r src/server/tools/requirements-pack.txt
-python3 src/server/tools/arena_pack.py --from &lt;coast pack&gt; --out src/server/arenas</code></pre>
-<p>Only the arenas of maps listed in <code>src/server/data/maps.json</code> go in the
-pack; the tool names the ones it leaves out (<code>--catalogue none</code> keeps them
-all). Pernambuco and Guararapes left the catalogue in December 2026, so a
-pack built from an older coast pack drops them.</p>
-<p>For each arena it keeps a box of land around the start (96 km for line
-battles, 80 km for frigates, 64 km for coastal). Boxes that touch become one
-piece, and land fades to sea over the last 6 pixels. Everything else becomes
-sea. The boxes keep their places on the canvas, so no start moves. At the end
-the tool checks that:</p>
-<ul>
-<li>the client's paste equals the server's height map;</li>
-<li>every start is clear water.</li>
-</ul>
+<p>A guide to making your own arena pack will come later. For now, use the pack
+that comes with the server: it is already in place and needs no setup.</p>
+<p><code>src/server/tools/arena_pack.py</code> built the released pack, but it starts from
+a map of the whole coast that isn't published.</p>
 <p>The coast heights come from GEBCO and Copernicus DEM GLO-30. See <a href="#docs/credits">NOTICE</a>.</p>
 </article>
 <article class="doc" id="docs/devs/game-file-changes" data-doc="devs/game-file-changes">
