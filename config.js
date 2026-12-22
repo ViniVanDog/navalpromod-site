@@ -27,5 +27,5 @@ window.PROMOD_SITE = {
   snapshot: 'https://raw.githubusercontent.com/ViniVanDog/navalpromod-data/data/',
   downloads: 'https://github.com/ViniVanDog/navalpromod-release/releases/download/',
   refreshSeconds: 120,
-  source: '',
+  source: 'https://github.com/ViniVanDog/navalpromod-release',
 };
