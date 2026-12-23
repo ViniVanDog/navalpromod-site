@@ -308,11 +308,21 @@ plays from its own copy.</p>
 <li>Download the installer for your system from the project page:
 <code>promod-install-win-x64.exe</code> for Windows, or <code>promod-install-linux-x64</code> for
 Linux (you play through Proton).</li>
-<li>Run it. It finds Naval Action in your Steam libraries by itself.</li>
-<li>Answer its one question: whether Promod may update itself. You can change this
-later in the game (see <a href="#docs/players/installing-the-client/updates">Updates</a>).</li>
-<li>When it finishes, start the game from the new <strong>Naval Action Promod</strong> shortcut on
-your desktop (Windows), or as shown under <a href="#docs/players/installing-the-client/linux">Linux</a>.</li>
+<li>Run it. It finds Naval Action in your Steam libraries by itself.
+<ul>
+<li><strong>Windows</strong> may say "Windows protected your PC", because the installer has no
+paid Microsoft signature. Click <strong>More info</strong>, then <strong>Run anyway</strong>.</li>
+<li><strong>Linux:</strong> open a terminal in the folder you downloaded it to and run
+<code>chmod +x promod-install-linux-x64</code>, then <code>./promod-install-linux-x64</code>.</li>
+</ul></li>
+<li>Confirm the language it found with Enter, or type the number of another one.
+Promod's own screens use it too.</li>
+<li>Choose whether Promod may update itself. You can change this later in the game
+(see <a href="#docs/players/installing-the-client/updates">Updates</a>).</li>
+<li>Wait for the bar to reach 100%. It copies the whole game, so this can take
+several minutes.</li>
+<li>Start the game from the new <strong>Naval Action Promod</strong> shortcut on your desktop
+(Windows), or as shown under <a href="#docs/players/installing-the-client/linux">Linux</a>.</li>
 </ol>
 <p>The installer makes a separate copy of the game in <code>Games\NavalPromod</code> on Windows or
 <code>~/Games/NavalPromod</code> on Linux. Your Steam install is left as it is. The copy's files
@@ -336,7 +346,8 @@ in a terminal:</p>
 <li><code>--game &lt;folder&gt;</code>: where Naval Action is, if the installer can't find it.</li>
 <li><code>--target &lt;folder&gt;</code>: where to put the Promod copy.</li>
 <li><code>--no-shortcut</code>: no desktop shortcut.</li>
-<li><code>--yes</code>: answer its questions without asking (automatic updates stay off).</li>
+<li><code>--yes</code>: ask nothing (automatic updates stay off, and Promod follows the game's
+language).</li>
 <li><code>--workers N</code>: on Linux the installer limits the game's background workers to 4,
 which keeps the frame rate up under Proton. This sets another number.</li>
 <li><code>--no-engine-patch</code>: leaves out the installer's frame rate fixes for the game engine.</li>
@@ -351,7 +362,7 @@ running the installer yourself without it gives the copy its own files.</li>
 know, at your own risk. Promod may not work on it, only the frame rate fixes it
 can find safely are made, and servers on the build Promod knows refuse you.</li>
 </ul>
-<p>What the installer does, step by step, is in
+<p>What it did is written to <code>NAPromod/install.log</code> in the copy. What the installer does, step by step, is in
 <a href="#docs/devs/architecture/the-installer">Architecture</a>.</p>
 <h2 id="docs/players/installing-the-client/linux">Linux<a class="anchor" href="#docs/players/installing-the-client/linux" aria-label="Link to this section">#</a></h2>
 <p>Add <code>Client.exe</code> in the copy to Steam as a non-Steam game and run it with
@@ -373,6 +384,30 @@ before shows while it answers, also when no master lists it. To join by
 address, fill in <strong>Direct connect</strong> at the bottom with the address and
 password your host gave you.</li>
 </ol>
+<h2 id="docs/players/installing-the-client/offline--lan">Offline / LAN<a class="anchor" href="#docs/players/installing-the-client/offline--lan" aria-label="Link to this section">#</a></h2>
+<p>The <strong>Offline / LAN</strong> tab runs a battle on your own computer, against bots
+or not, and anyone on your network may join it. It shows up by itself in
+their server list, marked <em>on your network</em>, a few seconds after it starts;
+<strong>Direct connect</strong> with the address the tab shows works too, for a network
+that doesn't pass the announcement on (some guest or office Wi-Fi keeps
+devices apart, and a firewall can drop it). A friend who joins during a
+round can take over a bot's ship at once. Nobody joins from the internet, password or not. The password is
+optional. With no network it still runs, for you alone. The first time, Windows may
+ask to let <code>promod-server.exe</code> and <code>promod-battle.exe</code> through: allow
+private networks, or friends can't join (you still can). The game itself
+listens for games on the network (UDP port 27955): Windows may ask about
+Naval Action once too; without it you won't see others' games in the
+list, and can still join them by address.</p>
+<p>Choose the ships and the map, then <strong>Start the battle</strong>. The server runs
+until you press <strong>Stop the server</strong> or close the game. It is never shown in
+the server list; for a public server, see
+<a href="#docs/hosts/hosting-a-server">Hosting a server</a>. Its careers and its log
+are in the copy's <code>NAPromod/local</code>.</p>
+<h2 id="docs/players/installing-the-client/settings">Settings<a class="anchor" href="#docs/players/installing-the-client/settings" aria-label="Link to this section">#</a></h2>
+<p><strong>Settings</strong>, at the top of the browser and in the battle panel (F8), changes
+the graphics quality, resolution, window, V-Sync, FPS limit, sound and
+language. Key bindings and the finer graphics options are in the game's own
+options, in a battle: <strong>Settings</strong>, then <strong>Key bindings and all options</strong>.</p>
 <h2 id="docs/players/installing-the-client/server-links">Server links<a class="anchor" href="#docs/players/installing-the-client/server-links" aria-label="Link to this section">#</a></h2>
 <p>A link such as <code>navalpromod://203.0.113.7:27960</code> opens the game and offers
 to join that server, as <code>cod4x://</code> links do for CoD4X. Chat apps such as
@@ -446,6 +481,10 @@ Promod servers don't take until there is a Promod release for it.</p>
 in Steam's folder and makes your copy again from it, in the same place. Servers
 update at their own pace: the browser shows a server on another build as
 "other game build" until it does.</p>
+<h2 id="docs/players/installing-the-client/language">Language<a class="anchor" href="#docs/players/installing-the-client/language" aria-label="Link to this section">#</a></h2>
+<p>Promod's screens use the language you confirmed in the installer. The game's own
+texts keep the language set in Naval Action. If you later change the language in
+the game's options, Promod follows that one. To pick again, use <strong>Settings</strong>.</p>
 <h2 id="docs/players/installing-the-client/your-profile">Your profile<a class="anchor" href="#docs/players/installing-the-client/your-profile" aria-label="Link to this section">#</a></h2>
 <p>Your nickname, flag, favourites and each ship's loadout (in the browser's
 Captain tab) are saved in the copy's <code>NAPromod/profile.json</code>. Each server keeps its own careers and
@@ -647,6 +686,13 @@ take over a living bot of your team: open the Promod panel and press
 kills count for the bot, not for your career. You can't strike its
 colours; leave, watch a teammate or lose the connection, and the bot
 sails it again.</p></li>
+<li><p><strong>Joining during a round.</strong> On servers with bots, a player who joins
+while a round is on needn't wait for the next one: press <strong>Take over</strong>
+on a living bot's row. They get that hull with their own fitting for it,
+where the bot was, and from then on sail it as a captain of the round
+(their kills are their own). The teams' players stay within one of each
+other, so the button may only work on the side with fewer players. They
+stay on that team for the next round.</p></li>
 <li><p><strong>Losing your connection.</strong> Your ship stays in the battle, holding its
 last helm and sails, and only its crew fights back (fires, leaks, pumps).
 Your seat is kept for the whole round: join the server again to take
@@ -667,7 +713,7 @@ server moves on to the next set.</p></li>
 <tr><td>Gun dispersion</td><td>×0.8</td></tr>
 <tr><td>Captains per team to start a round</td><td>Match: 5, then everyone presses Ready (or 120 s after half are ready); Public: 1</td></tr>
 <tr><td>Players on the server</td><td>16</td></tr>
-<tr><td>Bots, where a server has them</td><td>skill 0.7 of 1, give or take 0.1; at most 2 chase one player; they never repair</td></tr>
+<tr><td>Bots, where a server has them</td><td>skill 0.7 of 1, give or take 0.1; each player draws a fair share of them plus one; they aim as well as the player they fight, when that player aims better; their aim is never off by more than 2 % of the range (one sigma); they never repair</td></tr>
 </tbody></table></div>
 <h3 id="docs/players/game-rules/where-these-numbers-come-from">Where these numbers come from<a class="anchor" href="#docs/players/game-rules/where-these-numbers-come-from" aria-label="Link to this section">#</a></h3>
 <p>The game client carries only part of the battle rules, so some of these
@@ -827,6 +873,8 @@ a VPS.</li>
 carries the lobby, UDP carries the battle. If either is blocked, players
 either can't see the lobby or get stuck loading the battle.</li>
 </ul>
+<p>To play with friends on your home network you don't need this guide: the
+game's <strong>Offline / LAN</strong> tab starts a server for you.</p>
 <p>A Windows build exists (<code>promod-server-&lt;version&gt;-win-x64.zip</code>, run
 <code>promod-server.exe</code> in its <code>server</code> folder, nothing to install), but it has
 not yet been tried on a real Windows host. This guide covers Linux.</p>
@@ -927,8 +975,9 @@ advice.</p>
 <tr><td><code>ruleset</code></td><td><code>public</code></td><td>How Promod plays on your server: <code>public</code> or <code>match</code>, or one of your own. See <a href="#docs/hosts/hosting-a-server/rulesets">Rulesets</a> below.</td></tr>
 <tr><td><code>maps</code></td><td>empty</td><td>Only these arenas, separated by commas. Empty: all of them.</td></tr>
 <tr><td><code>allow_preview</code></td><td><code>on</code></td><td>Offer arenas still marked as preview. Every arena in the current pack is, so leave it on: with <code>off</code> the server only accepts finished arenas and won't start with this pack.</td></tr>
-<tr><td><code>bots</code></td><td><code>off</code></td><td><code>fill</code>: every drafted hull no captain claims sails with a bot captain (<code>[BOT] &lt;ship&gt;</code>, the hull's default fitting), and one seated captain starts a round, whatever the ruleset's minimum per team. A captain whose ship is lost can take over a living bot of their team. Bots earn no career. How they play is set in the ruleset (<code>battle.botSkill</code> and the rest). <code>off</code>: every ship is a player's.</td></tr>
+<tr><td><code>bots</code></td><td><code>off</code></td><td><code>fill</code>: every drafted hull no captain claims sails with a bot captain (<code>[BOT] &lt;ship&gt;</code>, the hull's default fitting), and one seated captain starts a round, whatever the ruleset's minimum per team. A captain whose ship is lost can take over a living bot of their team, and a player who joins during a round can take over a living bot's ship (keeping the teams' players within one of each other). Bots earn no career. How they play is set in the ruleset (<code>battle.botSkill</code> and the rest). <code>off</code>: every ship is a player's.</td></tr>
 <tr><td><code>visitors_watch</code></td><td><code>off</code></td><td>Whether players who aren't sailing in the round may watch it live. Off: only captains whose ship sank, and only their own team. A visitor sees every ship and could tell a team where its enemies are, so turn it on only for casters or friendly servers.</td></tr>
+<tr><td><code>network_only</code></td><td><code>off</code></td><td>On: joins only from this computer and private networks (a LAN), never from a public address. The game's own Offline / LAN server turns it on.</td></tr>
 <tr><td><code>ready_up_timeout</code></td><td><code>120</code></td><td>Under a ready-up ruleset: once both teams are full and at least half the captains are ready, the draft starts after this many seconds even if some never click Ready (0 = wait for everyone; at most 3600).</td></tr>
 </tbody></table></div>
 <p>Arena names are <code>&lt;map&gt;@&lt;set&gt;</code>, for example <code>santos@coastal</code>. The current
@@ -1034,6 +1083,8 @@ you changed in them into <code>ruleset.json</code> instead.</p>
 <tr><td><code>sailing.heelScale</code></td><td>above 0, up to 10</td><td>0.5</td><td>0.5</td><td>How far ships heel.</td></tr>
 <tr><td><code>sailing.sailRateScale</code></td><td>above 0, up to 10</td><td>1.25</td><td>1.25</td><td>How fast sails are set and taken in.</td></tr>
 <tr><td><code>battle.floodingScale</code></td><td>above 0, up to 10</td><td>0.2</td><td>0.2</td><td>How fast leaks take in water.</td></tr>
+<tr><td><code>battle.leakRepairScale</code></td><td>above 0, up to 100</td><td>2.5</td><td>2.5</td><td>How fast the Survival crew closes leaks at full speed (1 = the game's own values). Left out: 2.5.</td></tr>
+<tr><td><code>battle.leakRepairStopped</code></td><td>1–20</td><td>3</td><td>3</td><td>How many times faster leaks close when the ship is stopped. Left out: 3.</td></tr>
 <tr><td><code>battle.cannonFlightScale</code></td><td>above 0, up to 5</td><td>1.5</td><td>1.5</td><td>Shell flight time.</td></tr>
 <tr><td><code>battle.cannonDispersionScale</code></td><td>above 0, up to 2</td><td>0.8</td><td>0.8</td><td>Gun spread.</td></tr>
 <tr><td><code>battle.fireChanceScale</code></td><td>0–10</td><td>0.25</td><td>0.25</td><td>Chance a hit starts a fire (0 = no fires).</td></tr>
@@ -1061,8 +1112,10 @@ you changed in them into <code>ruleset.json</code> instead.</p>
 <tr><td><code>battle.spawnAngle</code></td><td>0–90</td><td>45</td><td>45</td><td>How far, in degrees, the teams' heading may turn away from straight at the enemy. Left out: 45.</td></tr>
 <tr><td><code>battle.botSkill</code></td><td>0–1</td><td>0.7</td><td>0.7</td><td>How sharp the bots are (with <code>[server] bots = fill</code>): how fast they decide, how far their shots stray, and which tactics they use. Left out: 0.7.</td></tr>
 <tr><td><code>battle.botSkillSpread</code></td><td>0–0.5</td><td>0.1</td><td>0.1</td><td>Each bot plays at <code>battle.botSkill</code> give or take up to this much, so the bots in one battle aren't all alike (0 = all the same). Left out: 0.1.</td></tr>
-<tr><td><code>battle.botMaxOnPlayer</code></td><td>0–25</td><td>2</td><td>2</td><td>At most this many bots chase one player while another enemy is left (0 = no limit). Left out: 2.</td></tr>
+<tr><td><code>battle.botMaxOnPlayer</code></td><td>0–25</td><td>0</td><td>0</td><td>A ceiling on the bots that chase one player. Without one, each player draws their fair share of the bots' side plus one (the bots' ships afloat over their enemies', rounded up: 2 in a 5 v 5, every bot against a last enemy) while another enemy is left (0 = no ceiling). Left out: 0.</td></tr>
 <tr><td><code>battle.botRepairs</code></td><td><code>true</code>, <code>false</code></td><td><code>false</code></td><td><code>false</code></td><td><code>true</code>: bots use their repair kits, with the same kits, cooldowns and rules as players. Left out: <code>false</code>.</td></tr>
+<tr><td><code>battle.botMatchAim</code></td><td><code>true</code>, <code>false</code></td><td><code>true</code></td><td><code>true</code></td><td><code>true</code>: once a player has fired five shots, a bot fighting them aims as well as that player does (their median aim gap), if that's better than the bot's own skill; it never aims worse than its skill, so missing on purpose doesn't help. Left out: <code>true</code>.</td></tr>
+<tr><td><code>battle.botMaxMiss</code></td><td>0–0.2</td><td>0.02</td><td>0.02</td><td>The most any bot misses by: its aim error (one sigma, as a share of the range) is never above this, whatever its skill (0 = no limit; never below 0.01). Left out: 0.02.</td></tr>
 </tbody></table></div>
 <p>Values for one battle set go under <code>sets</code>, by the set's id (<code>line</code>,
 <code>frigates</code>, <code>coastal</code>):</p>
@@ -1479,7 +1532,7 @@ the same files for the tools). Each is a folder <code>rulesets/&lt;id&gt;/</code
 <li><code>format</code>: <code>minPerTeam</code> (1–5), <code>readyUp</code> (the draft waits until every
 seated captain sends <code>ready</code>), <code>roundMinutes</code>, <code>intermission</code>;</li>
 <li><code>sailing</code>: <code>model</code>, <code>heelScale</code>, <code>sailRateScale</code>;</li>
-<li><code>battle</code>: <code>floodingScale</code>, <code>cannonFlightScale</code>, <code>cannonDispersionScale</code>,
+<li><code>battle</code>: <code>floodingScale</code>, <code>leakRepairScale</code>, <code>leakRepairStopped</code>, <code>cannonFlightScale</code>, <code>cannonDispersionScale</code>,
 <code>fireChanceScale</code>, <code>repairUses</code> (passed to <code>promod-battle</code> as flags).</li>
 </ul>
 <p>Every key is required and range-checked (the listener's own limits); an
@@ -1540,7 +1593,7 @@ refused (<code>code: build</code>).</li>
 <li><strong>Protocol</strong> (<code>kProtocol</code>, <code>Version.Protocol</code>): the HTTP join and lobby
 shape. Bumped when a client and server of different versions would
 misunderstand each other.</li>
-<li><strong>Release version</strong> (<code>0.1.0</code>, <code>/promod/info</code> <code>version</code>): what hosts and
+<li><strong>Release version</strong> (<code>0.1.1</code>, <code>/promod/info</code> <code>version</code>): what hosts and
 players download. Shown, not checked; updates (below) compare it.</li>
 <li><strong>Ruleset hash</strong>: which rules a server plays (above).</li>
 </ul>
@@ -1606,7 +1659,9 @@ Promod's own for Portugal, 20000 up (<code>OwnFlags.cs</code>: the designs in
 <li><code>loader/</code> (<code>Promod.Client.dll</code>, net35, uses the game's own BestHTTP,
 Newtonsoft, Ionic.Zip, Steamworks.NET) holds the menu:
 <ul>
-<li><code>Lang</code>: every Promod text follows the game's language (its I2 code,
+<li><code>Lang</code>: every Promod text is in the language confirmed in the installer
+(<code>LanguageChoice.cs</code>, <code>NAPromod/language.txt</code>) until the player changes the
+game's own, and without one in the game's language (its I2 code,
 read once a frame; a switch rebuilds the panel). The texts are in
 <code>loader/lang/&lt;code&gt;.json</code>, one file per language with English as the
 fallback (<code>lang/README.md</code>): <code>Lang.T(&quot;key&quot;)</code>, or <code>Lang.T(&quot;key&quot;, values…)</code>
@@ -1617,6 +1672,8 @@ fitting slot (its kind, index and deck);</li>
 Unity's shutdown hangs (it held the launch terminal under Proton);</li>
 <li><code>Driver</code>: the session, polling, entering and leaving battles;</li>
 <li><code>PromodBrowserView</code>, <code>DriverBrowser</code>: the full-screen browser in uGUI (pieces in <code>UiKit</code>): Servers (list, stars, country flags, double click to join, Favourites only, Refresh, Direct connect) and Captain (nickname, flag, and the loadouts: <code>DriverLoadouts</code> holds the data, <code>PromodLoadoutView</code> draws the rate, ship and wood drop-downs (<code>WoodPick</code>), the module, book and perk slots and the list of what fits a slot, <code>PromodShipCard</code> the ship and what an item would change on it, with <code>ShipNumbers</code>: the game's own calculation (<code>InventoryCurrentShip</code>) read as <code>BaseShipInfoUUI</code> reads it, perks included. Nothing of the port screens is used here, only the game's pictures, names and effects; the lobby still uses them; <code>official_loadouts.json</code> lists the ships each set drafts, by rate, what fits each of their slots, the items that can't go together and the woods). Both pages are built while the login scene loads (<code>Driver.Prepare</code>; the log has the times) and then shown and hidden by alpha (<code>UiKit.Show</code>), not by <code>Canvas.enabled</code>: in Unity 5.6 a canvas once disabled no longer counts as the parent of those inside it, such as an opened drop-down;</li>
+<li><code>PromodBrowserLocal</code>, <code>DriverLocal</code>, <code>LocalServer</code>, <code>LocalGame</code>: the browser's Offline / LAN page. It runs the Windows server the installer puts in <code>NAPromod/server</code> (<code>installer/local-server.sh</code>) with a <code>server.cfg</code> written to <code>NAPromod/local</code>: offline on 127.0.0.1 with bots, LAN on every address. The file never names a master, so these games are never listed. <code>--parent</code> ends the server with the game's process, and the join is the ordinary one (<code>server/tools/e2e_local.py</code>);</li>
+<li><code>SettingsWindow</code>, <code>SettingsRules</code>: Promod's settings, over the browser and the battle panel. They change the game's own saved options through its <code>GameOptions</code>, which lives from the first scene; the game's options window belongs to its battle menu;</li>
 <li><code>DriverGui</code>: what is still IMGUI: the update windows, and the plain lobby used when the lobby panel can't be built;</li>
 <li><code>Tls</code>, <code>PublicCertificate</code>: servers' TLS ports by pinned key; the project's master by its public certificate, checked up to Let's Encrypt's two roots (<code>public_roots.pem</code>) with the BouncyCastle inside the game's BestHTTP;</li>
 <li><code>PromodPanel</code>, <code>PromodPanelView</code>: the lobby. <code>PromodTeamPick</code> is its first page (the two sides, with our own pictures from <code>art/</code>); a ship is fitted with the Captain tab's parts: <code>PromodShipCard</code> and <code>FittingSlots</code> (modules, books, perks), and <code>GunPick</code> (the battery, with a picture of each deck's gun);</li>
@@ -1641,7 +1698,13 @@ Promod sessions need no stock login, AMQP or XMPP backend, and the copy has no
 way into the standard game; stock background endpoint lookups are left intact.</p>
 <h2 id="docs/devs/architecture/the-installer">The installer<a class="anchor" href="#docs/devs/architecture/the-installer" aria-label="Link to this section">#</a></h2>
 <p>Run <code>promod-install-win-x64.exe</code> on Windows or <code>promod-install-linux-x64</code> on
-Linux (Proton). It:</p>
+Linux (Proton). It asks its two questions first: the language (<code>Texts.cs</code>
+offers the game's, else Steam's, else the system's) and, once per copy, automatic
+updates. Then it shows one bar (<code>Screen.cs</code>, <code>Progress.cs</code>: bytes copied are
+90 %), any warning under it, and the end. What each step did goes to
+<code>NAPromod/install.log</code> in the copy (a failed install's to <code>promod-install.log</code>
+in the temporary folder). With the output sent to a file or a pipe it prints
+those lines instead, in English. It:</p>
 <ol>
 <li>finds Naval Action in your Steam libraries (or <code>--game &lt;folder&gt;</code>);</li>
 <li>checks the game build (the SHA-256 of the shipped <code>Assembly-CSharp.dll</code>)
@@ -1665,7 +1728,7 @@ Steam's only with <code>--share-files</code> or when the disk has no room for a
 copy; the game's code (every <code>.exe</code> and <code>.dll</code>, <code>Client_Data/Mono/</code>,
 <code>Client_Data/Plugins/</code>), <code>Client_Data/Managed/</code> and <code>Config/</code> are never
 linked. On Windows only you, SYSTEM and the Administrators may change the
-copy; the installer says so, and prints a <code>WARNING:</code> line when it could
+copy; the installer warns when it could
 not limit that or when the folder above the copy lets other accounts add
 or remove folders (then, if others use the PC, reinstall with <code>--target</code>
 in a folder of your own). Running it again over a copy made by an older
@@ -1698,7 +1761,7 @@ of the restored items, into <code>NAPromod/ui/</code> (the lobby panel uses them
 <code>--no-shortcut</code> skips it);</li>
 <li>sets up <code>navalpromod://</code> server links for the installing user (see below;
 <code>--no-link</code> skips it);</li>
-<li>on a first install, asks whether Promod may update itself (see <a href="#docs/players/installing-the-client/updates">Updates</a>).</li>
+<li>saves both answers (<code>NAPromod/language.txt</code>, <code>NAPromod/update.json</code>; see <a href="#docs/players/installing-the-client/updates">Updates</a>).</li>
 </ol>
 <p>Run it again after a Promod update, or to repair a copy. <code>--yes</code> answers its
 questions (and says no to automatic updates). The tests for the copy logic
@@ -1801,7 +1864,7 @@ theirs and they differ, the join is refused with <code>code: build</code> and th
 browser greys the server out. Either side unknown (<code>&quot;&quot;</code>): no check.</p>
 <h2 id="docs/devs/http-protocol/get-promodinfo"><code>GET /promod/info</code><a class="anchor" href="#docs/devs/http-protocol/get-promodinfo" aria-label="Link to this section">#</a></h2>
 <p>Public, no session. The browser's ping and the master's reachability check.</p>
-<pre><code class="language-json">{&quot;protocol&quot;: 3, &quot;version&quot;: &quot;0.1.0&quot;, &quot;name&quot;: &quot;My Promod server&quot;, &quot;motd&quot;: &quot;&quot;,
+<pre><code class="language-json">{&quot;protocol&quot;: 3, &quot;version&quot;: &quot;0.1.1&quot;, &quot;name&quot;: &quot;My Promod server&quot;, &quot;motd&quot;: &quot;&quot;,
  &quot;region&quot;: &quot;BR&quot;, &quot;port&quot;: 27960, &quot;players&quot;: 3, &quot;maxPlayers&quot;: 16, &quot;seated&quot;: [2, 1],
  &quot;password&quot;: false, &quot;verifiedSteam&quot;: false, &quot;minPerTeam&quot;: 5,
  &quot;roundMinutes&quot;: 15.0, &quot;readyUp&quot;: true,
@@ -1913,7 +1976,7 @@ means <code>state</code>. The client polls <code>state</code> every 0.75–2 s; 
 <tr><td><code>perks</code></td><td><code>preset</code>, <code>perks</code></td><td>officer perks for a hull</td></tr>
 <tr><td><code>resume</code></td><td></td><td>re-enter the running battle (your ship or spectating)</td></tr>
 <tr><td><code>watch</code></td><td><code>slot</code> (optional)</td><td>spectate the running battle; a drafted captain only their own team's ships</td></tr>
-<tr><td><code>take</code></td><td><code>slot</code></td><td>take over a living bot's ship of your own team, once your own ship is lost; shares <code>watch</code>'s pace</td></tr>
+<tr><td><code>take</code></td><td><code>slot</code></td><td>take over a living bot's ship of your own team, once your own ship is lost; or, with no ship this round (joined after it began), a living bot's ship of either team, with your own fitting of that hull, as long as the teams' players stay within one of each other; shares <code>watch</code>'s pace</td></tr>
 <tr><td><code>left</code></td><td></td><td>the client left the battle scene</td></tr>
 <tr><td><code>concede</code></td><td><code>vote</code> true/false</td><td>your team's captains vote to strike</td></tr>
 </tbody></table></div>
@@ -1976,12 +2039,17 @@ the game's own back when the reply has none or it leaves.</li>
 <p>When <code>battle</code> is present the client enters it:</p>
 <pre><code class="language-json">{&quot;host&quot;: &quot;203.0.113.5&quot;, &quot;port&quot;: 27960, &quot;instanceId&quot;: &quot;…&quot;, &quot;campaignId&quot;: &quot;&lt;round secret&gt;&quot;,
  &quot;scene&quot;: &quot;level1SUN_OWI_Solo&quot;, &quot;name&quot;: &quot;Nickname&quot;, &quot;generation&quot;: &quot;&lt;round id&gt;&quot;,
- &quot;terrainCentre&quot;: [x, z], &quot;seq&quot;: 3}</code></pre>
+ &quot;terrainCentre&quot;: [x, z], &quot;seq&quot;: 3, &quot;joinToken&quot;: &quot;&lt;32 hex&gt;&quot;}</code></pre>
 <ul>
 <li><code>host</code> is a literal IPv4: the server's <code>public_ip</code>, else the address the
 client joined with when that was an IPv4, else the server's local address.</li>
 <li><code>campaignId</code> is a secret of the round that the battle server checks; a
 new round has a new one, so a client of an older round cannot connect.</li>
+<li><code>joinToken</code> is the captain's own seat's token (null for a spectator). The
+client joins the battle as <code>&lt;name&gt;</code> U+001F <code>&lt;token&gt;</code>; the roster lists each
+seat's token and requires it (<code>#token</code>, <code>#require-token</code>), so a captain's
+seat can't be taken by someone else from the same address. A captain who
+joins the lobby again gets the same token for the round.</li>
 <li><code>seq</code> grows at each hand-off. The client enters only a <code>seq</code> it has not
 entered, so a battle it left is not re-entered by the next poll.</li>
 <li>Before entering, the client makes sure it holds the arena pack <code>arenaPack</code>
@@ -2256,9 +2324,16 @@ Promod&#x27;s own pictures:
                                       Portugal&#x27;s flags; the cloth and rope under
                                       those come from the player&#x27;s own game
 
+Thanks to Albino, Esquilo, Muerte, Hancelo, Samuel, Dadrock, Kayo and Roesler
+for helping with testing.
+
 Third-party code:
   RakNet 4.081 (BSD licence, with its patent grant) and zlib 1.3.1 (zlib
   licence), in server/third_party/ (provenance in its README).
+  cpp-httplib 0.70.0 and nlohmann/json 3.12.0 (MIT), and SQLite 3.55.0
+  (public domain), in server/third_party/, built into promod-server.
+  Mono.Cecil 0.11.5 (MIT), used by client/patcher inside the client
+  installer, fetched at build time; not part of this repository.
   OpenSSL 3.5 (Apache License 2.0), linked into the Linux promod-server of the
   releases (built by tools/docker/build.Dockerfile); not part of this repository.
   UnityPy and TypeTreeGeneratorAPI (MIT), used only by server/tools/prepare.py.
@@ -2281,9 +2356,12 @@ GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA).</pre>
 <li class="toc-2"><a href="#docs/players/installing-the-client/installer-options">Installer options</a></li>
 <li class="toc-2"><a href="#docs/players/installing-the-client/linux">Linux</a></li>
 <li class="toc-2"><a href="#docs/players/installing-the-client/connecting-to-a-server">Connecting to a server</a></li>
+<li class="toc-2"><a href="#docs/players/installing-the-client/offline--lan">Offline / LAN</a></li>
+<li class="toc-2"><a href="#docs/players/installing-the-client/settings">Settings</a></li>
 <li class="toc-2"><a href="#docs/players/installing-the-client/server-links">Server links</a></li>
 <li class="toc-2"><a href="#docs/players/installing-the-client/updates">Updates</a></li>
 <li class="toc-3"><a href="#docs/players/installing-the-client/when-naval-action-updates">When Naval Action updates</a></li>
+<li class="toc-2"><a href="#docs/players/installing-the-client/language">Language</a></li>
 <li class="toc-2"><a href="#docs/players/installing-the-client/your-profile">Your profile</a></li>
 <li class="toc-2"><a href="#docs/players/installing-the-client/uninstall">Uninstall</a></li>
 </ul>
