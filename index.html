@@ -90,7 +90,7 @@
           <ol class="play-steps">
             <li><strong>Download</strong> the installer for your system.</li>
             <li><strong>Run it.</strong> It finds Naval Action in your Steam libraries and asks whether Promod may
-              update itself.</li>
+              update itself. Use the <strong>normal, up-to-date Naval Action</strong>, not the Nostalgia client.</li>
             <li><strong>Start</strong> the game from the new <strong>Naval Action Promod</strong> shortcut. On Linux,
               see <a href="#docs/players/installing-the-client/linux">Advanced Install</a>.</li>
             <li><strong>Set your name and flag</strong> under <strong>Captain</strong>, then
@@ -304,6 +304,21 @@ sudo systemctl restart navalpromod</code></pre>
 <h1 id="docs/players/installing-the-client/installing-the-client">Advanced Install<a class="anchor" href="#docs/players/installing-the-client/installing-the-client" aria-label="Link to this section">#</a></h1>
 <p>You need Naval Action from Steam. Promod never changes the Steam folder: it
 plays from its own copy.</p>
+<blockquote class="callout callout-important"><p>Install from the <strong>normal, up-to-date Naval Action</strong> in your Steam library,
+<strong>not the Nostalgia client</strong>. Promod sails with Nostalgia-style handling, but
+it runs on the current game; the installer refuses any other version.</p></blockquote>
+<p>Before you install:</p>
+<ul>
+<li>let Steam finish updating Naval Action;</li>
+<li>in Steam, right-click Naval Action, then <strong>Properties</strong>, then <strong>Betas</strong>, and
+make sure no beta is chosen;</li>
+<li>if the installer says "this Naval Action is not the version Promod knows", it
+found another version, or the game's files are damaged. Check the two points
+above, then use <strong>Properties</strong>, <strong>Installed Files</strong>, <strong>Verify integrity of
+game files</strong> and run the installer again. With more than one copy of the
+game, name the right folder with <code>--game</code> (see
+<a href="#docs/players/installing-the-client/installer-options">Installer options</a>).</li>
+</ul>
 <ol>
 <li>Download the installer for your system from the project page:
 <code>promod-install-win-x64.exe</code> for Windows, or <code>promod-install-linux-x64</code> for
@@ -403,6 +418,24 @@ until you press <strong>Stop the server</strong> or close the game. It is never 
 the server list; for a public server, see
 <a href="#docs/hosts/hosting-a-server">Hosting a server</a>. Its careers and its log
 are in the copy's <code>NAPromod/local</code>.</p>
+<h3 id="docs/players/installing-the-client/change-the-rules-of-your-own-game">Change the rules of your own game<a class="anchor" href="#docs/players/installing-the-client/change-the-rules-of-your-own-game" aria-label="Link to this section">#</a></h3>
+<p>An Offline / LAN game plays by the <strong>public</strong> ruleset, the one public servers
+use. Its values are in a text file you can edit:</p>
+<ol>
+<li>Press <strong>Stop the server</strong>.</li>
+<li>In your Promod folder, open <code>NAPromod/server/rulesets/public/ruleset.json</code>
+in a text editor such as Notepad. Keep a copy of the original.</li>
+<li>Change the numbers you want and save. For example, <code>floodingScale</code> is how
+fast leaks take in water, <code>leakRepairScale</code> how fast they are closed, and
+<code>botSkill</code> how sharp the bots are.</li>
+<li>Start the battle again.</li>
+</ol>
+<p>Every value and its limits are in
+<a href="#docs/hosts/hosting-a-server/rulesets">Rulesets</a>. If the server doesn't
+start, look for a missing comma or a number outside its limits. Changes to
+your loadout during a game with changed rules are not saved, and a Promod
+update puts the original file back. Don't edit <code>NAPromod/local/server.cfg</code>:
+the game writes it again at every start.</p>
 <h2 id="docs/players/installing-the-client/settings">Settings<a class="anchor" href="#docs/players/installing-the-client/settings" aria-label="Link to this section">#</a></h2>
 <p><strong>Settings</strong>, at the top of the browser and in the battle panel (F8), changes
 the graphics quality, resolution, window, V-Sync, FPS limit, sound and
@@ -889,8 +922,8 @@ not yet been tried on a real Windows host. This guide covers Linux.</p>
 </tbody></table></div>
 <p>Not sure which you have? Run <code>uname -m</code>: <code>x86_64</code> means x64, <code>aarch64</code>
 means Arm.</p>
-<p>No public release is out yet. Until then, ask the project maintainer for an
-archive.</p>
+<p>The files are on the
+<a href="https://github.com/ViniVanDog/navalpromod-release/releases/latest" rel="noopener">Releases page</a>.</p>
 <p>Releases come with a <code>SHA256SUMS</code> file. To check your download wasn't
 damaged, put both in the same folder and run:</p>
 <pre><code class="language-sh">sha256sum -c SHA256SUMS --ignore-missing</code></pre>
@@ -1031,6 +1064,11 @@ ban (<code>format.banner = captain</code>).</li>
 </ul>
 <p>Apart from that, both use the same values: the ones the
 <a href="#docs/players/game-rules">Game rules</a> describe.</p>
+<p>A ruleset is a plain text file, <code>ruleset.json</code>. The server reads it when it
+starts: edit it in any text editor and restart the server. There is nothing
+to compile, and players install nothing.</p>
+<p><strong>Five ships per team is the maximum</strong>, on every server and in every ruleset.
+<code>max_players</code> can go up to 64, but the players beyond the two teams watch.</p>
 <p>A ruleset holds:</p>
 <ul>
 <li><strong>the format:</strong> captains per team to start a round, whether everyone must
@@ -1052,7 +1090,9 @@ always right.</p>
 <p>The server list shows which ruleset a server runs. A server running a
 shipped ruleset unchanged is marked as official (✓). Change a single value
 and it shows as <strong>modified</strong>, with the changes listed, so players know what
-to expect before they join.</p>
+to expect before they join. Their saved loadouts work there as well (what your
+rules don't allow is left off), but changes they make to a loadout on a
+modified server are not saved to their own.</p>
 <h4 id="docs/hosts/hosting-a-server/making-your-own-ruleset">Making your own ruleset<a class="anchor" href="#docs/hosts/hosting-a-server/making-your-own-ruleset" aria-label="Link to this section">#</a></h4>
 <ol>
 <li><p>Make a folder for your rulesets outside the server folder, so an update
@@ -1145,7 +1185,10 @@ server applies the values to every ship; the players' clients show the same
 numbers in their ship screens while they are on your server. At most 200
 item values.</p>
 <p>Your ruleset always shows as modified, even if you changed nothing: only the
-shipped ones can be official. The server list names every value you changed.</p>
+shipped ones can be official. The server list names the values you changed
+only when you edit a shipped ruleset in place; for a ruleset with a name of
+its own it says "modified" and nothing more, so say in its <code>label</code> or your
+<code>motd</code> what is different.</p>
 <h3 id="docs/hosts/hosting-a-server/server-list">Server list<a class="anchor" href="#docs/hosts/hosting-a-server/server-list" aria-label="Link to this section">#</a></h3>
 <div class="table-wrap"><table>
 <thead><tr><th>Setting</th><th>Default</th><th>What it does</th></tr></thead>
@@ -2357,6 +2400,7 @@ GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA).</pre>
 <li class="toc-2"><a href="#docs/players/installing-the-client/linux">Linux</a></li>
 <li class="toc-2"><a href="#docs/players/installing-the-client/connecting-to-a-server">Connecting to a server</a></li>
 <li class="toc-2"><a href="#docs/players/installing-the-client/offline--lan">Offline / LAN</a></li>
+<li class="toc-3"><a href="#docs/players/installing-the-client/change-the-rules-of-your-own-game">Change the rules of your own game</a></li>
 <li class="toc-2"><a href="#docs/players/installing-the-client/settings">Settings</a></li>
 <li class="toc-2"><a href="#docs/players/installing-the-client/server-links">Server links</a></li>
 <li class="toc-2"><a href="#docs/players/installing-the-client/updates">Updates</a></li>
