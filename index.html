@@ -401,7 +401,8 @@ password your host gave you.</li>
 </ol>
 <h2 id="docs/players/installing-the-client/offline--lan">Offline / LAN<a class="anchor" href="#docs/players/installing-the-client/offline--lan" aria-label="Link to this section">#</a></h2>
 <p>The <strong>Offline / LAN</strong> tab runs a battle on your own computer, against bots
-or not, and anyone on your network may join it. It shows up by itself in
+or not, and anyone on your network may join it. A Hamachi or Radmin VPN
+network counts as your network. It shows up by itself in
 their server list, marked <em>on your network</em>, a few seconds after it starts;
 <strong>Direct connect</strong> with the address the tab shows works too, for a network
 that doesn't pass the announcement on (some guest or office Wi-Fi keeps
@@ -409,7 +410,9 @@ devices apart, and a firewall can drop it). A friend who joins during a
 round can take over a bot's ship at once. Nobody joins from the internet, password or not. The password is
 optional. With no network it still runs, for you alone. The first time, Windows may
 ask to let <code>promod-server.exe</code> and <code>promod-battle.exe</code> through: allow
-private networks, or friends can't join (you still can). The game itself
+private networks, or friends can't join (you still can). For Hamachi or
+Radmin, allow public networks too: Windows usually treats them as public.
+Promod still refuses anyone from the internet. The game itself
 listens for games on the network (UDP port 27955): Windows may ask about
 Naval Action once too; without it you won't see others' games in the
 list, and can still join them by address.</p>
@@ -418,24 +421,48 @@ until you press <strong>Stop the server</strong> or close the game. It is never 
 the server list; for a public server, see
 <a href="#docs/hosts/hosting-a-server">Hosting a server</a>. Its careers and its log
 are in the copy's <code>NAPromod/local</code>.</p>
-<h3 id="docs/players/installing-the-client/change-the-rules-of-your-own-game">Change the rules of your own game<a class="anchor" href="#docs/players/installing-the-client/change-the-rules-of-your-own-game" aria-label="Link to this section">#</a></h3>
-<p>An Offline / LAN game plays by the <strong>public</strong> ruleset, the one public servers
-use. Its values are in a text file you can edit:</p>
+<p>The other parts of the page change the battle: its size from 1v1 to 25v25,
+bans and picks or a free pick, how many ships of each rate, the usual guns,
+and which upgrades, books and perks players may fit. <strong>Copy settings</strong> puts
+all of it on the clipboard as one line of text to send to a friend, who
+presses <strong>Paste settings</strong> on the same page. Your password, port and allowed
+networks are not in it.</p>
+<h3 id="docs/players/installing-the-client/play-with-friends-over-hamachi-or-radmin-vpn">Play with friends over Hamachi or Radmin VPN<a class="anchor" href="#docs/players/installing-the-client/play-with-friends-over-hamachi-or-radmin-vpn" aria-label="Link to this section">#</a></h3>
 <ol>
-<li>Press <strong>Stop the server</strong>.</li>
-<li>In your Promod folder, open <code>NAPromod/server/rulesets/public/ruleset.json</code>
-in a text editor such as Notepad. Keep a copy of the original.</li>
-<li>Change the numbers you want and save. For example, <code>floodingScale</code> is how
-fast leaks take in water, <code>leakRepairScale</code> how fast they are closed, and
-<code>botSkill</code> how sharp the bots are.</li>
-<li>Start the battle again.</li>
+<li>Everyone joins the same network in Hamachi or Radmin VPN.</li>
+<li>One of you starts the battle in <strong>Offline / LAN</strong>.</li>
+<li>The others look for it in their server list. If it isn't there, press
+<strong>Copy the address</strong>, send it to them, and they paste it in <strong>Direct
+connect</strong>.</li>
 </ol>
-<p>Every value and its limits are in
-<a href="#docs/hosts/hosting-a-server/rulesets">Rulesets</a>. If the server doesn't
-start, look for a missing comma or a number outside its limits. Changes to
-your loadout during a game with changed rules are not saved, and a Promod
-update puts the original file back. Don't edit <code>NAPromod/local/server.cfg</code>:
-the game writes it again at every start.</p>
+<p>ZeroTier and Tailscale work too, but the game may not show up in the list
+by itself: use the address. If another VPN's players are refused, put its
+network in <strong>Other networks that may join</strong>, on the <strong>Server</strong> part of the
+page, such as <code>30.0.0.0/8</code>.</p>
+<h3 id="docs/players/installing-the-client/change-the-rules-of-your-own-game">Change the rules of your own game<a class="anchor" href="#docs/players/installing-the-client/change-the-rules-of-your-own-game" aria-label="Link to this section">#</a></h3>
+<p>The page has every setting a server host has, in parts: <strong>Rounds</strong>, <strong>Teams
+and draft</strong>, <strong>Guns</strong>, <strong>Battle</strong>, <strong>Bots</strong>, <strong>Item strength</strong> and
+<strong>Server</strong>.</p>
+<ul>
+<li>An empty box shows the usual value in grey. Type in it to change it, and
+empty it to go back.</li>
+<li><strong>Teams and draft</strong> has ready battle sizes from 1v1 to 25v25, or set your
+own number of ships of each rate. Each battle set (Line, Frigates,
+Coastal) has its own.</li>
+<li>The size is the most players a team can have, not how many you need. With
+bots on, you alone are enough and bots sail the rest. With bots off, a
+battle starts once each team has a player, and only ships with a player
+sail. To wait for more, change <strong>Players each team needs to start</strong>.</li>
+<li><strong>Guns</strong> changes the guns ships come with.</li>
+<li>Your changes are kept for the next time, except the password. <strong>Back to
+the defaults</strong> drops them all.</li>
+<li>To change something while the server runs, press <strong>Stop the server</strong>
+first.</li>
+</ul>
+<p>What each setting does is in <a href="#docs/hosts/hosting-a-server/rulesets">Rulesets</a>.
+If the server doesn't start, the page says why. Loadouts you
+change in a game with changed rules are saved for your own games only. Friends need Promod 0.1.2 or
+newer to join.</p>
 <h2 id="docs/players/installing-the-client/settings">Settings<a class="anchor" href="#docs/players/installing-the-client/settings" aria-label="Link to this section">#</a></h2>
 <p><strong>Settings</strong>, at the top of the browser and in the battle panel (F8), changes
 the graphics quality, resolution, window, V-Sync, FPS limit, sound and
@@ -520,7 +547,9 @@ texts keep the language set in Naval Action. If you later change the language in
 the game's options, Promod follows that one. To pick again, use <strong>Settings</strong>.</p>
 <h2 id="docs/players/installing-the-client/your-profile">Your profile<a class="anchor" href="#docs/players/installing-the-client/your-profile" aria-label="Link to this section">#</a></h2>
 <p>Your nickname, flag, favourites and each ship's loadout (in the browser's
-Captain tab) are saved in the copy's <code>NAPromod/profile.json</code>. Each server keeps its own careers and
+Captain tab) are saved in the copy's <code>NAPromod/profile.json</code>. Loadouts you
+change on a server with its own rules are saved there too, for that server only
+(the last 50 servers; it is known by the address you join it by). Each server keeps its own careers and
 results.</p>
 <p>In Loadouts, the lists on top of the ship pick its rate, the ship and its wood;
 the list under its numbers picks its guns.
@@ -579,11 +608,12 @@ countdown, anything you would do differently.</li>
 <h2 id="docs/players/game-rules/teams">Teams<a class="anchor" href="#docs/players/game-rules/teams" aria-label="Link to this section">#</a></h2>
 <ul>
 <li><strong>Choosing a team.</strong> Pick a team in the lobby. A team holds at most 5
-players, and the two teams can't differ by more than one: a move that
+players (a server can choose another size, from 1v1 to 25v25; the server
+list shows it), and the two teams can't differ by more than one: a move that
 would make it 3 v 1 is refused.</li>
 <li><strong>Teams change between rounds.</strong> While a round loads or is fought, nobody
 can join or leave a team. If you arrive then, you wait for the next draft.</li>
-<li><strong>Only ships with a player sail.</strong> The draft always fills five ships per
+<li><strong>Only ships with a player sail.</strong> The draft always fills every ship of a
 team, but a team with three players sails three of them: the ones its
 players picked. The others stay ashore, unless a player who joins during
 the loadout takes one.</li>
@@ -633,7 +663,10 @@ If one team has nobody left during the draft, the draft stops and the
 server waits for players again.</p></li>
 <li><p><strong>Picks.</strong></p>
 <p>Each player picks the ship they will sail, in an order drawn at random inside the team; both teams pick at the same time, 20 s per pick. A player who runs out of time gets the highest-BR ship that still fits, and so does a seat with no player.</p>
-<p>Every pick must still leave a legal fleet under the set's BR
+<p>The lobby shows how many picks are left before your turn, and when it
+comes at the latest. On servers with bigger teams several players of a
+team pick at once.
+Every pick must still leave a legal fleet under the set's BR
 rule. Watch the team's BR as you pick: an expensive first pick limits
 what fits later. A player who joins during the loadout takes, in turn,
 one of the team's ships that nobody sails yet.</p></li>
@@ -669,10 +702,13 @@ has the same loadout in both. What a server's rules don't allow on a ship is
 left off there: the lobby says what and why, and your loadout stays as it
 is. On a server that fixes every perk at one level, a perk of any level
 counts as that level.</li>
-<li><strong>Changes in a lobby are kept only with the official rules.</strong> On a server
-with its own rules, what you change is for that visit.</li>
+<li><strong>Changes in a lobby are saved.</strong> With the official rules they go to your own
+loadouts, on every server. A server with its own rules gets loadouts of its
+own: the first time you sail with yours, and what you change there is there
+again on your next visit, without touching your own.</li>
 <li><strong>Every server has the same items.</strong> A server's ruleset can change how
-many upgrades, books and perks a ship takes, or how strong an item is,
+many upgrades, books and perks a ship takes, how strong an item is, or
+which guns ships come with,
 but never which items there are. The server list names every value a
 server changed, and while you play there your ship screens show its
 numbers.</li>
@@ -698,6 +734,9 @@ no upgrade or book slot.</p>
 </tbody></table></div>
 <h2 id="docs/players/game-rules/battle">Battle<a class="anchor" href="#docs/players/game-rules/battle" aria-label="Link to this section">#</a></h2>
 <ul>
+<li><p><strong>No lingering smoke clouds.</strong> The big cloud that stayed in the air for up
+to 45 seconds after a broadside is gone for everyone. Each gun still
+flashes and smokes as it fires.</p></li>
 <li><p><strong>The clock.</strong> Each ship sunk adds half the time since the previous sinking (the first one counts from the start); ships sunk together share one extension. Struck ships add nothing. For example, if the first ship sinks six minutes in, the clock gains three minutes.</p></li>
 <li><p><strong>Starting positions.</strong> Each round starts from a new formation the server draws: line ahead, line abreast, echelon, a block or a loose group, with ships 2 to 3 hull lengths apart and the teams 400 to 800 m apart. The other team gets the same layout mirrored across the wind, so neither side starts upwind of the other.</p></li>
 <li><p><strong>Daylight.</strong> Every round is fought in daylight. The sun moves between 9:00 and 16:00 and turns back before it sets, from a starting hour the server picks.</p></li>
@@ -906,8 +945,9 @@ a VPS.</li>
 carries the lobby, UDP carries the battle. If either is blocked, players
 either can't see the lobby or get stuck loading the battle.</li>
 </ul>
-<p>To play with friends on your home network you don't need this guide: the
-game's <strong>Offline / LAN</strong> tab starts a server for you.</p>
+<p>To play with friends on your home network, or over Hamachi, Radmin VPN and
+the like, you don't need this guide: the game's <strong>Offline / LAN</strong> tab starts
+a server for you, with every setting below on the page.</p>
 <p>A Windows build exists (<code>promod-server-&lt;version&gt;-win-x64.zip</code>, run
 <code>promod-server.exe</code> in its <code>server</code> folder, nothing to install), but it has
 not yet been tried on a real Windows host. This guide covers Linux.</p>
@@ -1010,7 +1050,8 @@ advice.</p>
 <tr><td><code>allow_preview</code></td><td><code>on</code></td><td>Offer arenas still marked as preview. Every arena in the current pack is, so leave it on: with <code>off</code> the server only accepts finished arenas and won't start with this pack.</td></tr>
 <tr><td><code>bots</code></td><td><code>off</code></td><td><code>fill</code>: every drafted hull no captain claims sails with a bot captain (<code>[BOT] &lt;ship&gt;</code>, the hull's default fitting), and one seated captain starts a round, whatever the ruleset's minimum per team. A captain whose ship is lost can take over a living bot of their team, and a player who joins during a round can take over a living bot's ship (keeping the teams' players within one of each other). Bots earn no career. How they play is set in the ruleset (<code>battle.botSkill</code> and the rest). <code>off</code>: every ship is a player's.</td></tr>
 <tr><td><code>visitors_watch</code></td><td><code>off</code></td><td>Whether players who aren't sailing in the round may watch it live. Off: only captains whose ship sank, and only their own team. A visitor sees every ship and could tell a team where its enemies are, so turn it on only for casters or friendly servers.</td></tr>
-<tr><td><code>network_only</code></td><td><code>off</code></td><td>On: joins only from this computer and private networks (a LAN), never from a public address. The game's own Offline / LAN server turns it on.</td></tr>
+<tr><td><code>network_only</code></td><td><code>off</code></td><td>On: joins only from this computer and private networks (a LAN), never from a public address. Hamachi (25.x), Radmin VPN (26.x), Tailscale and ZeroTier's usual addresses count as private. The game's own Offline / LAN server turns it on.</td></tr>
+<tr><td><code>networks</code></td><td>empty</td><td>With <code>network_only = on</code>: more networks that may join, separated by commas, such as <code>30.0.0.0/8, 203.0.113.7</code>. For a VPN that gives out other addresses. The number after the slash is 8 to 32.</td></tr>
 <tr><td><code>ready_up_timeout</code></td><td><code>120</code></td><td>Under a ready-up ruleset: once both teams are full and at least half the captains are ready, the draft starts after this many seconds even if some never click Ready (0 = wait for everyone; at most 3600).</td></tr>
 </tbody></table></div>
 <p>Arena names are <code>&lt;map&gt;@&lt;set&gt;</code>, for example <code>santos@coastal</code>. The current
@@ -1067,8 +1108,9 @@ ban (<code>format.banner = captain</code>).</li>
 <p>A ruleset is a plain text file, <code>ruleset.json</code>. The server reads it when it
 starts: edit it in any text editor and restart the server. There is nothing
 to compile, and players install nothing.</p>
-<p><strong>Five ships per team is the maximum</strong>, on every server and in every ruleset.
-<code>max_players</code> can go up to 64, but the players beyond the two teams watch.</p>
+<p><strong>Teams are five ships unless you say otherwise.</strong> A ruleset can set any size
+from 1v1 to 25v25 (see <a href="#docs/hosts/hosting-a-server/bigger-and-smaller-battles">Bigger and smaller battles</a>).
+<code>max_players</code> can go up to 64; the players beyond the two teams watch.</p>
 <p>A ruleset holds:</p>
 <ul>
 <li><strong>the format:</strong> captains per team to start a round, whether everyone must
@@ -1077,22 +1119,24 @@ rounds;</li>
 <li><strong>the sailing and battle values:</strong> the sailing model, heel, sail
 handling, leaks, shell flight time, gun spread, the chance of fire and the
 repairs per kit;</li>
-<li><strong>values for each battle set</strong>, if you want them: the BR limit, bans,
-and how many upgrades, books and officer perks a ship takes;</li>
+<li><strong>values for each battle set</strong>, if you want them: the size of the teams,
+the BR limit, bans, the guns ships come with, and how many upgrades, books
+and officer perks a ship takes;</li>
 <li><strong>item values</strong>, if you want them: how strong a book, upgrade or officer
 perk is, for every set or for one.</li>
 </ul>
-<p>A ruleset changes <strong>values, never items.</strong> Every Promod server offers the
-same books, upgrades, officer perks, guns, ships and draft order, from the
-rule files in <code>data/</code>; a ruleset cannot add or remove any of them. So a
-player's loadout works on every server, and the client's Loadouts (Captain tab) is
-always right.</p>
+<p>A ruleset cannot add items. Every Promod server starts from the same books,
+upgrades, officer perks, guns and ships, from the rule files in <code>data/</code>. A
+ruleset can change how strong a book, upgrade or perk is, or turn it off:
+a player who has it in their loadout sails without it on your server, is told
+so, and keeps it for other servers.</p>
 <p>The server list shows which ruleset a server runs. A server running a
 shipped ruleset unchanged is marked as official (✓). Change a single value
 and it shows as <strong>modified</strong>, with the changes listed, so players know what
 to expect before they join. Their saved loadouts work there as well (what your
-rules don't allow is left off), but changes they make to a loadout on a
-modified server are not saved to their own.</p>
+rules don't allow is left off). Changes they make to a loadout on a modified
+server are saved on their PC for your server only, and are there again on
+their next visit, as long as they join by the same address.</p>
 <h4 id="docs/hosts/hosting-a-server/making-your-own-ruleset">Making your own ruleset<a class="anchor" href="#docs/hosts/hosting-a-server/making-your-own-ruleset" aria-label="Link to this section">#</a></h4>
 <ol>
 <li><p>Make a folder for your rulesets outside the server folder, so an update
@@ -1115,7 +1159,7 @@ you changed in them into <code>ruleset.json</code> instead.</p>
 <div class="table-wrap"><table>
 <thead><tr><th>Value in <code>ruleset.json</code></th><th>Allowed</th><th>Match</th><th>Public</th><th>What it does</th></tr></thead>
 <tbody>
-<tr><td><code>format.minPerTeam</code></td><td>1–5</td><td>5</td><td>1</td><td>Captains each team needs before a round starts.</td></tr>
+<tr><td><code>format.minPerTeam</code></td><td>1–25</td><td>5</td><td>1</td><td>Captains each team needs before a round starts, at most the ships of a team (5 unless <code>teamSize</code> says otherwise).</td></tr>
 <tr><td><code>format.readyUp</code></td><td><code>true</code>, <code>false</code></td><td><code>true</code></td><td><code>false</code></td><td><code>true</code>: once both teams are full, the draft waits until every captain presses Ready, or, once at least half have, for <code>[server] ready_up_timeout</code> seconds.</td></tr>
 <tr><td><code>format.roundMinutes</code></td><td>1–60</td><td>15</td><td>15</td><td>The battle clock at the start of a round, before extensions.</td></tr>
 <tr><td><code>format.intermission</code></td><td>3–300</td><td>12</td><td>12</td><td>Seconds of scoreboard between rounds.</td></tr>
@@ -1136,6 +1180,7 @@ you changed in them into <code>ruleset.json</code> instead.</p>
 <div class="table-wrap"><table>
 <thead><tr><th>Value in <code>ruleset.json</code></th><th>Allowed</th><th>Match</th><th>Public</th><th>What it does</th></tr></thead>
 <tbody>
+<tr><td><code>format.autoGrow</code></td><td><code>true</code>, <code>false</code></td><td>not set</td><td>not set</td><td><code>true</code>: each round is as big as it takes for everyone connected, from your own team size up to half of <code>[server] max_players</code> (at most 25v25), and shrinks back when they leave. See <a href="#docs/hosts/hosting-a-server/bigger-and-smaller-battles">Bigger and smaller battles</a>. Left out: <code>false</code>.</td></tr>
 <tr><td><code>format.banSeconds</code>, <code>format.pickSeconds</code>, <code>format.claimSeconds</code></td><td>5–300</td><td>not set</td><td>not set</td><td>Seconds for each ban, each pick, and each captain to take their ship.</td></tr>
 <tr><td><code>format.loadoutSeconds</code></td><td>30–900</td><td>not set</td><td>not set</td><td>Seconds to fit ships before the battle.</td></tr>
 <tr><td><code>format.hiddenBans</code></td><td><code>true</code>, <code>false</code></td><td>not set</td><td>not set</td><td><code>true</code>: each team's ban stays hidden until both teams have chosen; a ship both teams banned counts once. Left out: bans are shown as soon as they are chosen.</td></tr>
@@ -1165,25 +1210,127 @@ you changed in them into <code>ruleset.json</code> instead.</p>
 <div class="table-wrap"><table>
 <thead><tr><th>Value in <code>sets.&lt;set&gt;</code></th><th>Allowed</th><th>What it does</th></tr></thead>
 <tbody>
-<tr><td><code>teamCap</code></td><td>1–10000</td><td>The team's BR limit (or exact BR, in a set that needs it exactly). The server refuses to start if no team can be drafted under it.</td></tr>
+<tr><td><code>teamCap</code></td><td>1–10000</td><td>The team's BR limit (or exact BR, in a set that needs it exactly). Left out: the set's own, or one that fits your <code>teamSize</code>. The server refuses to start if no team can be drafted under it.</td></tr>
+<tr><td><code>teamSize</code></td><td>1–25</td><td>Ships on each team. Left out: 5. See Bigger and smaller battles, below.</td></tr>
+<tr><td><code>shipsPerRate</code></td><td>rates 1 to 7, 1–25 each</td><td>How many ships of each rate a team drafts, such as <code>{&quot;1&quot;: 2, &quot;2&quot;: 2, &quot;3&quot;: 4}</code>. They must add up to <code>teamSize</code>, and may name rates the set doesn't have today.</td></tr>
+<tr><td><code>copiesPerShip</code></td><td>1–25</td><td>How many of the same ship one team may bring. Left out: 1, or what the team size needs.</td></tr>
+<tr><td><code>pickMode</code></td><td><code>&quot;draft&quot;</code>, <code>&quot;free&quot;</code></td><td><code>&quot;draft&quot;</code>: bans, then picks. <code>&quot;free&quot;</code>: no bans; everyone picks at once. Left out: <code>&quot;draft&quot;</code>.</td></tr>
+<tr><td><code>brSpread</code></td><td>1–10000</td><td>How far below <code>teamCap</code> a team may be. A higher number allows weaker teams.</td></tr>
 <tr><td><code>bansPerTeam</code></td><td>0–6</td><td>Bans each team makes before the picks.</td></tr>
+<tr><td><code>guns</code></td><td>rates 1 to 7 and <code>fallback</code>, each a gun family</td><td>The guns ships come with, by rate. See Other guns, below.</td></tr>
 <tr><td><code>upgradeSlots</code></td><td>0–3</td><td>Permanent upgrades each ship of the set takes.</td></tr>
 <tr><td><code>bookSlots</code></td><td>0–5</td><td>Books each ship takes (never more than the ship has).</td></tr>
 <tr><td><code>perkSlots</code></td><td>0–5</td><td>Officer perks each captain takes in the set.</td></tr>
 </tbody></table></div>
-<p>Item values change how strong a book, upgrade or officer perk is, never
-which ones there are. Name the item by its id and the effect by the game's
+<h4 id="docs/hosts/hosting-a-server/bigger-and-smaller-battles">Bigger and smaller battles<a class="anchor" href="#docs/hosts/hosting-a-server/bigger-and-smaller-battles" aria-label="Link to this section">#</a></h4>
+<p>Battles are 5v5 unless you say otherwise. You can set anything from 1v1 to
+25v25, for each battle set on its own. The bigger the team, the fewer ships
+are left to choose from, so a draft only works up to a point:</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Set</th><th>Full draft up to</th><th>Picks but no bans up to</th></tr></thead>
+<tbody>
+<tr><td>Line</td><td>8v8</td><td>11v11</td></tr>
+<tr><td>Line with 4th rates added</td><td>13v13</td><td>15v15</td></tr>
+<tr><td>Frigates</td><td>14v14</td><td></td></tr>
+<tr><td>Coastal (it has no bans)</td><td>13v13</td><td></td></tr>
+</tbody></table></div>
+<p>These are the sizes where the two teams can still end up with different
+ships. The server lets you go past them, and says in its log when a draft is
+weak. For 25v25, use free pick.</p>
+<p>Three examples to copy. Put the <code>sets</code> part into your <code>ruleset.json</code>, and in
+<code>server.cfg</code> set <code>maps</code> to maps of that set, such as <code>maps = santos@line</code>:
+the sets you don't change stay 5v5.</p>
+<p>8v8 Line with the full draft:</p>
+<pre><code class="language-json">&quot;sets&quot;: {
+  &quot;line&quot;: {&quot;teamSize&quot;: 8, &quot;shipsPerRate&quot;: {&quot;1&quot;: 2, &quot;2&quot;: 2, &quot;3&quot;: 4}}
+}</code></pre>
+<p>12v12 Line with 4th rates:</p>
+<pre><code class="language-json">&quot;sets&quot;: {
+  &quot;line&quot;: {&quot;teamSize&quot;: 12, &quot;shipsPerRate&quot;: {&quot;1&quot;: 2, &quot;2&quot;: 2, &quot;3&quot;: 4, &quot;4&quot;: 4}}
+}</code></pre>
+<p>25v25 Line, free pick of any ship:</p>
+<pre><code class="language-json">&quot;sets&quot;: {
+  &quot;line&quot;: {&quot;teamSize&quot;: 25, &quot;pickMode&quot;: &quot;free&quot;}
+}</code></pre>
+<p>To let the battles grow with your players, set the size you want on a quiet
+day and turn on <code>format.autoGrow</code>:</p>
+<pre><code class="language-json">&quot;format&quot;: {&quot;autoGrow&quot;: true}</code></pre>
+<ul>
+<li><p><strong>What it does:</strong> before each draft the server counts who is connected and
+makes room for everyone, up to half of <code>max_players</code> and at most 25v25.
+With <code>max_players = 50</code>, 5v5 becomes 6v6 for 11 players and 25v25 for 50.
+When they leave it shrinks again, but never below your own size.</p></li>
+<li><p><strong>People who arrive during a round</strong> take a seat when it ends and sail in
+the next one. A round never changes size once its draft has started.</p></li>
+<li><p><strong>The rules grow too:</strong> more ships of each rate, a higher Battle Rating
+limit, and the same ship more than once where the size needs it, even if
+you set <code>teamCap</code>, <code>brSpread</code> or <code>copiesPerShip</code>. Those count at your own
+size. Your bans and way of picking stay.</p></li>
+<li><p><strong>Sets of different sizes:</strong> everyone keeps their seat when the rounds go on
+to a set with smaller teams, but only as many sail as it has ships. The
+others are told they sit that round out. Those who sat out more often go
+first the next time, then those who joined first; one of them also takes
+over at once if a captain leaves during the draft.</p></li>
+<li><p><strong>Free pick:</strong> everyone picks at the same time and can change ship until
+the time is up (<code>format.freePickSeconds</code>, 60 if left out). A ship that
+would leave too little Battle Rating for the rest of the team can't be
+picked. With <code>shipsPerRate</code> the rates are fixed; without it, any ship of
+the set will do.</p></li>
+<li><p><strong>Turns in a big draft:</strong> in teams of more than five, several captains of
+a team pick at the same time: two in an 8v8, three in a 12v12, five in a
+25v25. So the picks of a round never take longer than five turns
+(<code>format.pickSeconds</code> each). Everyone sees how many picks are before them.</p></li>
+<li><p><strong>Battle Rating:</strong> leave <code>teamCap</code> out and the server works out limits that
+fit the size, as strict as the set's own at 5v5. Teams under five ships have
+none. If you name a <code>teamCap</code> no team fits, the server doesn't start and
+tells you the lowest and highest Battle Rating a team of that size can have.</p></li>
+<li><p><strong>The same ship twice:</strong> leave <code>copiesPerShip</code> out and a team may bring as
+many of the same ship as its size and bans need, which is one while there
+are enough different ones.</p></li>
+<li><p><strong>Bans:</strong> with 1 or 2 bans a team, only the set's usual ships can be banned.
+With 3 or more, any of its ships can. If that many bans would leave a team
+without ships, there are fewer rounds.</p></li>
+<li><p><strong>To see what your settings come to</strong> without starting the server, run
+<code>promod-server -c server.cfg --check</code>. For each set it prints the team size,
+the most of the same ship (<code>copies</code>), the Battle Rating limits and the bans
+a team, or what is wrong. The game's <strong>Offline / LAN</strong> page shows the same.</p></li>
+<li><p><strong><code>max_players</code></strong> in <code>server.cfg</code> must have room for both teams: 50 for
+25v25. With <code>bots = fill</code>, bots sail the ships nobody takes.</p></li>
+<li><p><strong>Rates you add</strong> take the guns and slots of the set's nearest rate, and
+can't be banned unless they are bigger than the set's smallest.</p></li>
+<li><p><strong>Shallow maps:</strong> <code>sao-luis</code> takes only 5th to 7th rates.</p></li>
+<li><p><strong>Players and server need the same side of 0.1.2:</strong> 0.1.1 players can't join
+a server from 0.1.2 on, nor 0.1.2 players a 0.1.1 server. The game tells
+them to update.</p></li>
+</ul>
+<h4 id="docs/hosts/hosting-a-server/other-guns">Other guns<a class="anchor" href="#docs/hosts/hosting-a-server/other-guns" aria-label="Link to this section">#</a></h4>
+<p>Ships come with Medium guns, and with Long guns on the smallest rate of the
+set. <code>guns</code> gives any rate other ones:</p>
+<pre><code class="language-json">&quot;sets&quot;: {
+  &quot;line&quot;: {&quot;guns&quot;: {&quot;1&quot;: &quot;navy&quot;, &quot;2&quot;: &quot;congreve&quot;, &quot;fallback&quot;: &quot;long&quot;}}
+}</code></pre>
+<p>The families are <code>medium</code>, <code>long</code>, <code>navy</code>, <code>blomefield</code>, <code>congreve</code>,
+<code>carronade</code> and <code>obusier</code>. Each deck gets the family's biggest gun that fits
+it. A deck that takes none of them gets the <code>fallback</code>: Medium guns, unless
+you name others. Rates you leave out keep their guns. Players can still
+switch to carronades, and bots sail with the guns you set.</p>
+<h4 id="docs/hosts/hosting-a-server/stronger-and-weaker-items-and-items-turned-off">Stronger and weaker items, and items turned off<a class="anchor" href="#docs/hosts/hosting-a-server/stronger-and-weaker-items-and-items-turned-off" aria-label="Link to this section">#</a></h4>
+<p>Item values change how strong a book, upgrade or officer perk is. Name the item by its id and the effect by the game's
 name for it (<code>SHIP_MAX_SPEED</code>, <code>CANNON_RELOAD_TIME</code>, …; <code>extracted/items/modules.txt</code>
 in the game data lists every item's effects), or <code>*</code> for all of its
 effects. The factor, 0 to 3, multiplies that effect: 1.5 makes it half
 again as strong, 0 removes it. <code>items</code> applies to every set; a set's own
 <code>items</code> wins for that set:</p>
-<pre><code class="language-json">&quot;items&quot;: {&quot;1100&quot;: {&quot;SHIP_MAX_SPEED&quot;: 1.5}},
-&quot;sets&quot;: {&quot;line&quot;: {&quot;items&quot;: {&quot;1100&quot;: {&quot;*&quot;: 0.5}}}}</code></pre>
+<pre><code class="language-json">&quot;items&quot;: {&quot;1601&quot;: {&quot;SHIP_MAX_SPEED&quot;: 1.5}},
+&quot;sets&quot;: {&quot;line&quot;: {&quot;items&quot;: {&quot;1601&quot;: {&quot;*&quot;: 0.5}}}}</code></pre>
 <p>The server refuses to start if an item has no such effect. Your battle
 server applies the values to every ship; the players' clients show the same
 numbers in their ship screens while they are on your server. At most 200
 item values.</p>
+<p>To turn an item off, set <code>offered</code> to <code>false</code>. In a set, <code>true</code> brings it
+back for that set alone:</p>
+<pre><code class="language-json">&quot;items&quot;: {&quot;1601&quot;: {&quot;offered&quot;: false}},
+&quot;sets&quot;: {&quot;coastal&quot;: {&quot;items&quot;: {&quot;1601&quot;: {&quot;offered&quot;: true}}}}</code></pre>
 <p>Your ruleset always shows as modified, even if you changed nothing: only the
 shipped ones can be official. The server list names the values you changed
 only when you edit a shipped ruleset in place; for a ruleset with a name of
@@ -1554,7 +1701,7 @@ official Promod set, <code>src/client/loader/official_loadouts.json</code>, embe
 in the loader; the lobby's own rules code writes it (<code>promod-server
 loadout-pool --write</code>) and the <code>loadout-pool</code> test fails when it falls
 behind the rule files.</li>
-<li>Rulesets change values, never items: <code>ruleset.json</code> holds the format,
+<li>Rulesets change values and can turn items off, never add any: <code>ruleset.json</code> holds the format,
 sailing and battle values, optional timers and engagement numbers, values
 per battle set (BR limit, bans, upgrade/book/perk slots) and item values
 (a factor per item effect). The rule files in <code>data/</code> can't be replaced.
@@ -1572,11 +1719,19 @@ listing alive with heartbeats (<code>lobby/web.cpp</code>).</li>
 <code>[server] ruleset</code> (<code>lobby/ruleset.cpp</code>; <code>promod_server/ruleset.py</code> reads
 the same files for the tools). Each is a folder <code>rulesets/&lt;id&gt;/</code> with a <code>ruleset.json</code>:</p>
 <ul>
-<li><code>format</code>: <code>minPerTeam</code> (1–5), <code>readyUp</code> (the draft waits until every
-seated captain sends <code>ready</code>), <code>roundMinutes</code>, <code>intermission</code>;</li>
-<li><code>sailing</code>: <code>model</code>, <code>heelScale</code>, <code>sailRateScale</code>;</li>
-<li><code>battle</code>: <code>floodingScale</code>, <code>leakRepairScale</code>, <code>leakRepairStopped</code>, <code>cannonFlightScale</code>, <code>cannonDispersionScale</code>,
-<code>fireChanceScale</code>, <code>repairUses</code> (passed to <code>promod-battle</code> as flags).</li>
+<li><p><code>format</code>: <code>minPerTeam</code> (1–25, at most the largest <code>teamSize</code>), <code>readyUp</code> (the draft waits until every
+seated captain sends <code>ready</code>), <code>roundMinutes</code>, <code>intermission</code>;</p></li>
+<li><p><code>sailing</code>: <code>model</code>, <code>heelScale</code>, <code>sailRateScale</code>;</p></li>
+<li><p><code>battle</code>: <code>floodingScale</code>, <code>leakRepairScale</code>, <code>leakRepairStopped</code>, <code>cannonFlightScale</code>, <code>cannonDispersionScale</code>,
+<code>fireChanceScale</code>, <code>repairUses</code> (passed to <code>promod-battle</code> as flags).</p></li>
+<li><p><code>sets</code> (optional), per battle set: <code>teamSize</code>, <code>shipsPerRate</code>,
+<code>copiesPerShip</code>, <code>pickMode</code>, <code>teamCap</code>, <code>brSpread</code>, <code>bansPerTeam</code>, <code>guns</code>
+(families by rate, used by <code>Promod::gun_families</code>) and the item slots. <code>draft_with_values</code> puts them into the draft rules; when
+<code>shipsPerRate</code> changes the rates, the set's own three stay in <code>places</code>,
+which decides guns, slots and bans (<code>place_index</code>). <code>DraftValidator</code>
+counts the legal teams by rate and BR instead of listing them, so any size
+up to 25 is quick. <code>lobby/tests/fixtures/standard_drafts.json</code> holds
+drafts made by 0.1.1: the standard sets must still draft the same.</p></li>
 </ul>
 <p>Every key is required and range-checked (the listener's own limits); an
 unknown key is refused. The rule files (<code>draft_rules.json</code>,
@@ -1617,6 +1772,19 @@ angle, sail level and yard angles, never the commands) and an error drawn
 from the server's own random stream. The shells fly the same physics as a
 player's, so every client draws them where they land, and the resolved FIRE
 passes the same aim checks as a player's (<code>enforce_aim</code>).</p>
+<p>A bot steers clear of other hulls (<code>bot_collision_cost</code>) by following each
+course it could take 48 s ahead, with the time its own hull needs to turn,
+against where every other hull will be. Each ship takes up its whole length
+with the bowsprit and its beam (<code>ship_reach</code>), and a bot wants 10 m of water
+plus a tenth of both hull lengths between them. Foul of another ship, it
+stops sailing for its enemy and works free (<code>plan_bot_break_away</code>): it tries
+going astern with the sails aback and the jibs furled, swinging, and drawing
+ahead on the server's own motion model, and holds the quickest way out until
+it has 12 m of water. It reads nothing of the others but where they are and
+how they move, and gives only commands a player has: sail, jibs, rudder and
+yards. <code>native/tests/bot_sailing.sh</code> steps whole battles without the game's
+data and tests both; with <code>--measure</code> it prints collisions, time stuck,
+broadsides and CPU, to compare two versions by.</p>
 <p>The ruleset hash is SHA-256 over sorted lines <code>name\0sha256(file)\n</code> for
 <code>ruleset.json</code> and each rule file used, with CRLF read as LF. Raw bytes, so
 both lobbies compute the same hash without sharing a JSON writer.
@@ -1636,7 +1804,7 @@ refused (<code>code: build</code>).</li>
 <li><strong>Protocol</strong> (<code>kProtocol</code>, <code>Version.Protocol</code>): the HTTP join and lobby
 shape. Bumped when a client and server of different versions would
 misunderstand each other.</li>
-<li><strong>Release version</strong> (<code>0.1.1</code>, <code>/promod/info</code> <code>version</code>): what hosts and
+<li><strong>Release version</strong> (<code>0.1.2</code>, <code>/promod/info</code> <code>version</code>): what hosts and
 players download. Shown, not checked; updates (below) compare it.</li>
 <li><strong>Ruleset hash</strong>: which rules a server plays (above).</li>
 </ul>
@@ -1907,9 +2075,9 @@ theirs and they differ, the join is refused with <code>code: build</code> and th
 browser greys the server out. Either side unknown (<code>&quot;&quot;</code>): no check.</p>
 <h2 id="docs/devs/http-protocol/get-promodinfo"><code>GET /promod/info</code><a class="anchor" href="#docs/devs/http-protocol/get-promodinfo" aria-label="Link to this section">#</a></h2>
 <p>Public, no session. The browser's ping and the master's reachability check.</p>
-<pre><code class="language-json">{&quot;protocol&quot;: 3, &quot;version&quot;: &quot;0.1.1&quot;, &quot;name&quot;: &quot;My Promod server&quot;, &quot;motd&quot;: &quot;&quot;,
+<pre><code class="language-json">{&quot;protocol&quot;: 4, &quot;version&quot;: &quot;0.1.2&quot;, &quot;name&quot;: &quot;My Promod server&quot;, &quot;motd&quot;: &quot;&quot;,
  &quot;region&quot;: &quot;BR&quot;, &quot;port&quot;: 27960, &quot;players&quot;: 3, &quot;maxPlayers&quot;: 16, &quot;seated&quot;: [2, 1],
- &quot;password&quot;: false, &quot;verifiedSteam&quot;: false, &quot;minPerTeam&quot;: 5,
+ &quot;password&quot;: false, &quot;verifiedSteam&quot;: false, &quot;minPerTeam&quot;: 5, &quot;teamSize&quot;: 5,
  &quot;roundMinutes&quot;: 15.0, &quot;readyUp&quot;: true,
  &quot;ruleset&quot;: {&quot;id&quot;: &quot;match&quot;, &quot;label&quot;: &quot;Match 5v5&quot;, &quot;hash&quot;: &quot;&lt;sha256&gt;&quot;,
              &quot;modified&quot;: false, &quot;changed&quot;: []},
@@ -1929,6 +2097,7 @@ word is only a hint: the master decides <code>official</code> (see
 <a href="#docs/devs/master-server-protocol">Master server protocol</a>).</li>
 <li><code>minPerTeam</code>, <code>roundMinutes</code>, <code>readyUp</code>, <code>sailingModel</code>: the ruleset's
 format and sailing model, for the browser.</li>
+<li><code>teamSize</code>: ships per team in this round's set (from 0.1.2; 5 without it).</li>
 <li><code>tlsPort</code>: only when the host set <code>tls_port</code>: the same lobby over TLS on
 that TCP port. The client learns it from a plain answer, tries
 <code>https://host:tlsPort</code> for every later request (plain HTTP again only
@@ -1943,13 +2112,18 @@ release than the server runs (and <code>[update] auto</code> is not <code>off</c
 browser marks the server "outdated".</li>
 </ul>
 <h2 id="docs/devs/http-protocol/post-promodjoin"><code>POST /promod/join</code><a class="anchor" href="#docs/devs/http-protocol/post-promodjoin" aria-label="Link to this section">#</a></h2>
-<pre><code class="language-json">{&quot;protocol&quot;: 3, &quot;name&quot;: &quot;Nickname&quot;, &quot;flag&quot;: 0, &quot;key&quot;: &quot;&lt;16-64 chars [A-Za-z0-9_-]&gt;&quot;,
+<pre><code class="language-json">{&quot;protocol&quot;: 4, &quot;name&quot;: &quot;Nickname&quot;, &quot;flag&quot;: 0, &quot;key&quot;: &quot;&lt;16-64 chars [A-Za-z0-9_-]&gt;&quot;,
  &quot;gameBuild&quot;: &quot;&lt;sha256&gt;&quot;, &quot;password&quot;: &quot;&quot;, &quot;steamId&quot;: &quot;7656…&quot;, &quot;steamTicket&quot;: &quot;&lt;hex&gt;&quot;,
  &quot;profile&quot;: {&quot;perShip&quot;: true,
              &quot;fittings&quot;: {&quot;&lt;preset&gt;&quot;: {&quot;wood&quot;: &quot;&lt;build&gt;&quot;, &quot;cannons&quot;: […], &quot;modules&quot;: […], &quot;books&quot;: […], &quot;perks&quot;: […]}},
              &quot;sets&quot;: {&quot;&lt;battle set&gt;&quot;: {&quot;perks&quot;: [&lt;perk id&gt;, …], &quot;books&quot;: [&lt;book id&gt;, …]}}}}</code></pre>
 <ul>
+<li><p><code>protocol</code>: 4 from 0.1.2 on. Any other gets <code>code: protocol</code>
+(<code>errorId: other_protocol</code>), so 0.1.1 and 0.1.2 don't play together.</p></li>
 <li><p><code>gameBuild</code>: optional; the client's game build (above).</p></li>
+<li><p><code>battleSizes</code>: <code>true</code> from 0.1.2 on: this client shows teams of any size,
+the same ship twice and free pick. Without it, a server whose ruleset uses
+any of them answers <code>code: protocol</code> (<code>errorId: battle_size_update</code>).</p></li>
 <li><p><code>name</code>: 1–24 characters after cleaning; a name already on the server gets <code>#2</code>, <code>#3</code>, ….</p></li>
 <li><p><code>flag</code>: 0 is the team's flag; otherwise <code>nation*1000 + flagId</code>, at most 99 999
 (the game's own <code>FlagsData</code>).</p></li>
@@ -2000,7 +2174,7 @@ session, from whatever address it comes; every other session counts.</p></li>
 </ul>
 <p>Reply:</p>
 <pre><code class="language-json">{&quot;ok&quot;: true, &quot;token&quot;: &quot;&lt;session&gt;&quot;, &quot;name&quot;: &quot;Nickname&quot;, &quot;flag&quot;: 0,
- &quot;account&quot;: &quot;key:…&quot;, &quot;protocol&quot;: 3, &quot;arenaPack&quot;: &quot;&lt;sha256&gt;&quot;, &quot;info&quot;: { …/promod/info… }}</code></pre>
+ &quot;account&quot;: &quot;key:…&quot;, &quot;protocol&quot;: 4, &quot;arenaPack&quot;: &quot;&lt;sha256&gt;&quot;, &quot;info&quot;: { …/promod/info… }}</code></pre>
 <h2 id="docs/devs/http-protocol/post-promodcall"><code>POST /promod/call</code><a class="anchor" href="#docs/devs/http-protocol/post-promodcall" aria-label="Link to this section">#</a></h2>
 <p>Header <code>X-Promod-Session: &lt;token&gt;</code>. Body <code>{&quot;action&quot;: &quot;&lt;name&gt;&quot;, …}</code>; no action
 means <code>state</code>. The client polls <code>state</code> every 0.75–2 s; a session silent for
@@ -2060,13 +2234,28 @@ clears their own ready only.</li>
 Teams sail under no nation: <code>teamNations</code> is <code>[0, 0]</code> and each <code>nation</code>
 is 0 (the game's Neutral), whatever the map.</li>
 <li><code>seat</code>, <code>ownSlot</code>, <code>watching</code>, <code>inBattle</code>, <code>name</code>, <code>flag</code>, <code>xp</code>, <code>career</code>.</li>
+<li><code>sitsOut</code> (0.1.2): <code>true</code> for a seated player this round has no ship for (the
+last set had bigger teams); absent otherwise. They see the draft as a
+spectator does, and <code>ban</code>, <code>pick</code>, <code>claim</code> and <code>ready</code> are refused.</li>
 <li><code>draft</code>: the draft as this player may see it (<code>null</code> outside the draft).
 With hidden bans (<code>format.hiddenBans</code>), while they run, <code>teams[t].nomination</code> is shown to team
 <code>t</code> only (spectators see none); once both teams have nominated, to all.
 Two different nominations that together leave no legal draft keep one,
-drawn at random. <code>teams[t].woods</code>: each claimed hull's wood, for everyone.</li>
+drawn at random. <code>teams[t].woods</code>: each claimed hull's wood, for everyone.
+<code>teams[t].captains</code> and <code>teams[t].pickWoods</code> (0.1.2) list who sails each
+entry of <code>picks</code> and their wood, in the same order, null for nobody yet: a
+team may bring a ship twice, which <code>claims</code> and <code>woods</code> (by ship) can't
+show. <code>teamSize</code>, <code>copiesPerShip</code> and <code>pickMode</code> (<code>draft</code> or <code>free</code>) say
+how this round drafts; in free pick <code>youPick</code> is true until the player has
+a ship, and <code>pick</code> again changes it.</li>
+<li><code>teamSize</code>: ships per team this round.</li>
 <li><code>slots</code>: the battle's rows (ship, captain, wood, alive, damage) once it runs.
 <code>commander</code> on a bot's row: the sunk captain who steers it now.</li>
+<li><code>careers</code> (0.1.2): only when the call has a <code>careers</code> field; names the
+<code>career</code>s of the <code>slots</code>. A client sends back the last one it was given (an
+empty text at first), and while it still holds the current ones the rows
+come without <code>career</code>. They are most of a big battle's state and change
+about once a round. A call without the field gets them every time.</li>
 <li><code>secondsLeft</code>, <code>lastExtension</code>, <code>sinkCount</code>, <code>timerRule</code>, <code>engageLeft</code>.</li>
 <li><code>roundResult</code>: the last round's scoreboard during the intermission, with
 the wood each ship sailed.</li>
@@ -2148,7 +2337,7 @@ old listing. A master may cap listings per address (ours: 4).</li>
 server (restart, missed heartbeats, new address); the server registers again.</li>
 <li>A master may fetch <code>/promod/info</code> again from time to time (ours: every 10 min).</li>
 <li>With a release, both replies carry
-<code>&quot;latest&quot;: {&quot;version&quot;: &quot;0.2.0&quot;, &quot;protocol&quot;: 3, &quot;published&quot;: &quot;2026-12-20T10:00:00Z&quot;}</code>,
+<code>&quot;latest&quot;: {&quot;version&quot;: &quot;0.2.0&quot;, &quot;protocol&quot;: 4, &quot;published&quot;: &quot;2026-12-20T10:00:00Z&quot;}</code>,
 copied from the signed manifest. The server uses it only for its notice
 ("X is out") and to decide whether to run its own updater, which checks the
 signature itself.</li>
@@ -2159,7 +2348,7 @@ signature itself.</li>
 <p><code>GET /v1/servers</code></p>
 <pre><code class="language-json">{&quot;ok&quot;: true, &quot;servers&quot;: [
   {&quot;id&quot;: &quot;…&quot;, &quot;address&quot;: &quot;203.0.113.5&quot;, &quot;port&quot;: 27960,
-   &quot;protocol&quot;: 3, &quot;name&quot;: &quot;…&quot;, &quot;players&quot;: 7, &quot;maxPlayers&quot;: 16, &quot;password&quot;: false,
+   &quot;protocol&quot;: 4, &quot;name&quot;: &quot;…&quot;, &quot;players&quot;: 7, &quot;maxPlayers&quot;: 16, &quot;password&quot;: false,
    &quot;ruleset&quot;: {&quot;id&quot;: &quot;match&quot;, &quot;label&quot;: &quot;Match 5v5&quot;, &quot;hash&quot;: &quot;…&quot;, &quot;modified&quot;: false, &quot;changed&quot;: []},
    &quot;official&quot;: true, &quot;country&quot;: &quot;BR&quot;, …}
 ]}</code></pre>
@@ -2194,7 +2383,7 @@ release, as <code>src/tools/sign_release.py</code> signed it:</p>
 <p><code>GET /v1/release</code></p>
 <pre><code class="language-json">{&quot;ok&quot;: true, &quot;manifest&quot;: &quot;{\n \&quot;format\&quot;: 1,\n \&quot;version\&quot;: \&quot;0.2.0\&quot;, …}\n&quot;, &quot;signature&quot;: &quot;base64…&quot;}</code></pre>
 <p><code>manifest</code> is <code>release.json</code> as text, exactly the bytes that were signed:</p>
-<pre><code class="language-json">{&quot;format&quot;: 1, &quot;version&quot;: &quot;0.2.0&quot;, &quot;protocol&quot;: 3, &quot;gameBuild&quot;: &quot;&lt;sha256&gt;&quot;,
+<pre><code class="language-json">{&quot;format&quot;: 1, &quot;version&quot;: &quot;0.2.0&quot;, &quot;protocol&quot;: 4, &quot;gameBuild&quot;: &quot;&lt;sha256&gt;&quot;,
  &quot;published&quot;: &quot;2026-12-20T10:00:00Z&quot;, &quot;notes&quot;: [&quot;…&quot;],
  &quot;files&quot;: {&quot;promod-install-win-x64.exe&quot;: {&quot;sha256&quot;: &quot;…&quot;, &quot;size&quot;: 46000000}, …}}</code></pre>
 <p>A release whose files are also published elsewhere, such as a GitHub
@@ -2294,6 +2483,8 @@ Steam login), <code>BackendBattleAdapter.DoLeaveBattle</code> and
 <code>BackendMonitorAdapter.KickMe</code> (back to the browser, no backend),
 <code>FlagController.LoadDLCFlag</code> (any nation's flag, Promod's own flags),
 and the two battle HUD <code>Update</code>s (the lobby panel owns the mouse);</li>
+<li><code>ShipFiringSmoke.Spawn</code> made to do nothing (<code>PromodPatches.cs</code>): no
+lingering cloud after a broadside; each gun keeps its own smoke;</li>
 <li>the paths that report to the game's own servers, made to do nothing
 (<code>PhoneHomePatches.cs</code>): the bug reporter and its window, the Jira
 sender, <code>DxDiag</code>, and the localization sync.</li>
@@ -2400,6 +2591,7 @@ GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA).</pre>
 <li class="toc-2"><a href="#docs/players/installing-the-client/linux">Linux</a></li>
 <li class="toc-2"><a href="#docs/players/installing-the-client/connecting-to-a-server">Connecting to a server</a></li>
 <li class="toc-2"><a href="#docs/players/installing-the-client/offline--lan">Offline / LAN</a></li>
+<li class="toc-3"><a href="#docs/players/installing-the-client/play-with-friends-over-hamachi-or-radmin-vpn">Play with friends over Hamachi or Radmin VPN</a></li>
 <li class="toc-3"><a href="#docs/players/installing-the-client/change-the-rules-of-your-own-game">Change the rules of your own game</a></li>
 <li class="toc-2"><a href="#docs/players/installing-the-client/settings">Settings</a></li>
 <li class="toc-2"><a href="#docs/players/installing-the-client/server-links">Server links</a></li>
