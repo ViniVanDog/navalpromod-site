@@ -46,6 +46,11 @@ class SiteDocsTests(unittest.TestCase):
         (self.docs / 'players/Game rules.md').write_text('# Game rules\n\nNew.\n')
         self.assertEqual(self.run_tool('--check').returncode, 1)
 
+    def test_a_doc_kept_on_github_is_linked_there(self):
+        (self.docs / 'players/Game rules.md').write_text('# Game rules\n\n[more](../hosts/Demos%20as%20evidence.md#checking)\n')
+        self.assertEqual(self.run_tool().returncode, 0)
+        self.assertIn('navalpromod-release/blob/main/docs/hosts/Demos%20as%20evidence.md#checking"', self.index.read_text())
+
     def test_a_link_to_something_not_on_the_site_stops_the_build(self):
         (self.docs / 'players/Game rules.md').write_text('# Game rules\n\n[notes](../private/Notes.md)\n')
         before = self.index.read_text()

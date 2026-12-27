@@ -257,6 +257,7 @@ sudo systemctl restart navalpromod</code></pre>
 <h2>Players</h2>
 <ul>
 <li><a href="#docs/players/installing-the-client">Installing the client</a></li>
+<li><a href="#docs/players/demos">Demos</a></li>
 <li><a href="#docs/players/game-rules">Game rules</a></li>
 <li><a href="#docs/players/battle-coverage">Battle coverage</a></li>
 </ul>
@@ -284,6 +285,7 @@ sudo systemctl restart navalpromod</code></pre>
 <h2>Players</h2>
 <ul class="doc-index">
 <li><a href="#docs/players/installing-the-client">Installing the client</a><p>You need Naval Action from Steam. Promod never changes the Steam folder: it plays from its own copy.</p></li>
+<li><a href="#docs/players/demos">Demos</a><p>Promod records every battle you sail in. You can watch it again later in the game, or send the file to a friend.</p></li>
 <li><a href="#docs/players/game-rules">Game rules</a><p>Everything on this page can be tuned or changed, and new game modes can be made. The ship sets, BR limits, bans, loadout limits, the clock and the battle settings all live in the server&#x27;s files, not in the game, so a change doesn&#x27;t wait for a game update. The next version is built from what you report.</p></li>
 <li><a href="#docs/players/battle-coverage">Battle coverage</a><p>What Promod&#x27;s battle server reproduces of a Naval Action battle, and what it doesn&#x27;t. The game client only shows the battle: the server decides every shot, hit, leak and sinking. So a feature works only if the server has rebuilt it. Anything the server doesn&#x27;t handle does nothing in battle, even when the game shows its button.</p></li>
 </ul>
@@ -461,8 +463,8 @@ first.</li>
 </ul>
 <p>What each setting does is in <a href="#docs/hosts/hosting-a-server/rulesets">Rulesets</a>.
 If the server doesn't start, the page says why. Loadouts you
-change in a game with changed rules are saved for your own games only. Friends need Promod 0.1.2 or
-newer to join.</p>
+change in a game with changed rules are saved for your own games only. Friends need the
+same version of Promod as you to join.</p>
 <h2 id="docs/players/installing-the-client/settings">Settings<a class="anchor" href="#docs/players/installing-the-client/settings" aria-label="Link to this section">#</a></h2>
 <p><strong>Settings</strong>, at the top of the browser and in the battle panel (F8), changes
 the graphics quality, resolution, window, V-Sync, FPS limit, sound and
@@ -592,6 +594,63 @@ cannot change the game or a downloaded update.</p>
 to a copy that is gone only shows an error), then delete the copy's folder
 and the shortcut. The Steam install is untouched.</p>
 </article>
+<article class="doc" id="docs/players/demos" data-doc="players/demos">
+<h1 id="docs/players/demos/demos">Demos<a class="anchor" href="#docs/players/demos/demos" aria-label="Link to this section">#</a></h1>
+<p>Promod records every battle you sail in. You can watch it again later in the
+game, or send the file to a friend.</p>
+<h2 id="docs/players/demos/watching-one">Watching one<a class="anchor" href="#docs/players/demos/watching-one" aria-label="Link to this section">#</a></h2>
+<p>Open <strong>Demos</strong> in the server browser and press <strong>Watch</strong>. It plays at normal
+speed, through the eyes of the player who recorded it: the same camera, the
+same aim, the same spyglass, the same chat.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Key</th><th></th></tr></thead>
+<tbody>
+<tr><td>1</td><td>the recorder's own view</td></tr>
+<tr><td>2</td><td>follow a ship; the mouse turns the camera, the wheel moves it closer</td></tr>
+<tr><td>3</td><td>free camera: W A S D to move, Q and E for down and up, Shift for faster</td></tr>
+<tr><td>mouse buttons</td><td>next or previous ship, of either team</td></tr>
+<tr><td>H</td><td>hide the bar, or show it again</td></tr>
+<tr><td>Esc</td><td>the game's menu, where you can leave</td></tr>
+</tbody></table></div>
+<p>You can't pause, skip or change the speed yet.</p>
+<h2 id="docs/players/demos/keeping-them">Keeping them<a class="anchor" href="#docs/players/demos/keeping-them" aria-label="Link to this section">#</a></h2>
+<p>Promod keeps your last 50 battles, up to 1 GB, and deletes the oldest ones by
+itself. You can change both limits in <strong>Settings</strong>, or turn recording off.</p>
+<p><strong>Keep</strong> protects a demo: it is never deleted unless you delete it. The files
+are in <code>NAPromod/demos</code> in your Promod folder, the kept ones in
+<code>NAPromod/demos/kept</code>. To watch a friend's demo, put it in <code>kept</code>.</p>
+<h2 id="docs/players/demos/before-you-share-one">Before you share one<a class="anchor" href="#docs/players/demos/before-you-share-one" aria-label="Link to this section">#</a></h2>
+<p><strong>A demo shows everything your game showed you.</strong> That means your loadout, your
+reloads, your repairs and your team's chat. It does not hold your Steam ID, any
+password or the server's address.</p>
+<h2 id="docs/players/demos/when-one-wont-play">When one won't play<a class="anchor" href="#docs/players/demos/when-one-wont-play" aria-label="Link to this section">#</a></h2>
+<ul>
+<li><strong>Another version of the game:</strong> a demo only plays in the version of Naval
+Action it was recorded with. After a game update, older ones stop working.</li>
+<li><strong>Cut short:</strong> the game closed in the middle of the battle. It plays up to
+there.</li>
+<li><strong>Damaged file:</strong> it can't be read.</li>
+<li><strong>It ends early:</strong> a file that holds far more at once than any battle is
+stopped, so that it can't freeze your game.</li>
+</ul>
+<h2 id="docs/players/demos/as-evidence">As evidence<a class="anchor" href="#docs/players/demos/as-evidence" aria-label="Link to this section">#</a></h2>
+<p>During the battle your game tells the server a fingerprint of your demo, and the
+server signs it. A demo that somebody changes afterwards no longer fits. A
+fingerprint says nothing about what is in the demo.</p>
+<p>For the demos in <code>NAPromod/demos/kept</code>, which is where friends' demos go, the
+<strong>Demos</strong> page shows what became of that when you point at one:</p>
+<div class="table-wrap"><table>
+<thead><tr><th>It says</th><th></th></tr></thead>
+<tbody>
+<tr><td>as recorded, signed by …</td><td>not one byte has changed since the battle, by the word of a server you have played on</td></tr>
+<tr><td>signed with a key you have never met</td><td>as above, but anyone can make a key: ask the server's host whether it is theirs</td></tr>
+<tr><td>no server vouches for all of it</td><td>the game closed in the battle, the server can't sign, or somebody took the signature off</td></tr>
+<tr><td><strong>Changed after the battle</strong></td><td>don't trust it</td></tr>
+</tbody></table></div>
+<p>When something looked wrong, keep your demo and ask another player for theirs:
+<a href="https://github.com/ViniVanDog/navalpromod-release/blob/main/docs/hosts/Demos%20as%20evidence.md" rel="noopener">Demos as evidence</a> says how to compare them
+and what that can prove.</p>
+</article>
 <article class="doc" id="docs/players/game-rules" data-doc="players/game-rules">
 <h1 id="docs/players/game-rules/game-rules">Game rules<a class="anchor" href="#docs/players/game-rules/game-rules" aria-label="Link to this section">#</a></h1>
 <p>Everything on this page can be tuned or changed, and new game modes can be made.
@@ -619,7 +678,7 @@ players picked. The others stay ashore, unless a player who joins during
 the loadout takes one.</li>
 </ul>
 <h2 id="docs/players/game-rules/battle-sets">Battle sets<a class="anchor" href="#docs/players/game-rules/battle-sets" aria-label="Link to this section">#</a></h2>
-<p>Rounds rotate through Line (up to 1,075 BR), Frigates (570 to 595 BR) and Coastal (240 to 265 BR), each on its own map. Every team fields two ships of the set's largest rate, two of the middle one and one of the smallest.</p>
+<p>Rounds rotate through Line (up to 1,075 BR), Frigates (570 to 595 BR) and Coastal (240 to 265 BR), each on its own map, unless the captains vote for another battle after a round. Every team fields two ships of the set's largest rate, two of the middle one and one of the smallest.</p>
 <div class="table-wrap"><table>
 <thead><tr><th>Set</th><th>Ships per team</th><th>Team Battle Rating</th><th>Bans per team</th></tr></thead>
 <tbody>
@@ -638,7 +697,7 @@ the loadout takes one.</li>
 <tr><td>A late joiner's choice of a free ship</td><td>15 s</td></tr>
 <tr><td>Loadout</td><td>180 s, or less once everyone is ready</td></tr>
 <tr><td>Battle clock</td><td>15 min, plus extensions (below)</td></tr>
-<tr><td>Scoreboard before the next draft</td><td>12 s</td></tr>
+<tr><td>Scoreboard before the next draft</td><td>12 s; then the captains vote on the next set and on its map, up to 15 s each</td></tr>
 </tbody></table></div>
 <ol>
 <li><p><strong>Bans.</strong> In each ban round, one player of each team, drawn at random,
@@ -738,7 +797,7 @@ no upgrade or book slot.</p>
 to 45 seconds after a broadside is gone for everyone. Each gun still
 flashes and smokes as it fires.</p></li>
 <li><p><strong>The clock.</strong> Each ship sunk adds half the time since the previous sinking (the first one counts from the start); ships sunk together share one extension. Struck ships add nothing. For example, if the first ship sinks six minutes in, the clock gains three minutes.</p></li>
-<li><p><strong>Starting positions.</strong> Each round starts from a new formation the server draws: line ahead, line abreast, echelon, a block or a loose group, with ships 2 to 3 hull lengths apart and the teams 400 to 800 m apart. The other team gets the same layout mirrored across the wind, so neither side starts upwind of the other.</p></li>
+<li><p><strong>Starting positions.</strong> Each round starts from a new formation the server draws: line ahead, line abreast, echelon, a block or a loose group, with ships 2 to 3 hull lengths apart and the teams 400 to 800 m apart. The other team gets the same layout mirrored across the wind, so neither side starts upwind of the other. Where in the arena the battle starts is drawn too, from up to eight places the arena pack lists.</p></li>
 <li><p><strong>Daylight.</strong> Every round is fought in daylight. The sun moves between 9:00 and 16:00 and turns back before it sets, from a starting hour the server picks.</p></li>
 <li><p><strong>Winning.</strong> Sinking every enemy ship wins at once. When the clock runs out, the team that lost fewer ships wins; with equal losses, the team that dealt more damage to enemy ships (hull, sails and masts; crew doesn't count), as the scoreboard shows it in whole points. A round with no ship lost, or with equal losses and equal damage on the scoreboard, is a draw.</p></li>
 <li><p><strong>No friendly fire.</strong> Your shots pass through allied ships without
@@ -811,8 +870,9 @@ not the game's; their numbers are ours.</li>
 <a href="#docs/players/battle-coverage">Battle coverage</a>.</p>
 <h2 id="docs/players/game-rules/arenas">Arenas<a class="anchor" href="#docs/players/game-rules/arenas" aria-label="Link to this section">#</a></h2>
 <p>Which maps a server rotates through is the host's choice (<code>maps</code> in
-<code>server.cfg</code>). The map catalogue includes Santa Catarina, Santos, Guanabara
-Bay, Baía de Todos os Santos, Recife and São Luís.
+<code>server.cfg</code>). There are 54 arenas, 18 for each battle set: 39 in the
+Caribbean, and Santa Catarina, Santos, Guanabara Bay, Baía de Todos os Santos,
+Recife and São Luís in the South Atlantic.
 Teams don't sail for a nation, whatever the map's history: both fly the
 neutral flag, and each captain flies the flag picked under <strong>Captain</strong> in
 the server browser: every flag the game has for ships, and 17 of Portugal and
@@ -887,7 +947,7 @@ and the numbers a host can change are in <a href="#docs/players/game-rules">Game
 <tr><td>Collisions</td><td>Ships collide. A hard bow-on ram breaks the struck ship's bowsprit; nothing else is damaged. Allies collide without damage.</td></tr>
 <tr><td>Fittings</td><td>Guns, upgrades, books and officer perks chosen in the loadout act in battle.</td></tr>
 <tr><td>End of battle</td><td>Striking the colours, sinking, the round's result, the scoreboard, kills, assists and XP.</td></tr>
-<tr><td>Players</td><td>Team and all chat (Enter opens it and sends, Tab changes between the two, Esc closes), reconnecting to your ship, watching after your ship is lost.</td></tr>
+<tr><td>Players</td><td>Team and all chat (Enter opens it and sends, Tab changes between the two, Esc closes), reconnecting to your ship, watching after your ship is lost, <a href="#docs/players/demos">demos</a>: every battle recorded, to watch again.</td></tr>
 </tbody></table></div>
 <h2 id="docs/players/battle-coverage/not-built-yet">Not built yet<a class="anchor" href="#docs/players/battle-coverage/not-built-yet" aria-label="Link to this section">#</a></h2>
 <p><strong>Boarding.</strong> Ships can't board or be boarded, and no ship is captured: a
@@ -1047,23 +1107,30 @@ advice.</p>
 <tbody>
 <tr><td><code>ruleset</code></td><td><code>public</code></td><td>How Promod plays on your server: <code>public</code> or <code>match</code>, or one of your own. See <a href="#docs/hosts/hosting-a-server/rulesets">Rulesets</a> below.</td></tr>
 <tr><td><code>maps</code></td><td>empty</td><td>Only these arenas, separated by commas. Empty: all of them.</td></tr>
-<tr><td><code>allow_preview</code></td><td><code>on</code></td><td>Offer arenas still marked as preview. Every arena in the current pack is, so leave it on: with <code>off</code> the server only accepts finished arenas and won't start with this pack.</td></tr>
+<tr><td><code>allow_preview</code></td><td><code>on</code></td><td>Offer arenas marked as preview in the pack's <code>maps.json</code>. None of the arenas that come with the server are.</td></tr>
 <tr><td><code>bots</code></td><td><code>off</code></td><td><code>fill</code>: every drafted hull no captain claims sails with a bot captain (<code>[BOT] &lt;ship&gt;</code>, the hull's default fitting), and one seated captain starts a round, whatever the ruleset's minimum per team. A captain whose ship is lost can take over a living bot of their team, and a player who joins during a round can take over a living bot's ship (keeping the teams' players within one of each other). Bots earn no career. How they play is set in the ruleset (<code>battle.botSkill</code> and the rest). <code>off</code>: every ship is a player's.</td></tr>
 <tr><td><code>visitors_watch</code></td><td><code>off</code></td><td>Whether players who aren't sailing in the round may watch it live. Off: only captains whose ship sank, and only their own team. A visitor sees every ship and could tell a team where its enemies are, so turn it on only for casters or friendly servers.</td></tr>
 <tr><td><code>network_only</code></td><td><code>off</code></td><td>On: joins only from this computer and private networks (a LAN), never from a public address. Hamachi (25.x), Radmin VPN (26.x), Tailscale and ZeroTier's usual addresses count as private. The game's own Offline / LAN server turns it on.</td></tr>
 <tr><td><code>networks</code></td><td>empty</td><td>With <code>network_only = on</code>: more networks that may join, separated by commas, such as <code>30.0.0.0/8, 203.0.113.7</code>. For a VPN that gives out other addresses. The number after the slash is 8 to 32.</td></tr>
 <tr><td><code>ready_up_timeout</code></td><td><code>120</code></td><td>Under a ready-up ruleset: once both teams are full and at least half the captains are ready, the draft starts after this many seconds even if some never click Ready (0 = wait for everyone; at most 3600).</td></tr>
 </tbody></table></div>
-<p>Arena names are <code>&lt;map&gt;@&lt;set&gt;</code>, for example <code>santos@coastal</code>. The current
-arenas are:</p>
-<ul>
-<li>Line and Frigates: <code>santa-catarina</code>, <code>santos</code>, <code>guanabara</code>,
-<code>todos-os-santos</code>, <code>recife</code> (<code>@line</code>, <code>@frigates</code>)</li>
-<li>Coastal: <code>santa-catarina</code>, <code>santos</code>, <code>guanabara</code>, <code>todos-os-santos</code>,
-<code>sao-luis</code> (<code>@coastal</code>)</li>
-</ul>
+<p>The server comes with 54 arenas, 18 for each battle set. Write their short names
+in <code>maps</code>.</p>
+<p>Each is <code>&lt;map&gt;@&lt;set&gt;</code>, for example <code>kingston@frigates</code> or <code>santos@coastal</code>:</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Set</th><th>Ends in</th><th>Caribbean</th><th>South Atlantic</th></tr></thead>
+<tbody>
+<tr><td>Line</td><td><code>@line</code></td><td><code>atwoods</code>, <code>carriacou</code>, <code>cano-macareo</code>, <code>conttoy</code>, <code>english-harbour</code>, <code>esteros</code>, <code>gasparilla</code>, <code>la-navasse</code>, <code>mugeres</code>, <code>pasaje</code>, <code>pinar-del-rio</code>, <code>san-jose</code>, <code>somerset</code></td><td><code>santa-catarina</code>, <code>santos</code>, <code>guanabara</code>, <code>todos-os-santos</code>, <code>recife</code></td></tr>
+<tr><td>Frigates</td><td><code>@frigates</code></td><td><code>amalienborg</code>, <code>apalachicola</code>, <code>atchafalaya</code>, <code>cartagena-de-indias</code>, <code>codrington</code>, <code>coral-bay</code>, <code>cul-de-sac</code>, <code>george-town</code>, <code>gustavia</code>, <code>kingston</code>, <code>remedios</code>, <code>san-juan</code>, <code>spanish-town</code></td><td><code>santa-catarina</code>, <code>santos</code>, <code>guanabara</code>, <code>todos-os-santos</code>, <code>recife</code></td></tr>
+<tr><td>Coastal</td><td><code>@coastal</code></td><td><code>arcas</code>, <code>brewers</code>, <code>carahatas</code>, <code>deadmans-cay</code>, <code>frozen-cay</code>, <code>la-anguila</code>, <code>la-bahia</code>, <code>ragged-cay</code>, <code>road-rocks</code>, <code>san-fernando</code>, <code>sandy-point</code>, <code>triangulo</code>, <code>turtle-cay</code></td><td><code>santa-catarina</code>, <code>santos</code>, <code>guanabara</code>, <code>todos-os-santos</code>, <code>sao-luis</code></td></tr>
+</tbody></table></div>
+<p>Arenas made from the game's own Caribbean come without their land, because it
+belongs to the game. The first players who join send it from their copy of the
+game, by themselves, and the server keeps it in <code>state/land/</code>. Until then the
+rounds use the South Atlantic ones. A server with only Caribbean arenas in
+<code>maps</code> waits for its first player, and the lobby says so.</p>
 <p>The full list is in <code>arenas/maps.json</code>. Rounds only rotate through the
-battle sets your arenas have: <code>maps = santos@coastal,sao-luis@coastal</code>
+battle sets your arenas have: <code>maps = santos@coastal,sandy-point@coastal</code>
 makes a Coastal-only server. A name that isn't in the pack stops the server
 at start with an error naming it.</p>
 <h3 id="docs/hosts/hosting-a-server/network">Network<a class="anchor" href="#docs/hosts/hosting-a-server/network" aria-label="Link to this section">#</a></h3>
@@ -1181,6 +1248,7 @@ you changed in them into <code>ruleset.json</code> instead.</p>
 <thead><tr><th>Value in <code>ruleset.json</code></th><th>Allowed</th><th>Match</th><th>Public</th><th>What it does</th></tr></thead>
 <tbody>
 <tr><td><code>format.autoGrow</code></td><td><code>true</code>, <code>false</code></td><td>not set</td><td>not set</td><td><code>true</code>: each round is as big as it takes for everyone connected, from your own team size up to half of <code>[server] max_players</code> (at most 25v25), and shrinks back when they leave. See <a href="#docs/hosts/hosting-a-server/bigger-and-smaller-battles">Bigger and smaller battles</a>. Left out: <code>false</code>.</td></tr>
+<tr><td><code>format.voteSeconds</code></td><td>0–120</td><td>not set</td><td>not set</td><td>After a round's results, the seated captains vote on the next set, then on one of up to twelve of its maps, by turns a favourite (the most votes on your server when it was offered) and one drawn at random: the seconds each of the two votes may take. A vote ends early once everyone has voted. No votes: the usual rotation. 0: no vote, the rotation always decides. Left out: 15.</td></tr>
 <tr><td><code>format.banSeconds</code>, <code>format.pickSeconds</code>, <code>format.claimSeconds</code></td><td>5–300</td><td>not set</td><td>not set</td><td>Seconds for each ban, each pick, and each captain to take their ship.</td></tr>
 <tr><td><code>format.loadoutSeconds</code></td><td>30–900</td><td>not set</td><td>not set</td><td>Seconds to fit ships before the battle.</td></tr>
 <tr><td><code>format.hiddenBans</code></td><td><code>true</code>, <code>false</code></td><td>not set</td><td>not set</td><td><code>true</code>: each team's ban stays hidden until both teams have chosen; a ship both teams banned counts once. Left out: bans are shown as soon as they are chosen.</td></tr>
@@ -1299,9 +1367,9 @@ a team, or what is wrong. The game's <strong>Offline / LAN</strong> page shows t
 <li><p><strong>Rates you add</strong> take the guns and slots of the set's nearest rate, and
 can't be banned unless they are bigger than the set's smallest.</p></li>
 <li><p><strong>Shallow maps:</strong> <code>sao-luis</code> takes only 5th to 7th rates.</p></li>
-<li><p><strong>Players and server need the same side of 0.1.2:</strong> 0.1.1 players can't join
-a server from 0.1.2 on, nor 0.1.2 players a 0.1.1 server. The game tells
-them to update.</p></li>
+<li><p><strong>Players and server need the same version:</strong> 0.1.3 players can't join an
+older server, nor older players a 0.1.3 server. The game tells them to
+update.</p></li>
 </ul>
 <h4 id="docs/hosts/hosting-a-server/other-guns">Other guns<a class="anchor" href="#docs/hosts/hosting-a-server/other-guns" aria-label="Link to this section">#</a></h4>
 <p>Ships come with Medium guns, and with Long guns on the smallest rate of the
@@ -1336,6 +1404,17 @@ shipped ones can be official. The server list names the values you changed
 only when you edit a shipped ruleset in place; for a ruleset with a name of
 its own it says "modified" and nothing more, so say in its <code>label</code> or your
 <code>motd</code> what is different.</p>
+<h3 id="docs/hosts/hosting-a-server/demos">Demos<a class="anchor" href="#docs/hosts/hosting-a-server/demos" aria-label="Link to this section">#</a></h3>
+<p>Your server signs the demos that players' games record, by itself. It can also
+record every round for settling disputes; that is off by default.
+See <a href="https://github.com/ViniVanDog/navalpromod-release/blob/main/docs/hosts/Demos%20as%20evidence.md" rel="noopener">Demos as evidence</a>.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Setting</th><th>Default</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>record</code></td><td><code>off</code></td><td><code>on</code>: every round is recorded in <code>state/demos/</code>.</td></tr>
+<tr><td><code>most</code></td><td>100</td><td>The most battles kept; the oldest go first (0: no limit).</td></tr>
+<tr><td><code>megabytes</code></td><td>2048</td><td>The most space they may take (0: no limit).</td></tr>
+</tbody></table></div>
 <h3 id="docs/hosts/hosting-a-server/server-list">Server list<a class="anchor" href="#docs/hosts/hosting-a-server/server-list" aria-label="Link to this section">#</a></h3>
 <div class="table-wrap"><table>
 <thead><tr><th>Setting</th><th>Default</th><th>What it does</th></tr></thead>
@@ -1568,6 +1647,8 @@ release comes out: unpack it with the <code>gamedata.pak</code> made from the ne
 <ul>
 <li><code>promod.sqlite3</code>: careers, results and where the map rotation is;</li>
 <li><code>bans.json</code>: your bans;</li>
+<li><code>demo.key</code>: the key that signs demos
+(<a href="https://github.com/ViniVanDog/navalpromod-release/blob/main/docs/hosts/Demos%20as%20evidence.md" rel="noopener">Demos as evidence</a>); keep it secret;</li>
 <li><code>gamedata/</code>: unpacked game data (no need to back it up; the server
 unpacks it again).</li>
 </ul>
@@ -1687,8 +1768,30 @@ plays it: sailing (NOSTALGIA table by default), gunnery, damage, leaks,
 fire, repairs, surrender, results. The listener writes a result file
 stamped with the round's generation; a stale result is ignored.</li>
 <li>The battle server rolls every shot's spread and flies every ball; a
-client only sends its aim, and the server checks that too: an aim no
-honest client could have is corrected before the shot is fired.</li>
+client only sends its aim, and the server checks that too. Every helm
+message says which side is being turned, its angle and height, and where the
+captain looks (the client's <code>GunAim</code>, <code>AimReport</code>; the stock game reports only
+the mortars), and one more goes out just before a shot or when the full
+broadside keys are pressed. The server moves the guns itself (<code>CaptainGuns</code>,
+<code>captain_guns.h</code>): only toward the look and at the guns' own speed. Every shot
+leaves from there: its angle, and its range from the guns' height with the
+game's own arithmetic (<code>zone_distance_at</code>, muzzle heights from
+<code>extracted/combat/muzzles.txt</code>). What the shot itself asks for is corrected to
+that, and a client that reports nothing fires level and straight out. How
+settled the guns are is kept by the server too (<code>GunSpread</code>). <code>Eyesight</code> holds
+the look against the picture drawn, and a demo keeps both (<code>demo_check.py</code>).
+Single shots keep to the hull's <code>SHIP_SINGLE_SHOT_COOLDOWN</code> (1 s).</li>
+<li>What other players are not sent: a ship's upgrades, books and officer perks,
+its repair kits left, crew focus and crew effects, its leaks and the water in its hull, its
+guns' reload and ammunition, and the path of each ball it fires (their game
+draws the broadside from the shot itself). Hit points raised by upgrades go
+out on the plain hull's scale, so the bars are right and the bonus isn't
+shown, and masts as one share of them all, as the game shows them, not which
+section is about to fall. Sails go out as they are set, never as ordered.
+Still sent, as one total with no item named: armour thickness, wood,
+and the guns' penetration and spread; other clients draw bounces and
+broadsides from them (<code>shown_modifiers</code>, <code>local_battle.cpp</code>). Spectators
+aboard get the same, plus the water gauge and the balls' paths.</li>
 <li>A hull no captain claims is left out unless <code>[server] bots = fill</code> seats a
 bot captain in it (below); a captain's uncontrolled ship keeps its helm.</li>
 <li>State in <code>state/</code>: careers, settled rounds and rotation (SQLite), plus
@@ -1804,7 +1907,7 @@ refused (<code>code: build</code>).</li>
 <li><strong>Protocol</strong> (<code>kProtocol</code>, <code>Version.Protocol</code>): the HTTP join and lobby
 shape. Bumped when a client and server of different versions would
 misunderstand each other.</li>
-<li><strong>Release version</strong> (<code>0.1.2</code>, <code>/promod/info</code> <code>version</code>): what hosts and
+<li><strong>Release version</strong> (<code>0.1.3</code>, <code>/promod/info</code> <code>version</code>): what hosts and
 players download. Shown, not checked; updates (below) compare it.</li>
 <li><strong>Ruleset hash</strong>: which rules a server plays (above).</li>
 </ul>
@@ -1865,6 +1968,8 @@ back to the browser (no backend to tell);</li>
 id; 90000 + nation, an older code for its national flag, still works), and
 Promod's own for Portugal, 20000 up (<code>OwnFlags.cs</code>: the designs in
 <code>art/flags</code> painted onto the plain flag of the player's game);</li>
+<li><code>BattleDispatcher.Deliver</code>, <code>RakNetClientConnectionManager.SendData</code> and
+<code>Connect</code>, <code>ClientShipInput.UpdateInput</code>: demos (<code>DemoHooks.cs</code>, below);</li>
 <li>the two battle HUD <code>Update</code>s: the panel owns the mouse while open (F8; Esc once the captain's ship is out of the fight: <code>GameMenu</code> re-registers a GUIManager final escape handler every frame, since the game clears them at each scene change).</li>
 </ul></li>
 <li><code>loader/</code> (<code>Promod.Client.dll</code>, net35, uses the game's own BestHTTP,
@@ -1889,6 +1994,44 @@ Unity's shutdown hangs (it held the launch terminal under Proton);</li>
 <li><code>Tls</code>, <code>PublicCertificate</code>: servers' TLS ports by pinned key; the project's master by its public certificate, checked up to Let's Encrypt's two roots (<code>public_roots.pem</code>) with the BouncyCastle inside the game's BestHTTP;</li>
 <li><code>PromodPanel</code>, <code>PromodPanelView</code>: the lobby. <code>PromodTeamPick</code> is its first page (the two sides, with our own pictures from <code>art/</code>); a ship is fitted with the Captain tab's parts: <code>PromodShipCard</code> and <code>FittingSlots</code> (modules, books, perks), and <code>GunPick</code> (the battery, with a picture of each deck's gun);</li>
 <li><code>ItemRules</code>, <code>ItemFixes</code>: the lobby's changes to the game's item list (S/M/L upgrades and Elite guns merged, NOSTALGIA's modules and books restored from the same <code>nostalgia_items.tsv</code>), made once, before the browser opens; <code>server/tools/item_audit.py</code> holds both sides together;</li>
+<li>demos (<a href="#docs/players/demos">for players</a>). <code>DemoRecorder</code> copies every battle
+message in and out, with its time, and <code>DemoView</code> the view of every frame:
+camera, zoom, aim, helm, firing arc, spread, target (<code>DemoLook</code>).
+<code>DemoTape</code> packs and writes them on a thread of its own; a fault there ends
+the recording, never the battle. <code>DemoPlayer</code> enters a battle that connects
+nowhere, gives the recorded messages to the game's own dispatcher when their
+time comes and draws between two recorded views, in place of the game's input
+step; <code>DemoCamera</code> has the other two cameras. <code>DemoFile</code> is the format: a
+JSON header (<code>DemoHeader</code>: no address, token, password, Steam ID or key), the
+arena pack, then deflated blocks with checksums, so a file cut short plays up
+to its last whole block. <code>DemoStore</code> keeps the folder and its limits,
+<code>DemoShelf</code> reads the list, <code>DriverDemos</code>, <code>PromodBrowserDemos</code> and <code>DemoBar</code>
+are the page and the bar. A demo is somebody else's file: sizes are limited,
+only the battle's message handlers are fed, texts are shown plain, and only
+the same build of the game plays it. Demos also settle disputes
+(<a href="https://github.com/ViniVanDog/navalpromod-release/blob/main/docs/hosts/Demos%20as%20evidence.md" rel="noopener">for hosts</a>): <code>DemoWriter</code> keeps a seal of
+the file so far, <code>DemoNotary</code> tells it to the lobby (<code>lobby/demos.h</code>), and
+everyone's come back into the demo, signed with the server's key
+(<code>lobby/demo_key.h</code>; RSA, checked by <code>UpdateChecks</code>' plain code). The answer to
+the last one goes at the end of the file (<code>DemoProof</code>), and <code>DemoShelf</code> checks
+kept demos against it. <code>DemoFeed</code> holds a demo to 64 MB waiting and a tenth
+of a second a frame. With <code>[demos] record</code> the battle server
+writes a demo of its own (<code>native/battle_demo.h</code>): each message once, with
+whom it went to, and every message received. <code>tools/demo_check.py</code> (on
+<code>demo_file.py</code>, which reads and writes the format) compares
+them and takes one player's side out of the server's, which plays without a view
+but with the arc of fire from the player's own helm messages (<code>DemoAim</code>).
+The signed answers also name the round's rules and the caller's own ship (its
+roster line). <code>tools/fair_play.py</code> holds the demo against them
+(<code>demo_battle.py</code> reads the battle out of it), with the battle server as the
+judge (<code>battle_judge.py</code>, <code>native/ship_judge.h</code>): <code>--describe-ships</code> prints what each ship of a
+roster can do, <code>--check-shots</code> where in its spread each ball left and where it
+flew. A change to damage, reload, flight or sailing has to go into those two as well. Where a ball falls in its spread
+is drawn from a secret of the round (<code>native/common/shot_luck.h</code>): the lobby
+makes it, signs a commitment to it into the demos and shows it when the round
+is over (<code>Demos::over</code>). The battle server gets only a key made from it, in
+the roster's <code>#luck</code> line. A change to the order or number
+of the draws has to go into <code>fair_play.py</code>'s <code>Luck</code> as well;</li>
 <li><code>Arenas</code>: downloads the arena pack and installs it as the battle terrain;</li>
 <li><code>Updater</code>, <code>UpdateChecks</code>: the release notice and the optional updater (above);</li>
 <li><code>SteamIdentity</code>: a Steam ticket for the join, when Steam runs;</li>
@@ -2063,8 +2206,9 @@ from <code>errorArgs</code>, and <code>error</code> when it doesn't know the id.
 <code>client_text(&quot;…&quot;)</code> calls in <code>lobby/</code>; the client's tests check that each
 has its text in <code>src/client/loader/lang/</code>. A left-off item
 (<code>loadout.leftOff</code>, below) has <code>reasonId</code> and <code>reasonArgs</code> the same way, and so does a failed round in <code>state</code> (<code>error</code> with <code>errorId</code> and <code>errorArgs</code>).</p>
-<p>The protocol number is <code>kProtocol = 3</code> (<code>lobby/auth.h</code>; 1 before rulesets
-and game-build checks, 2 before per-server keys, below). A client with another number is refused at join with
+<p>The protocol number is <code>kProtocol = 5</code> (<code>lobby/auth.h</code>; 1 before rulesets
+and game-build checks, 2 before per-server keys, below, 3 up to 0.1.1, 4 in
+0.1.2, 5 from 0.1.3 on, whose helm messages report where the guns point). A client with another number is refused at join with
 <code>code: protocol</code>; the browser greys out servers whose <code>/promod/info</code> reports
 another number.</p>
 <p><strong>Game build.</strong> <code>gameBuild</code> is the SHA-256 of the pristine
@@ -2075,7 +2219,7 @@ theirs and they differ, the join is refused with <code>code: build</code> and th
 browser greys the server out. Either side unknown (<code>&quot;&quot;</code>): no check.</p>
 <h2 id="docs/devs/http-protocol/get-promodinfo"><code>GET /promod/info</code><a class="anchor" href="#docs/devs/http-protocol/get-promodinfo" aria-label="Link to this section">#</a></h2>
 <p>Public, no session. The browser's ping and the master's reachability check.</p>
-<pre><code class="language-json">{&quot;protocol&quot;: 4, &quot;version&quot;: &quot;0.1.2&quot;, &quot;name&quot;: &quot;My Promod server&quot;, &quot;motd&quot;: &quot;&quot;,
+<pre><code class="language-json">{&quot;protocol&quot;: 5, &quot;version&quot;: &quot;0.1.3&quot;, &quot;name&quot;: &quot;My Promod server&quot;, &quot;motd&quot;: &quot;&quot;,
  &quot;region&quot;: &quot;BR&quot;, &quot;port&quot;: 27960, &quot;players&quot;: 3, &quot;maxPlayers&quot;: 16, &quot;seated&quot;: [2, 1],
  &quot;password&quot;: false, &quot;verifiedSteam&quot;: false, &quot;minPerTeam&quot;: 5, &quot;teamSize&quot;: 5,
  &quot;roundMinutes&quot;: 15.0, &quot;readyUp&quot;: true,
@@ -2107,19 +2251,22 @@ the signed release can give official servers' and the master's pins
 instead, see <code>src/tools/sign_release.py</code>). The per-server client key
 still comes from the plain address, so the switch keeps the player's
 identity.</li>
+<li><code>demoKey</code>: the short form of the key the server signs demos with
+(<a href="https://github.com/ViniVanDog/navalpromod-release/blob/main/docs/hosts/Demos%20as%20evidence.md" rel="noopener">Demos as evidence</a>): the first 16 hex digits
+of the SHA-256 of its modulus, in fours. Absent when it can't sign.</li>
 <li><code>updateAvailable</code>: only when the server's master announced a newer Promod
 release than the server runs (and <code>[update] auto</code> is not <code>off</code>); the
 browser marks the server "outdated".</li>
 </ul>
 <h2 id="docs/devs/http-protocol/post-promodjoin"><code>POST /promod/join</code><a class="anchor" href="#docs/devs/http-protocol/post-promodjoin" aria-label="Link to this section">#</a></h2>
-<pre><code class="language-json">{&quot;protocol&quot;: 4, &quot;name&quot;: &quot;Nickname&quot;, &quot;flag&quot;: 0, &quot;key&quot;: &quot;&lt;16-64 chars [A-Za-z0-9_-]&gt;&quot;,
+<pre><code class="language-json">{&quot;protocol&quot;: 5, &quot;name&quot;: &quot;Nickname&quot;, &quot;flag&quot;: 0, &quot;key&quot;: &quot;&lt;16-64 chars [A-Za-z0-9_-]&gt;&quot;,
  &quot;gameBuild&quot;: &quot;&lt;sha256&gt;&quot;, &quot;password&quot;: &quot;&quot;, &quot;steamId&quot;: &quot;7656…&quot;, &quot;steamTicket&quot;: &quot;&lt;hex&gt;&quot;,
  &quot;profile&quot;: {&quot;perShip&quot;: true,
              &quot;fittings&quot;: {&quot;&lt;preset&gt;&quot;: {&quot;wood&quot;: &quot;&lt;build&gt;&quot;, &quot;cannons&quot;: […], &quot;modules&quot;: […], &quot;books&quot;: […], &quot;perks&quot;: […]}},
              &quot;sets&quot;: {&quot;&lt;battle set&gt;&quot;: {&quot;perks&quot;: [&lt;perk id&gt;, …], &quot;books&quot;: [&lt;book id&gt;, …]}}}}</code></pre>
 <ul>
-<li><p><code>protocol</code>: 4 from 0.1.2 on. Any other gets <code>code: protocol</code>
-(<code>errorId: other_protocol</code>), so 0.1.1 and 0.1.2 don't play together.</p></li>
+<li><p><code>protocol</code>: 5 from 0.1.3 on. Any other gets <code>code: protocol</code>
+(<code>errorId: other_protocol</code>), so 0.1.2 and 0.1.3 don't play together.</p></li>
 <li><p><code>gameBuild</code>: optional; the client's game build (above).</p></li>
 <li><p><code>battleSizes</code>: <code>true</code> from 0.1.2 on: this client shows teams of any size,
 the same ship twice and free pick. Without it, a server whose ruleset uses
@@ -2174,7 +2321,7 @@ session, from whatever address it comes; every other session counts.</p></li>
 </ul>
 <p>Reply:</p>
 <pre><code class="language-json">{&quot;ok&quot;: true, &quot;token&quot;: &quot;&lt;session&gt;&quot;, &quot;name&quot;: &quot;Nickname&quot;, &quot;flag&quot;: 0,
- &quot;account&quot;: &quot;key:…&quot;, &quot;protocol&quot;: 4, &quot;arenaPack&quot;: &quot;&lt;sha256&gt;&quot;, &quot;info&quot;: { …/promod/info… }}</code></pre>
+ &quot;account&quot;: &quot;key:…&quot;, &quot;protocol&quot;: 5, &quot;arenaPack&quot;: &quot;&lt;sha256&gt;&quot;, &quot;info&quot;: { …/promod/info… }}</code></pre>
 <h2 id="docs/devs/http-protocol/post-promodcall"><code>POST /promod/call</code><a class="anchor" href="#docs/devs/http-protocol/post-promodcall" aria-label="Link to this section">#</a></h2>
 <p>Header <code>X-Promod-Session: &lt;token&gt;</code>. Body <code>{&quot;action&quot;: &quot;&lt;name&gt;&quot;, …}</code>; no action
 means <code>state</code>. The client polls <code>state</code> every 0.75–2 s; a session silent for
@@ -2196,7 +2343,55 @@ means <code>state</code>. The client polls <code>state</code> every 0.75–2 s; 
 <tr><td><code>take</code></td><td><code>slot</code></td><td>take over a living bot's ship of your own team, once your own ship is lost; or, with no ship this round (joined after it began), a living bot's ship of either team, with your own fitting of that hull, as long as the teams' players stay within one of each other; shares <code>watch</code>'s pace</td></tr>
 <tr><td><code>left</code></td><td></td><td>the client left the battle scene</td></tr>
 <tr><td><code>concede</code></td><td><code>vote</code> true/false</td><td>your team's captains vote to strike</td></tr>
+<tr><td><code>vote</code></td><td><code>set</code>, or <code>map</code> (id), as in the state's <code>vote.choices</code></td><td>after a round, while the state has a <code>vote</code>: your vote, or your new one; seated captains only</td></tr>
 </tbody></table></div>
+<p>Any call may carry the seal of the demo the client is making, which the lobby
+passes to the others (<a href="https://github.com/ViniVanDog/navalpromod-release/blob/main/docs/hosts/Demos%20as%20evidence.md" rel="noopener">Demos as evidence</a>):</p>
+<pre><code class="language-json">{&quot;demo&quot;: {&quot;generation&quot;: &quot;&lt;the round&#x27;s&gt;&quot;, &quot;id&quot;: &quot;&lt;16 hex, which file&gt;&quot;, &quot;from&quot;: 9, &quot;n&quot;: 12,
+          &quot;seal&quot;: &quot;&lt;64 hex&gt;&quot;, &quot;blocks&quot;: [&quot;&lt;64 hex&gt;&quot;, &quot;&lt;64 hex&gt;&quot;, &quot;&lt;64 hex&gt;&quot;]}}</code></pre>
+<p><code>n</code> is the number of blocks the seal covers, <code>blocks</code> the SHA-256 of each one
+after <code>from</code>, a number told and answered before (at most 512 in a call). With
+<code>from</code> 0 there is also <code>start</code>, the seal before any block, whose first 16 digits
+are the <code>id</code>. A seal is the SHA-256 of the last seal and the block's own SHA-256,
+both as hex text, so the server sees whether it continues what it was told of
+that file and takes it only then. <code>&quot;last&quot;: true</code> says that the file is whole: no
+more of it is taken.</p>
+<p>The signed text of the answer (<code>demoSeals</code>) also holds <code>rules</code> (<code>id</code>, <code>label</code>,
+<code>hash</code>, <code>values</code>, the <code>set</code> being played and the scaled <code>items</code>) and <code>ship</code>, the
+caller's own: its <code>slot</code> and its <code>line</code> as the battle server got it.</p>
+<p><code>luck</code> settles where the round's shots fall in their spread before the first is
+fired: <code>{&quot;commit&quot;: &quot;&lt;64 hex&gt;&quot;}</code>, and once the round is over also <code>&quot;secret&quot;</code>,
+which was drawn for it when it began. <code>commit</code> is the SHA-256 of <code>NAPromod luck 1</code>, a
+line feed, <code>battle</code>, a line feed and the secret. <code>luckBefore</code> is the same of the
+round before, once it was played to its end: <code>battle</code>, <code>commit</code> and <code>secret</code>,
+for who left it early. How a ball is drawn from the secret is in
+<code>native/common/shot_luck.h</code>. A server without <code>luck</code> is an older one.</p>
+<p>Only who sailed or watched this round is heard, until the next one begins. A
+file is closed once its captain tells of another, and no new file is taken once
+the battle is over. A seal that is not taken gets no answer. Otherwise the next
+state reply has <code>demoSeals</code>:</p>
+<pre><code class="language-json">{&quot;text&quot;: &quot;&lt;JSON&gt;&quot;, &quot;signature&quot;: &quot;&lt;base64&gt;&quot;, &quot;key&quot;: &quot;&lt;base64&gt;&quot;}</code></pre>
+<p><code>text</code> holds <code>battle</code>, <code>server</code>, <code>map</code>, <code>date</code>, <code>at</code> (ms since the battle began)
+and <code>seals</code>, everyone's latest, the caller's own first:</p>
+<pre><code class="language-json">{&quot;name&quot;: &quot;Ana&quot;, &quot;who&quot;: 1, &quot;id&quot;: &quot;…&quot;, &quot;n&quot;: 12, &quot;seal&quot;: &quot;…&quot;, &quot;at&quot;: 61200, &quot;file&quot;: 1,
+ &quot;marks&quot;: [[1, 5100], [4, 21000], [12, 61200]], &quot;last&quot;: true}</code></pre>
+<p><code>who</code> numbers the round's captains, since a name can change hands; <code>file</code> says
+how manieth demo of theirs this is, and from the second on <code>since</code> when the one
+before was last told of. <code>marks</code>, only in one's own, are all the <code>n</code> told and when. The
+server's own demo has <code>&quot;server&quot;: true</code> in place of <code>name</code>. The signature is
+RSA (PKCS#1 v1.5, SHA-256, exponent 65537) of <code>NAPromod demo seals 1</code>, a line
+feed and <code>text</code>; <code>key</code> is the modulus. Both are empty when the server can't sign.
+The client sends a seal about every 15 s and the last one when the battle is left,
+keeps each answer in its demo and puts the last at the file's end
+(<code>src/client/loader/DemoProof.cs</code>).</p>
+<p>After a round's results come two votes, first on the next set, then on one of its
+maps. While one runs, the state has <code>vote: {on, choices, voted, voters, canVote}</code>:
+<code>on</code> is <code>set</code> (choices: <code>{set, setLabel, rates, votes, yours}</code>) or <code>map</code> (up to twelve:
+<code>{set, setLabel, map, name, why, votes, yours}</code>). The most votes win and a tie goes to
+the one listed first; with no votes the rotation decides. <code>phaseSecondsLeft</code> is the
+time left to vote. <code>why</code> is <code>favourite</code>, <code>random</code> or empty: the server keeps, per set
+and arena, the votes and the votes cast when it was offered. A set or a map that is
+the only one is not voted on.</p>
 <p>The equipment replies (<code>equipment</code>, <code>fit</code>, <code>perks</code>) carry <code>equipment</code>,
 <code>equipmentPreset</code>, <code>equipmentLocked</code>, <code>perks</code> and <code>loadout: {set,
 setLabel, leftOff: [{kind, id, name, reason, reasonId, reasonArgs}], perShip}</code>: what of the
@@ -2293,6 +2488,14 @@ entered, so a battle it left is not re-entered by the next poll.</li>
 <p>The arena pack zip, only under its own sha256 (from <code>info.arenaPack</code>); any
 other name is 404. <code>Cache-Control: immutable</code>. The client keeps it in
 <code>NAPromod/cache/&lt;sha256&gt;.zip</code> and checks the hash. Format: <a href="#docs/devs/arena-packs">Arena packs</a>.</p>
+<h2 id="docs/devs/http-protocol/post-promodland"><code>POST /promod/land</code><a class="anchor" href="#docs/devs/http-protocol/post-promodland" aria-label="Link to this section">#</a></h2>
+<p>Header <code>X-Promod-Session</code>. Sends arena land from the player's own game to a
+server that lacks it (<a href="#docs/devs/arena-packs">Arena packs</a>). The join reply lists
+what is missing as <code>landWanted</code> (piece numbers); without the field nothing is.</p>
+<pre><code class="language-json">{&quot;pieces&quot;: [{&quot;id&quot;: 3, &quot;heights&quot;: &quot;&lt;base64, one byte a pixel, rows from the north&gt;&quot;}]}</code></pre>
+<p>Reply: <code>{&quot;ok&quot;: true, &quot;taken&quot;: 1, &quot;landWanted&quot;: [4, 5]}</code>. A piece whose size
+or hash is not the pack's is not taken. A request holds 64 KB, about 40,000
+heights; the client sends one request at a time and no piece twice.</p>
 <h2 id="docs/devs/http-protocol/limits">Limits<a class="anchor" href="#docs/devs/http-protocol/limits" aria-label="Link to this section">#</a></h2>
 <p>Each IP address (an IPv6 /64 counts as one address) has a request rate limit, a cap on requests in flight and a
 join rate limit; over them the server answers 429 <code>slow</code>. Repeated failed
@@ -2303,6 +2506,14 @@ second; <code>seat</code> and <code>unseat</code> a burst of 3 then one every 5 
 server answers 429 <code>slow</code>.</p>
 <p>The server does not read <code>X-Forwarded-For</code>: behind a proxy or a tunnel every
 player has the proxy's address (see Hosting a server).</p>
+<p>The client trusts no server either. What it reads of an answer must be of
+the kind this page gives (<code>LobbyShape.cs</code> and <code>ServerInfo.cs</code> in
+<code>src/client/loader/</code>): a part that isn't is left out, text is cut at 300
+characters (200 in <code>/promod/info</code>) and a list at 256 items. It waits for a
+whole JSON answer, however slowly it comes, 12 seconds past the call's own
+time limit (8 seconds, 30 for a join), and for an arena pack 15 minutes. A
+new field the screens read needs its place in <code>LobbyShape.cs</code>:
+<code>ShapeTests.cs</code> in <code>src/client/tests/</code> fails while it is missing.</p>
 </article>
 <article class="doc" id="docs/devs/master-server-protocol" data-doc="devs/master-server-protocol">
 <h1 id="docs/devs/master-server-protocol/master-server-protocol">Master server protocol<a class="anchor" href="#docs/devs/master-server-protocol/master-server-protocol" aria-label="Link to this section">#</a></h1>
@@ -2337,7 +2548,7 @@ old listing. A master may cap listings per address (ours: 4).</li>
 server (restart, missed heartbeats, new address); the server registers again.</li>
 <li>A master may fetch <code>/promod/info</code> again from time to time (ours: every 10 min).</li>
 <li>With a release, both replies carry
-<code>&quot;latest&quot;: {&quot;version&quot;: &quot;0.2.0&quot;, &quot;protocol&quot;: 4, &quot;published&quot;: &quot;2026-12-20T10:00:00Z&quot;}</code>,
+<code>&quot;latest&quot;: {&quot;version&quot;: &quot;0.2.0&quot;, &quot;protocol&quot;: 5, &quot;published&quot;: &quot;2026-12-20T10:00:00Z&quot;}</code>,
 copied from the signed manifest. The server uses it only for its notice
 ("X is out") and to decide whether to run its own updater, which checks the
 signature itself.</li>
@@ -2348,7 +2559,7 @@ signature itself.</li>
 <p><code>GET /v1/servers</code></p>
 <pre><code class="language-json">{&quot;ok&quot;: true, &quot;servers&quot;: [
   {&quot;id&quot;: &quot;…&quot;, &quot;address&quot;: &quot;203.0.113.5&quot;, &quot;port&quot;: 27960,
-   &quot;protocol&quot;: 4, &quot;name&quot;: &quot;…&quot;, &quot;players&quot;: 7, &quot;maxPlayers&quot;: 16, &quot;password&quot;: false,
+   &quot;protocol&quot;: 5, &quot;name&quot;: &quot;…&quot;, &quot;players&quot;: 7, &quot;maxPlayers&quot;: 16, &quot;password&quot;: false,
    &quot;ruleset&quot;: {&quot;id&quot;: &quot;match&quot;, &quot;label&quot;: &quot;Match 5v5&quot;, &quot;hash&quot;: &quot;…&quot;, &quot;modified&quot;: false, &quot;changed&quot;: []},
    &quot;official&quot;: true, &quot;country&quot;: &quot;BR&quot;, …}
 ]}</code></pre>
@@ -2383,7 +2594,7 @@ release, as <code>src/tools/sign_release.py</code> signed it:</p>
 <p><code>GET /v1/release</code></p>
 <pre><code class="language-json">{&quot;ok&quot;: true, &quot;manifest&quot;: &quot;{\n \&quot;format\&quot;: 1,\n \&quot;version\&quot;: \&quot;0.2.0\&quot;, …}\n&quot;, &quot;signature&quot;: &quot;base64…&quot;}</code></pre>
 <p><code>manifest</code> is <code>release.json</code> as text, exactly the bytes that were signed:</p>
-<pre><code class="language-json">{&quot;format&quot;: 1, &quot;version&quot;: &quot;0.2.0&quot;, &quot;protocol&quot;: 4, &quot;gameBuild&quot;: &quot;&lt;sha256&gt;&quot;,
+<pre><code class="language-json">{&quot;format&quot;: 1, &quot;version&quot;: &quot;0.2.0&quot;, &quot;protocol&quot;: 5, &quot;gameBuild&quot;: &quot;&lt;sha256&gt;&quot;,
  &quot;published&quot;: &quot;2026-12-20T10:00:00Z&quot;, &quot;notes&quot;: [&quot;…&quot;],
  &quot;files&quot;: {&quot;promod-install-win-x64.exe&quot;: {&quot;sha256&quot;: &quot;…&quot;, &quot;size&quot;: 46000000}, …}}</code></pre>
 <p>A release whose files are also published elsewhere, such as a GitHub
@@ -2457,6 +2668,38 @@ pieces and draws it instead of the game's own height map
 </ol>
 <p>A client does not enter a battle until it has the pack. A failed download
 stays shown in the lobby and is retried at most every 5 s.</p>
+<h2 id="docs/devs/arena-packs/arenas-from-the-games-own-caribbean">Arenas from the game's own Caribbean<a class="anchor" href="#docs/devs/arena-packs/arenas-from-the-games-own-caribbean" aria-label="Link to this section">#</a></h2>
+<p>The Caribbean terrain belongs to the game, so a pack never holds it. Such a
+pack (format <code>NAPROMOD2</code>) says where each piece is in the game's height map
+(<code>fromX</code>, <code>fromY</code>) and the SHA-256 of its heights, once cut. It has no
+<code>height_terrain_navigation.png</code>; <code>server/manifest.json</code> lists every piece
+under <code>land</code>.</p>
+<ul>
+<li><strong>Players</strong> cut the pieces from their own <code>resources.assets</code>
+(<code>GameLand.cs</code>). If a game update changed the coast of an arena, its hash
+no longer matches: that player can't enter battles there, and the rest of
+the arenas still work.</li>
+<li><strong>The server</strong> has no Caribbean when it is new. The join reply's
+<code>landWanted</code> lists the pieces it lacks, and the player's game sends them
+(<code>POST /promod/land</code>). A piece is taken only when its hash is the pack's,
+so nobody can change a coast. It is kept in the server's <code>state/land/</code> and
+never asked for again, and never given to anyone.</li>
+<li>Rounds only use arenas whose land is there. While there is none, the lobby
+says it is waiting for the first player's game to send it.</li>
+</ul>
+<p>The 178 Caribbean arenas are about 7 MB of land altogether, up to 40,000
+heights each: nearly a request apiece, about 9.5 MB for the first player to
+send. The server writes the battle server's file at most every 2 s meanwhile.</p>
+<p>A pack can mix both: pieces with their heights in the zip (and in
+<code>server/land/&lt;sha256&gt;.alpha</code>) and pieces cut from the game. A release ships
+the first and never the second (<code>tools/ship_arenas.py</code>). With <code>land</code> in the
+manifest, a <code>height_terrain_navigation.png</code> beside it is ignored: updating a
+server leaves the last pack's there. All arenas of a
+pack share one scale, the Caribbean's 200 world units a pixel, so the others
+are redrawn at that scale.</p>
+<p>The heights fade to sea over the 6 pixels at a piece's edge: each is
+multiplied by its distance to the edge (0 to 6) and divided by 6, rounded
+down. The client and the arena maker must do the same sum, or no hash matches.</p>
 <h2 id="docs/devs/arena-packs/making-a-pack">Making a pack<a class="anchor" href="#docs/devs/arena-packs/making-a-pack" aria-label="Link to this section">#</a></h2>
 <p>A guide to making your own arena pack will come later. For now, use the pack
 that comes with the server: it is already in place and needs no setup.</p>
@@ -2476,13 +2719,20 @@ the installer only reads it, and the copy's files are its own
 <code>Assembly-CSharp.pristine.dll</code> (<code>src/client/patcher</code>). Every change finds
 its method by name and checks its shape first (<code>PatchVerifier</code>):
 <ul>
-<li>six hooks into the loader (<code>PromodPatches.cs</code>):
+<li>hooks into the loader (<code>PromodPatches.cs</code>):
 <code>ClientApplicationStateManager.Start</code> (attach the loader),
 <code>LoginUUI.Start</code> (the server browser instead of the shard list and the
 Steam login), <code>BackendBattleAdapter.DoLeaveBattle</code> and
 <code>BackendMonitorAdapter.KickMe</code> (back to the browser, no backend),
 <code>FlagController.LoadDLCFlag</code> (any nation's flag, Promod's own flags),
-and the two battle HUD <code>Update</code>s (the lobby panel owns the mouse);</li>
+the two battle HUD <code>Update</code>s (the lobby panel owns the mouse),
+<code>ClientShipController.SendInputContent</code>, <code>ClientShipInput.UpdateInput</code>,
+<code>ClientShipInput.MakeForceFire</code> and <code>ClientShipsManager.SendEventImpl</code>
+(each helm message, shot and broadside key says where the guns point and
+where the captain looks, for the server's limits on both; <code>GunAim.cs</code>), and
+<code>BattleDispatcher.Deliver</code>, <code>RakNetClientConnectionManager.SendData</code> and
+<code>RakNetClientConnectionManager.Connect</code> (demos: battle messages are
+recorded, and a demo played back opens no connection; <code>DemoHooks.cs</code>);</li>
 <li><code>ShipFiringSmoke.Spawn</code> made to do nothing (<code>PromodPatches.cs</code>): no
 lingering cloud after a broadside; each gun keeps its own smoke;</li>
 <li>the paths that report to the game's own servers, made to do nothing
@@ -2501,7 +2751,7 @@ the stock file kept beside it.</li>
 <p>The usual way to mod a Unity game without editing its files is a proxy DLL
 (Unity Doorstop: a <code>winhttp.dll</code> beside <code>Client.exe</code> that starts a managed
 entry point before the game) and a run-time detour library (Harmony 2 or
-HarmonyX) that rewrites the six methods in memory.</p>
+HarmonyX) that rewrites those methods in memory.</p>
 <p>What it would save: <code>Assembly-CSharp.dll</code> stays stock, so a Steam update
 can be played by the copy at once, and nothing needs patching again after a
 rebuild. What it would cost:</p>
@@ -2602,6 +2852,16 @@ GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA).</pre>
 <li class="toc-2"><a href="#docs/players/installing-the-client/uninstall">Uninstall</a></li>
 </ul>
 </div>
+<div data-toc-for="players/demos">
+<h2>On this page</h2>
+<ul>
+<li class="toc-2"><a href="#docs/players/demos/watching-one">Watching one</a></li>
+<li class="toc-2"><a href="#docs/players/demos/keeping-them">Keeping them</a></li>
+<li class="toc-2"><a href="#docs/players/demos/before-you-share-one">Before you share one</a></li>
+<li class="toc-2"><a href="#docs/players/demos/when-one-wont-play">When one won&#x27;t play</a></li>
+<li class="toc-2"><a href="#docs/players/demos/as-evidence">As evidence</a></li>
+</ul>
+</div>
 <div data-toc-for="players/game-rules">
 <h2>On this page</h2>
 <ul>
@@ -2641,6 +2901,7 @@ GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA).</pre>
 <li class="toc-3"><a href="#docs/hosts/hosting-a-server/rounds">Rounds</a></li>
 <li class="toc-3"><a href="#docs/hosts/hosting-a-server/network">Network</a></li>
 <li class="toc-3"><a href="#docs/hosts/hosting-a-server/rulesets">Rulesets</a></li>
+<li class="toc-3"><a href="#docs/hosts/hosting-a-server/demos">Demos</a></li>
 <li class="toc-3"><a href="#docs/hosts/hosting-a-server/server-list">Server list</a></li>
 <li class="toc-3"><a href="#docs/hosts/hosting-a-server/updates">Updates</a></li>
 <li class="toc-2"><a href="#docs/hosts/hosting-a-server/5-test-with-a-friend">5. Test with a friend</a></li>
@@ -2683,6 +2944,7 @@ GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA).</pre>
 <li class="toc-3"><a href="#docs/devs/http-protocol/entering-the-battle">Entering the battle</a></li>
 <li class="toc-2"><a href="#docs/devs/http-protocol/post-promodleave">POST /promod/leave</a></li>
 <li class="toc-2"><a href="#docs/devs/http-protocol/get-promodcontentsha256">GET /promod/content/&lt;sha256&gt;</a></li>
+<li class="toc-2"><a href="#docs/devs/http-protocol/post-promodland">POST /promod/land</a></li>
 <li class="toc-2"><a href="#docs/devs/http-protocol/limits">Limits</a></li>
 </ul>
 </div>
@@ -2700,6 +2962,7 @@ GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA).</pre>
 <ul>
 <li class="toc-2"><a href="#docs/devs/arena-packs/what-is-in-a-pack">What is in a pack</a></li>
 <li class="toc-2"><a href="#docs/devs/arena-packs/how-a-client-gets-it">How a client gets it</a></li>
+<li class="toc-2"><a href="#docs/devs/arena-packs/arenas-from-the-games-own-caribbean">Arenas from the game&#x27;s own Caribbean</a></li>
 <li class="toc-2"><a href="#docs/devs/arena-packs/making-a-pack">Making a pack</a></li>
 </ul>
 </div>

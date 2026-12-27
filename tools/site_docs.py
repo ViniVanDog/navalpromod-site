@@ -26,14 +26,14 @@ import posixpath
 import re
 import sys
 from pathlib import Path
-from urllib.parse import unquote
+from urllib.parse import quote, unquote
 
 INDEX = Path(__file__).resolve().parents[1] / 'index.html'
 START, END = '<!-- docs:start -->', '<!-- docs:end -->'
 
 # (section folder, section title, [doc file names]) in the order the site shows them.
 PAGES = [
-    ('players', 'Players', ['Installing the client.md', 'Game rules.md', 'Battle coverage.md']),
+    ('players', 'Players', ['Installing the client.md', 'Demos.md', 'Game rules.md', 'Battle coverage.md']),
     ('hosts', 'Hosts', ['Hosting a server.md']),
     ('devs', 'Developers', ['Architecture.md', 'HTTP protocol.md', 'Master server protocol.md', 'Arena packs.md', 'Game file changes.md']),
 ]
@@ -44,6 +44,9 @@ SITE_TITLES = {
     'players/Installing the client.md': 'Advanced Install',
     'hosts/Hosting a server.md': 'Advanced Guide',
 }
+# Docs the site doesn't show: links to them open the file on GitHub.
+ON_GITHUB = {'hosts/Demos as evidence.md'}
+GITHUB_DOCS = 'https://github.com/ViniVanDog/navalpromod-release/blob/main/docs/'
 CREDITS = 'NOTICE'  # docs/NOTICE, shown as plain text under the key 'credits'
 
 
@@ -299,6 +302,8 @@ def link_for(source: str, pages: dict[str, str]):
             return url
         path, _, fragment = url.partition('#')
         target = source if not path else posixpath.normpath(posixpath.join(posixpath.dirname(source), unquote(path)))
+        if target in ON_GITHUB:
+            return GITHUB_DOCS + quote(target) + (f'#{fragment}' if fragment else '')
         if target not in pages:
             sys.exit(f'{source}: link to {url!r}, which is not a doc on the site (add it to PAGES or drop the link)')
         return f'#docs/{pages[target]}' + (f'/{fragment}' if fragment else '')
