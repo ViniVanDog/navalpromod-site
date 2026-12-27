@@ -149,7 +149,44 @@
       <!-- app.js fills this from the release the master serves. -->
       <article class="doc" id="release-notes" data-guide="details:release">
         <h1>Release Notes</h1>
-        <div id="release-notes-body"><p class="muted">The notes show here once there is a release.</p></div>
+        <div id="release-notes-body"></div>
+        <!-- Every release's notes, newest first: add each new one here too. app.js puts the latest release above and hides its copy here. -->
+        <div id="release-notes-list">
+          <section data-version="0.1.3">
+            <p><strong>Release 0.1.3</strong><span class="muted"> · <time datetime="2026-12-26T23:58:43Z">2026-12-26</time></span></p>
+            <ul>
+              <li>Every battle is recorded as a demo. Watch it again on the new Demos page, through your own eyes.</li>
+              <li>Demos are for fair play: share yours when a battle looked wrong, and ask the other player for theirs. A demo changed after the battle can be told apart.</li>
+              <li>The server guards against the cheats we know of.</li>
+              <li>Demos can also show a server that breaks its own rules.</li>
+              <li>54 arenas: 39 in the Caribbean and 15 in the South Atlantic, with a picture of each.</li>
+              <li>After each round the captains vote for the next battle set and its arena.</li>
+              <li>Rounds start in different places of an arena, and Offline / LAN offers every arena.</li>
+              <li>Versions 0.1.2 and 0.1.3 can't play together: everyone needs to update.</li>
+            </ul>
+          </section>
+          <section data-version="0.1.2">
+            <p><strong>Release 0.1.2</strong><span class="muted"> · <time datetime="2026-12-24T11:28:47Z">2026-12-24</time></span></p>
+            <ul>
+              <li>Hosts can choose the battle size, from 1v1 to 25v25.</li>
+              <li>The Offline / LAN page has every host setting.</li>
+              <li>Loadouts are kept separately for servers with their own rules.</li>
+              <li>Bots sail better around other ships.</li>
+              <li>Fixes and improvements to the lobby, loadouts and battles.</li>
+              <li>Versions 0.1.1 and 0.1.2 can't play together: everyone needs to update.</li>
+            </ul>
+          </section>
+          <section data-version="0.1.1">
+            <p><strong>Release 0.1.1</strong><span class="muted"> · <time datetime="2026-12-23T00:25:05Z">2026-12-23</time></span></p>
+            <ul>
+              <li>Update needed: the servers no longer take 0.1.0 clients into battles.</li>
+              <li>Join a round already under way: take over a bot from the first screen.</li>
+              <li>Offline / LAN games show up in the server list of friends on your network.</li>
+              <li>Lobby loadouts are saved again, even when you leave right after a change.</li>
+              <li>Leaks heal in Survival, and the compass shows the water in the hull.</li>
+            </ul>
+          </section>
+        </div>
       </article>
       <article class="doc" id="host-quick" data-guide="details:host">
         <h1>Quick Start</h1>

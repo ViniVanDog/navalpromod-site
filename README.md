@@ -11,6 +11,10 @@ The Docs tab is the exception. Its guides are edited in the code repository's
 python3 tools/site_docs.py --docs ../navalpromod-release/docs
 ```
 
+The Release Notes tab shows the latest release by itself. Add each release's
+notes to `#release-notes-list` in `index.html` too, newest first, so they stay
+when the next one comes out.
+
 ## Preview
 
 ```sh

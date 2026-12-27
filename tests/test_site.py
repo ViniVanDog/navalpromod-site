@@ -12,6 +12,7 @@ import functools
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 import json
 from pathlib import Path
+import re
 import shutil
 import tempfile
 import threading
@@ -190,6 +191,26 @@ class SnapshotSiteTests(unittest.TestCase):
         page.wait_for_timeout(200)
         self.assertEqual(page.evaluate(where), ['details', 'release'])
         self.assertIn('Faster loading.', page.text_content('#release-notes-body'))
+
+    def test_older_release_notes_stay_and_the_latest_shows_once(self):
+        shown = "() => [...document.querySelectorAll('#release-notes strong')].filter(e => e.offsetParent).map(e => e.textContent)"
+        listed = [f'Release {v}' for v in re.findall(r'<section data-version="([\d.]+)"', (SITE / 'index.html').read_text())]
+        self.assertEqual(listed, sorted(listed, key=lambda name: [int(n) for n in name[8:].split('.')], reverse=True))
+        self.assertGreater(len(listed), 2)
+        self.publish(updated=time.time())
+        page, _ = self.open()
+        page.goto(f'{self.base}/site/index.html#details/release')
+        page.wait_for_timeout(300)
+        self.assertEqual(page.evaluate(shown), listed)  # no release published: the page's own
+        for version, wanted in [(listed[0][8:], listed), ('99.0.0', ['Release 99.0.0'] + listed)]:
+            manifest = json.dumps(dict(version=version, published='2026-12-18T00:00:00Z', notes=['n'], files={
+                'promod-install-windows.exe': dict(size=1_000_000, sha256='a' * 64)}))
+            self.publish(updated=time.time(), release=dict(ok=True, manifest=manifest, signature='x', downloads={}))
+            page, _ = self.open()
+            page.wait_for_selector('.try-play .download-windows', state='attached', timeout=10_000)
+            page.goto(f'{self.base}/site/index.html#details/release')
+            page.wait_for_timeout(300)
+            self.assertEqual(page.evaluate(shown), wanted)
 
     def test_the_overview_fits_a_laptop_screen(self):
         manifest = json.dumps(dict(version='1.2.3', published='2026-12-18T00:00:00Z', notes=['n'], files={

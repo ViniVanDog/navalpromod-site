@@ -453,6 +453,8 @@
       });
       notesBody.append(notes.children.length ? notes : el('p', 'muted', 'No notes for this release.'));
     }
+    // The page's own copy of these notes; the older ones stay under them.
+    document.querySelectorAll('#release-notes-list section').forEach((s) => { s.hidden = s.dataset.version === manifest.version; });
     box.hidden = false;
     const none = $('release-none');
     if (none) none.hidden = true;
@@ -564,4 +566,8 @@
   }
   loadServers().then(loadRelease).then(loadPeak);
   setInterval(() => { if (!document.hidden) loadServers(); }, refreshMs);
+  // The dates of the release notes, as the visitor's system writes them.
+  document.querySelectorAll('#release-notes-list time').forEach((when) => {
+    when.textContent = new Date(when.dateTime).toLocaleDateString();
+  });
 })();
